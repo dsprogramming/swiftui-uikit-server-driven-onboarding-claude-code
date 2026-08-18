@@ -1,0 +1,34 @@
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "AppComposition",
+    platforms: [.iOS(.v18), .macOS(.v15)],
+    products: [
+        .library(name: "AppComposition", targets: ["AppComposition"])
+    ],
+    dependencies: [
+        .package(path: "../CourierOnboarding"),
+        .package(path: "../AppToolkit")
+    ],
+    targets: [
+        .target(
+            name: "AppComposition",
+            dependencies: [
+                .product(name: "CourierDomain", package: "CourierOnboarding"),
+                .product(name: "CourierData", package: "CourierOnboarding"),
+                .product(name: "CourierUI", package: "CourierOnboarding"),
+                .product(name: "AppNavigation", package: "AppToolkit")
+            ]
+        ),
+        .testTarget(
+            name: "AppCompositionTests",
+            dependencies: [
+                "AppComposition",
+                .product(name: "CourierDomain", package: "CourierOnboarding"),
+                .product(name: "CourierUI", package: "CourierOnboarding"),
+                .product(name: "AppNavigation", package: "AppToolkit")
+            ]
+        )
+    ]
+)

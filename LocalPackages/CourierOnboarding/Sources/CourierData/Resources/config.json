@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "weeklyHours": {
+    "minimum": 5,
+    "maximum": 60
+  },
+  "capacity": {
+    "baseStopsPerHour": 2.4,
+    "transportMultipliers": {
+      "bicycle": 0.85,
+      "scooter": 1.05,
+      "car": 1.15
+    },
+    "areaMultipliers": {
+      "city_center": 1.2,
+      "residential": 0.9,
+      "mixed": 1.0
+    }
+  }
+}

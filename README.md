@@ -1,0 +1,100 @@
+# RouteReady
+
+RouteReady is a configuration-driven iOS onboarding app for independent couriers. It builds a simple weekly operating plan from three choices: transport mode, preferred service area, and weekly availability.
+
+The bundled configuration is a stand-in for a remote response. It controls step order, available options, input limits, and delivery-capacity coefficients without putting server vocabulary into the domain layer.
+
+## Product flow
+
+| Step | Purpose |
+|---|---|
+| Welcome | Explains the planning flow and its privacy boundaries |
+| Transport | Chooses bicycle, scooter, or car |
+| Service area | Chooses city center, residential neighborhoods, or a mixed area |
+| Weekly availability | Captures expected active delivery hours |
+| Plan | Shows an estimated number of delivery stops per week |
+
+The three input steps may be reordered by configuration. Validation keeps Welcome first and the completed plan last, rejects duplicate or incomplete flows, and ensures the summary cannot run until all required answers exist.
+
+The estimate is intentionally operational rather than financial:
+
+```text
+weekly stops = hours × base stops/hour × transport factor × area factor
+```
+
+The result is rounded down to a whole stop and clearly presented as a planning estimate.
+
+## Technology
+
+- Swift 6 and iOS 18+
+- SwiftUI screens hosted in a UIKit navigation controller
+- Observation-based view models
+- Async configuration loading with cancellation and stale-result protection
+- Versioned JSON DTOs, explicit mapping, domain validation, and an atomic built-in fallback
+- Swift Testing for domain, configuration, view-model, navigation, and composition behavior
+- No third-party runtime dependencies
+
+## Architecture
+
+```text
+RouteReady app
+    └── AppComposition
+          ├── CourierUI ────────┐
+          ├── CourierData ──────┼──▶ CourierDomain
+          └── AppNavigation     │
+                               └── DesignSystem
+```
+
+The local packages are:
+
+- `CourierOnboarding`: `CourierDomain`, `CourierData`, and `CourierUI`
+- `AppToolkit`: small navigation and design-system modules
+- `AppComposition`: the concrete dependency graph and application coordinator
+
+`CourierDomain` is platform-independent. `CourierData` owns wire formats and resource loading. `CourierUI` owns screens, view models, and flow coordination. See [Architecture](docs/ARCHITECTURE.md) and [Configuration](docs/CONFIGURATION.md) for details.
+
+## Run
+
+Open the project in Xcode:
+
+```bash
+open RouteReady.xcodeproj
+```
+
+Select the shared `RouteReady` scheme and an iOS 18+ simulator.
+
+Run package tests:
+
+```bash
+Scripts/test.sh
+```
+
+Run tests and build the iOS app:
+
+```bash
+Scripts/test.sh --app
+```
+
+Run the complete local verification pipeline:
+
+```bash
+Scripts/verify.sh
+```
+
+SwiftLint is optional for building the app and required only by `Scripts/lint.sh` and `Scripts/verify.sh`.
+
+## Repository layout
+
+```text
+RouteReady.xcodeproj/             Xcode project and shared app scheme
+RouteReady/                       Application lifecycle and assets
+LocalPackages/AppToolkit/         Navigation and reusable UI components
+LocalPackages/CourierOnboarding/  Courier domain, data, UI, and tests
+LocalPackages/AppComposition/     Dependency assembly and integration test
+Scripts/                          Local quality commands
+docs/                             Architecture and configuration reference
+```
+
+## Scope
+
+The repository demonstrates onboarding composition and local configuration handling. It does not include authentication, live networking, persistence, dispatching, navigation maps, background location, or production forecasting. Each can be added behind an explicit boundary without changing the onboarding domain.

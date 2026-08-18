@@ -1,0 +1,31 @@
+#if canImport(UIKit)
+import UIKit
+
+public final class UIKitNavigationRouter: NavigationRouter {
+    public var onTopScreenChanged: ((Int) -> Void)?
+
+    private let navigationController: UINavigationController
+    private var backObserver: NavigationBackObserver?
+
+    public init(navigationController: UINavigationController) {
+        self.navigationController = navigationController
+        let observer = NavigationBackObserver { [weak self] index in
+            self?.onTopScreenChanged?(index)
+        }
+        self.backObserver = observer
+        navigationController.delegate = observer
+    }
+
+    public func setRoot(_ screen: NavigationScreen) {
+        navigationController.setViewControllers([screen], animated: false)
+    }
+
+    public func push(_ screen: NavigationScreen) {
+        navigationController.pushViewController(screen, animated: true)
+    }
+
+    public func pop() {
+        navigationController.popViewController(animated: true)
+    }
+}
+#endif

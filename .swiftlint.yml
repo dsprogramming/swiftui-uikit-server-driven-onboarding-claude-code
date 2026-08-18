@@ -1,0 +1,43 @@
+excluded:
+  - .build
+  - DerivedData
+  - LocalPackages/**/.build
+
+disabled_rules:
+  - trailing_comma
+  - vertical_parameter_alignment
+
+opt_in_rules:
+  - empty_count
+  - empty_string
+  - fatal_error_message
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - modifier_order
+  - shorthand_optional_binding
+  - sorted_imports
+
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+  ignores_urls: true
+
+file_length:
+  warning: 500
+  error: 700
+
+type_body_length:
+  warning: 300
+  error: 450
+
+function_body_length:
+  warning: 60
+  error: 90
+
+identifier_name:
+  min_length:
+    warning: 2
+    error: 1
+  excluded:
+    - id
