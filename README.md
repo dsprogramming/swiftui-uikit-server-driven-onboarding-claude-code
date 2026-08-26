@@ -106,7 +106,11 @@ The application itself has no AI runtime, model dependency, or API key. These fi
 RouteReady.xcodeproj/             Xcode project and shared app scheme
 RouteReady/                       Application lifecycle and assets
 LocalPackages/AppToolkit/         Navigation and reusable UI components
-LocalPackages/CourierOnboarding/  Courier domain, data, UI, and tests
+LocalPackages/CourierOnboarding/  Courier feature package
+  Sources/CourierDomain/          Models, flow, and use cases
+  Sources/CourierData/            Loading, mapping, and repository implementation
+  Sources/CourierUI/              Views, view models, presentation, and coordination
+  Tests/CourierOnboardingTests/   Domain, data, and UI tests
 LocalPackages/AppComposition/     Dependency assembly and integration test
 Scripts/                          Local quality commands
 docs/                             Architecture and configuration reference

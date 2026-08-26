@@ -109,7 +109,7 @@ check_all() {
 	fi
 
 	# INV-6: Flow progression is synchronous and platform-independent.
-	local flow="$domain/OnboardingFlow.swift"
+	local flow="$domain/Flow/OnboardingFlow.swift"
 	if [ -f "$flow" ]; then
 		local hit
 		while IFS= read -r hit; do
@@ -142,19 +142,22 @@ check_all() {
 	fi
 
 	# INV-10: Client-owned product dependencies cannot be removed by configuration.
-	check_product_pattern "$flow" 'case \.equipmentReadiness: \[\.transportMode\]' \
-		"equipment readiness must require transport selection"
-	check_product_pattern "$flow" 'case \.capacitySummary: Set\(SessionKey\.allCases\)' \
-		"capacity summary must require every session key"
-	check_product_pattern "$flow" 'if transportMode != value \{ equipmentReadiness = nil \}' \
-		"changing transport must clear stale equipment readiness"
+	local step_contract="$domain/Flow/OnboardingStep+Contract.swift"
+	local session="$domain/Flow/OnboardingSession.swift"
+	local equipment_configuration="$domain/Models/EquipmentConfiguration.swift"
+	local capacity_configuration="$domain/Models/CapacityConfiguration.swift"
 
-	local models="$domain/Models.swift"
-	check_product_pattern "$models" 'Set\(requirements\.keys\) == Set\(TransportMode\.allCases\)' \
+	check_product_pattern "$step_contract" 'case \.equipmentReadiness: \[\.transportMode\]' \
+		"equipment readiness must require transport selection"
+	check_product_pattern "$step_contract" 'case \.capacitySummary: Set\(SessionKey\.allCases\)' \
+		"capacity summary must require every session key"
+	check_product_pattern "$session" 'if transportMode != value \{ equipmentReadiness = nil \}' \
+		"changing transport must clear stale equipment readiness"
+	check_product_pattern "$equipment_configuration" 'Set\(requirements\.keys\) == Set\(TransportMode\.allCases\)' \
 		"equipment requirements must cover every transport mode"
-	check_product_pattern "$models" 'Set\(transportMultipliers\.keys\) == Set\(TransportMode\.allCases\)' \
+	check_product_pattern "$capacity_configuration" 'Set\(transportMultipliers\.keys\) == Set\(TransportMode\.allCases\)' \
 		"capacity multipliers must cover every transport mode"
-	check_product_pattern "$models" 'Set\(areaMultipliers\.keys\) == Set\(ServiceArea\.allCases\)' \
+	check_product_pattern "$capacity_configuration" 'Set\(areaMultipliers\.keys\) == Set\(ServiceArea\.allCases\)' \
 		"capacity multipliers must cover every service area"
 
 	# INV-11: No third-party package dependencies.
@@ -175,7 +178,8 @@ self_test() {
 	local tmp="$SELF_TEST_TMP"
 	local courier="$tmp/LocalPackages/CourierOnboarding/Sources"
 
-	mkdir -p "$courier/CourierDomain" "$courier/CourierData" "$courier/CourierUI"
+	mkdir -p "$courier/CourierDomain/Flow" "$courier/CourierDomain/Models"
+	mkdir -p "$courier/CourierData" "$courier/CourierUI"
 	mkdir -p "$tmp/LocalPackages/AppToolkit/Sources/AppNavigation"
 	mkdir -p "$tmp/LocalPackages/AppToolkit/Sources/DesignSystem"
 	mkdir -p "$tmp/LocalPackages/AppComposition/Sources/AppComposition" "$tmp/RouteReady"
@@ -188,13 +192,22 @@ self_test() {
 		    let wireType = "transport_mode"
 		}
 	EOF
-	cat >"$courier/CourierDomain/OnboardingFlow.swift" <<-'EOF'
+	cat >"$courier/CourierDomain/Flow/OnboardingFlow.swift" <<-'EOF'
 		public struct OnboardingFlow {
 		    func advance() async {}
 		}
 	EOF
-	cat >"$courier/CourierDomain/Models.swift" <<-'EOF'
-		public struct Models {}
+	cat >"$courier/CourierDomain/Flow/OnboardingStep+Contract.swift" <<-'EOF'
+		public struct OnboardingStepContract {}
+	EOF
+	cat >"$courier/CourierDomain/Flow/OnboardingSession.swift" <<-'EOF'
+		public struct OnboardingSession {}
+	EOF
+	cat >"$courier/CourierDomain/Models/EquipmentConfiguration.swift" <<-'EOF'
+		public struct EquipmentConfiguration {}
+	EOF
+	cat >"$courier/CourierDomain/Models/CapacityConfiguration.swift" <<-'EOF'
+		public struct CapacityConfiguration {}
 	EOF
 	cat >"$courier/CourierData/Bad.swift" <<-'EOF'
 		import SwiftUI
@@ -237,25 +250,39 @@ self_test() {
 
 	local clean
 	clean=$(mktemp -d "${TMPDIR:-/tmp}/routeready-clean.XXXXXX") || exit 1
-	mkdir -p "$clean/LocalPackages/CourierOnboarding/Sources/CourierDomain"
-	cat >"$clean/LocalPackages/CourierOnboarding/Sources/CourierDomain/OnboardingFlow.swift" <<-'EOF'
+	local clean_domain="$clean/LocalPackages/CourierOnboarding/Sources/CourierDomain"
+	mkdir -p "$clean_domain/Flow" "$clean_domain/Models"
+	cat >"$clean_domain/Flow/OnboardingFlow.swift" <<-'EOF'
+		public struct OnboardingFlow: Sendable {}
+	EOF
+	cat >"$clean_domain/Flow/OnboardingStep+Contract.swift" <<-'EOF'
 		public enum SessionKey: CaseIterable, Sendable { case transportMode, equipmentReadiness }
-		public struct OnboardingFlow: Sendable {
+		public struct OnboardingStepContract: Sendable {
 		    func requirements(_ kind: Kind) -> Set<SessionKey> {
 		        switch kind {
 		        case .equipmentReadiness: [.transportMode]
 		        case .capacitySummary: Set(SessionKey.allCases)
 		        }
 		    }
+		}
+	EOF
+	cat >"$clean_domain/Flow/OnboardingSession.swift" <<-'EOF'
+		public struct OnboardingSession: Sendable {
 		    mutating func apply(_ value: Mode) {
 		        if transportMode != value { equipmentReadiness = nil }
 		    }
 		}
 	EOF
-	cat >"$clean/LocalPackages/CourierOnboarding/Sources/CourierDomain/Models.swift" <<-'EOF'
-		public struct Models: Sendable {
+	cat >"$clean_domain/Models/EquipmentConfiguration.swift" <<-'EOF'
+		public struct EquipmentConfiguration: Sendable {
 		    func validate() {
 		        _ = Set(requirements.keys) == Set(TransportMode.allCases)
+		    }
+		}
+	EOF
+	cat >"$clean_domain/Models/CapacityConfiguration.swift" <<-'EOF'
+		public struct CapacityConfiguration: Sendable {
+		    func validate() {
 		        _ = Set(transportMultipliers.keys) == Set(TransportMode.allCases)
 		        _ = Set(areaMultipliers.keys) == Set(ServiceArea.allCases)
 		    }

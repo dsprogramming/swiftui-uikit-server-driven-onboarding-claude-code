@@ -29,12 +29,7 @@ public struct OnboardingStepFactory {
             let model = ChoiceViewModel(options: options, selected: session.transportMode) {
                 onFinish(.transportMode($0))
             }
-            return host(ChoiceView(
-                title: "Choose your transport",
-                subtitle: "Select the option you expect to use for most deliveries.",
-                viewModel: model,
-                label: { $0.title }
-            ))
+            return host(TransportModeView(viewModel: model))
         case .equipmentReadiness:
             guard let transportMode = session.transportMode else {
                 assertionFailure("Equipment readiness requires a selected transport mode")
@@ -50,12 +45,7 @@ public struct OnboardingStepFactory {
             let model = ChoiceViewModel(options: options, selected: session.serviceArea) {
                 onFinish(.serviceArea($0))
             }
-            return host(ChoiceView(
-                title: "Choose a service area",
-                subtitle: "Pick the environment where you would prefer to receive delivery offers.",
-                viewModel: model,
-                label: { $0.title }
-            ))
+            return host(ServiceAreaView(viewModel: model))
         case .weeklyHours:
             let model = WeeklyHoursViewModel(
                 prefilled: session.weeklyHours,

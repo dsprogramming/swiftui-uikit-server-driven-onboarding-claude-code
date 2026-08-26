@@ -2,6 +2,17 @@
 
 This map identifies the target that owns each important type. If a new type needs an import its target forbids, move the responsibility instead of weakening the boundary.
 
+## Source layout
+
+| Target | Internal folders |
+|---|---|
+| `CourierDomain` | `Models` for domain values, `Flow` for the validated graph and runtime state, `UseCases` for application operations and ports |
+| `CourierData` | `Loading` for resource bytes, `Mapping` for DTO translation, `Repository` for complete definition assembly and fallback |
+| `CourierUI` | `Views`, `ViewModels`, `Presentation`, and `Formatting`; coordination and screen assembly stay at the target root |
+| `CourierOnboardingTests` | `Domain`, `Data`, and `UI`, mirroring the boundary under test |
+
+A file owns one primary type unless supporting declarations are private, nested, or inseparable from that type's implementation.
+
 ## `DesignSystem`
 
 | Type | Responsibility |
@@ -47,7 +58,8 @@ This map identifies the target that owns each important type. If a new type need
 | Group | Types and responsibility |
 |---|---|
 | View models | `ChoiceViewModel`, `EquipmentReadinessViewModel`, and `WeeklyHoursViewModel` own screen state and completion callbacks |
-| Views | `WelcomeView`, `ChoiceView`, `EquipmentReadinessView`, `WeeklyHoursView`, `CapacitySummaryView`, and `OnboardingLoadingView` own presentation copy |
+| Views | `WelcomeView`, `TransportModeView`, `EquipmentReadinessView`, `ServiceAreaView`, `WeeklyHoursView`, `CapacitySummaryView`, and `OnboardingLoadingView` own presentation copy |
+| Shared layout | `OnboardingScaffold` and `ChoiceView` are reusable and receive their copy from the owning screen view |
 | Assembly | `OnboardingDependencies` and `OnboardingStepFactory` connect domain steps to screens |
 | Coordination | `OnboardingCoordinator` owns flow state, screen identities, and feature navigation |
 

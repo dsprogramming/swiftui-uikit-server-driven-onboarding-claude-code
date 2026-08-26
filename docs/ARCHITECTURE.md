@@ -15,6 +15,15 @@ RouteReady separates reusable application infrastructure from the courier onboar
 - `CourierData` decodes versioned resources, maps wire values into domain values, validates the complete definition, and provides an atomic fallback.
 - `CourierUI` contains Observation view models, SwiftUI screens, the step factory, and the onboarding coordinator.
 
+Each target is organized by responsibility without introducing additional module boundaries:
+
+- `CourierDomain/Models`, `Flow`, and `UseCases` separate values, progression rules, and application operations.
+- `CourierData/Loading`, `Mapping`, and `Repository` separate bytes, wire translation, and definition assembly.
+- `CourierUI/Views`, `ViewModels`, `Presentation`, and `Formatting` separate rendering, mutable screen state, display metadata, and value formatting. Feature coordination remains visible at the target root.
+- Tests mirror the production boundary with `Domain`, `Data`, and `UI` folders.
+
+Production files normally declare one primary type. Small private helpers and nested identifiers stay beside the type whose implementation they support.
+
 ### AppComposition
 
 `AppComposition` creates concrete loaders, use cases, the screen factory, and the root coordinator. The iOS application target imports this module and UIKit only.

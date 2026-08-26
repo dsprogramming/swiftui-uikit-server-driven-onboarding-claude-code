@@ -19,6 +19,19 @@ RouteReady/
 
 The application and `LocalPackages` roots use file-system synchronized Xcode groups. Source additions inside them normally do not require individual `project.pbxproj` entries.
 
+Inside `CourierOnboarding`, preserve the responsibility folders:
+
+```text
+Sources/
+├── CourierDomain/{Models,Flow,UseCases}
+├── CourierData/{Loading,Mapping,Repository,Resources}
+└── CourierUI/{Views,ViewModels,Presentation,Formatting}
+
+Tests/CourierOnboardingTests/{Domain,Data,UI}
+```
+
+Prefer one primary production type per file. Keep private implementation helpers and nested identity types with their owner rather than creating artificial standalone files.
+
 ## Manifest rules
 
 - `// swift-tools-version: 6.0`.
