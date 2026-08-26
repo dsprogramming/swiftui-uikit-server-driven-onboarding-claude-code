@@ -68,7 +68,7 @@ public struct ChoiceView<Option: Hashable & Sendable>: View {
     private let title: String
     private let subtitle: String
     private let label: (Option) -> String
-    @Bindable private var viewModel: ChoiceViewModel<Option>
+    private let viewModel: ChoiceViewModel<Option>
 
     public init(
         title: String,
@@ -113,7 +113,7 @@ public struct ChoiceView<Option: Hashable & Sendable>: View {
 }
 
 public struct WeeklyHoursView: View {
-    @Bindable private var viewModel: WeeklyHoursViewModel
+    private let viewModel: WeeklyHoursViewModel
 
     public init(viewModel: WeeklyHoursViewModel) {
         self.viewModel = viewModel
@@ -140,7 +140,7 @@ public struct WeeklyHoursView: View {
 }
 
 public struct EquipmentReadinessView: View {
-    @Bindable private var viewModel: EquipmentReadinessViewModel
+    private let viewModel: EquipmentReadinessViewModel
 
     public init(viewModel: EquipmentReadinessViewModel) {
         self.viewModel = viewModel
