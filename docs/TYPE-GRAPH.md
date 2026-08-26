@@ -1,0 +1,75 @@
+# Type graph and ownership
+
+This map identifies the target that owns each important type. If a new type needs an import its target forbids, move the responsibility instead of weakening the boundary.
+
+## `DesignSystem`
+
+| Type | Responsibility |
+|---|---|
+| `Spacing` | Shared spacing values |
+| `PrimaryButton` | Reusable primary action style |
+| `FormField` | Reusable labelled input presentation |
+
+## `AppNavigation`
+
+| Type | Responsibility |
+|---|---|
+| `Coordinator` | Lifecycle boundary for coordinators |
+| `NavigationRouter` | Platform navigation seam used by features |
+| `UIKitNavigationRouter` | `UINavigationController` adapter |
+| `NavigationBackObserver` | Reports the stack index revealed by system Back navigation |
+
+## `CourierDomain`
+
+| Group | Types and responsibility |
+|---|---|
+| Options | `TransportMode`, `ServiceArea`, and `EquipmentItem` are typed domain identities |
+| Equipment | `EquipmentConfiguration` validates complete requirement maps; `EquipmentReadiness` proves all required items were confirmed for one transport |
+| Availability | `WeeklyHoursBounds`, `WeeklyHours`, `WeeklyHoursParser`, and `WeeklyHoursError` validate user input |
+| Capacity | `CapacityConfiguration`, `CapacityInput`, `DeliveryCapacity`, and `CalculateDeliveryCapacityUseCase` calculate a whole-stop estimate |
+| Flow contract | `OnboardingStepID`, `OnboardingStep`, `SessionKey`, `StepOutput`, `FlowWarning`, `FlowValidationError`, `ValidatedFlow`, and `OnboardingFlowValidator` define and validate the graph |
+| Runtime state | `OnboardingSession` and `OnboardingFlow` own answers and cursor progression |
+| Loading port | `OnboardingDefinition`, `OnboardingDefinitionProviding`, and `LoadOnboardingUseCase` expose a complete definition without transport details |
+
+## `CourierData`
+
+| Type | Responsibility |
+|---|---|
+| `OnboardingResource` | Names the two local resource sections |
+| `OnboardingResourceLoading` | Abstract byte-loading seam |
+| `BundledOnboardingResourceLoader` | Reads processed package resources |
+| DTOs and mappers | Decode versioned JSON and translate wire IDs into domain values |
+| `OnboardingDefinitionRepository` | Loads both resources concurrently, validates them, and applies atomic fallback |
+| `BuiltInDefinition` | Compiled fallback that cannot fail because a resource is missing |
+
+## `CourierUI`
+
+| Group | Types and responsibility |
+|---|---|
+| View models | `ChoiceViewModel`, `EquipmentReadinessViewModel`, and `WeeklyHoursViewModel` own screen state and completion callbacks |
+| Views | `WelcomeView`, `ChoiceView`, `EquipmentReadinessView`, `WeeklyHoursView`, `CapacitySummaryView`, and `OnboardingLoadingView` own presentation copy |
+| Assembly | `OnboardingDependencies` and `OnboardingStepFactory` connect domain steps to screens |
+| Coordination | `OnboardingCoordinator` owns flow state, screen identities, and feature navigation |
+
+## `AppComposition`
+
+| Type | Responsibility |
+|---|---|
+| `AppComposition` | Creates concrete loaders, use cases, factories, and coordinators |
+| `RootCoordinator` | Owns the application-level navigation lifecycle |
+
+## Application target
+
+`AppDelegate` and `SceneDelegate` contain application lifecycle integration. Feature logic does not live in this target.
+
+## Deliberately absent
+
+The following abstractions do not exist until their revisit trigger in `docs/PLAN.md` fires:
+
+- generic HTTP client, endpoint hierarchy, retry policy, or URL-session test layer;
+- persistence repository or state-restoration service;
+- DI container, service locator, or global application environment;
+- analytics pipeline or feature-specific event bus;
+- generic reducer/effect framework for the small screen state machines;
+- shared test-support package used only by one feature;
+- production route optimizer or forecasting engine.

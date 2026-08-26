@@ -30,6 +30,7 @@ Package.resolved.bak
 .env
 .env.*
 !.env.example
+.claude/settings.local.json
 *.log
 *.tmp
 .netrc

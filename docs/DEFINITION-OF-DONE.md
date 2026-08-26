@@ -1,0 +1,72 @@
+# Definition of Done
+
+## Global criteria
+
+- [ ] Code, comments, identifiers, documentation, and commit messages are in English.
+- [ ] `Scripts/verify.sh` exits successfully.
+- [ ] Architecture invariants and product-flow dependencies hold.
+- [ ] Changed behavior has tests at the narrowest useful boundary.
+- [ ] Documentation reflects changed contracts, decisions, and deferred work.
+- [ ] No secrets, local user state, build output, or third-party dependency appears unintentionally.
+- [ ] AI tooling has not committed or pushed; the user receives the command.
+
+## Block 0 — Repository foundation
+
+- [ ] The shared `RouteReady` scheme builds for an iOS simulator.
+- [ ] SwiftLint configuration and canonical verification scripts are tracked.
+- [ ] macOS, Xcode, SwiftPM, local Claude settings, secrets, and temporary files are ignored.
+
+## Block 1 — Application toolkit
+
+- [ ] `AppNavigation` defines the router and coordinator seams.
+- [ ] UIKit navigation reports the visible stack index after system Back navigation.
+- [ ] `DesignSystem` contains reusable presentation primitives only.
+- [ ] Navigation behavior is covered without requiring a simulator.
+
+## Block 2 — Courier domain
+
+- [ ] Domain types are platform-independent, validated, and explicitly `Sendable` where possible.
+- [ ] The flow validates completeness, unique IDs and kinds, lifecycle positions, and prerequisites.
+- [ ] Equipment readiness requires transport and is cleared when transport changes.
+- [ ] Weekly hours and capacity configuration reject invalid values.
+- [ ] Capacity calculation uses `Decimal` and rounds down once.
+
+## Block 3 — Data mapping
+
+- [ ] DTOs and raw IDs are private to `CourierData`.
+- [ ] Unsupported versions and incomplete maps fail validation.
+- [ ] Flow and config publish atomically as one domain definition.
+- [ ] Any source, decoding, mapping, or validation failure returns the complete built-in definition.
+- [ ] Bundled and failure paths are covered by tests.
+
+## Block 4 — User interface
+
+- [ ] SwiftUI screens are hosted by UIKit navigation.
+- [ ] View models do not know about the coordinator, flow, session, repository, or router.
+- [ ] User input errors remain typed until the UI maps them into copy.
+- [ ] Repeated and stale callbacks cannot advance the active flow.
+- [ ] System Back rewinds the domain cursor to the visible screen.
+
+## Block 5 — Equipment readiness
+
+- [ ] Requirements are configuration-driven for every transport mode.
+- [ ] The equipment screen cannot be built before transport is selected.
+- [ ] Continue is unavailable until every configured item is confirmed.
+- [ ] The summary requires equipment readiness.
+- [ ] Tests cover incomplete confirmation, invalid ordering, and transport changes.
+
+## Block 6 — Composition and workflow
+
+- [ ] The app target imports only UIKit and `AppComposition`.
+- [ ] Composition loads the real bundled definition in a test.
+- [ ] README, architecture, configuration, plan, and type graph agree with the code.
+- [ ] `CLAUDE.md`, skills, agents, commands, hooks, settings, and AI workflow documentation are tracked.
+- [ ] Hook scripts and invariant scripts are executable and self-tested.
+
+## Release-readiness check
+
+- [ ] Perform a manual simulator walkthrough of all six screens, including Back navigation and changing transport.
+- [ ] Confirm all displayed text fits at large Dynamic Type sizes.
+- [ ] Confirm the final screen explains that the capacity value is an estimate.
+- [ ] Run a case-insensitive repository audit for obsolete names and unrelated product concepts.
+- [ ] Review `git diff` and provide the final commit command without executing it.

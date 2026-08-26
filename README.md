@@ -84,6 +84,22 @@ Scripts/verify.sh
 
 SwiftLint is optional for building the app and required only by `Scripts/lint.sh` and `Scripts/verify.sh`.
 
+## AI-assisted development workflow
+
+The repository includes a checked-in Claude Code workspace rather than relying on conversational memory.
+
+| Layer | Purpose |
+|---|---|
+| `CLAUDE.md` | Always-on project contract, module graph, invariants, and Git policy |
+| `.claude/skills/` | Focused architecture, Swift Testing, and SwiftPM instructions loaded before relevant edits |
+| `.claude/agents/` | Architecture and decision reviewers plus a Swift test-writing agent |
+| `.claude/commands/` | Repeatable status, work-block, invariant, and Definition-of-Done workflows |
+| `.claude/hooks/` | Automatic per-file SwiftLint and stop-time architecture checks |
+| `.claude/settings.json` | Hook wiring and permissions that deny commits, pushes, destructive Git operations, and secret reads |
+| `Scripts/check-invariants.sh` | Deterministic checks for project boundaries and product-flow guarantees |
+
+The application itself has no AI runtime, model dependency, or API key. These files configure development tooling only. See [AI workflow](docs/AI-WORKFLOW.md).
+
 ## Repository layout
 
 ```text
@@ -94,6 +110,8 @@ LocalPackages/CourierOnboarding/  Courier domain, data, UI, and tests
 LocalPackages/AppComposition/     Dependency assembly and integration test
 Scripts/                          Local quality commands
 docs/                             Architecture and configuration reference
+.claude/                          Shared Claude Code workflow and enforcement
+CLAUDE.md                         Always-on repository instructions for Claude Code
 ```
 
 ## Scope

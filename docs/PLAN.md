@@ -1,0 +1,114 @@
+# Plan and recorded decisions
+
+This document records the current design so future changes do not silently replace earlier trade-offs.
+
+## 1. Decisions
+
+### D1 — Platform and language
+
+Use Swift 6 and target iOS 18+. Package manifests also declare macOS 15 so platform-independent targets can run through `swift test` on the host.
+
+### D2 — Package ownership
+
+Use three local packages: `AppToolkit`, `CourierOnboarding`, and `AppComposition`. Their six production targets make ownership and import direction compiler-visible.
+
+### D3 — Navigation
+
+Use UIKit navigation with SwiftUI screen content. `AppNavigation` owns the router seam; feature screens never push or pop themselves.
+
+### D4 — Domain-centered dependency direction
+
+Keep `CourierDomain` independent. `CourierData` maps external representation into domain values, while `CourierUI` consumes only domain values and UI infrastructure.
+
+### D5 — Configuration-driven flow
+
+Allow configuration to order supported middle steps, but validate unique IDs, one instance of every supported kind, lifecycle positions, and `requires`/`produces` contracts before execution.
+
+### D6 — Atomic definition loading
+
+Load flow and product resources concurrently, map both, and publish one `OnboardingDefinition`. On any failure, replace both sections with one compiled-in fallback.
+
+### D7 — Typed option identity
+
+Treat wire strings as external IDs only. Map them to closed domain enums in `CourierData`; unknown IDs are ignored or cause validation failure when completeness is lost.
+
+### D8 — Transport-specific equipment
+
+Equipment readiness requires transport selection. Every configured transport has a non-empty, unique requirement list. Changing transport clears prior readiness.
+
+### D9 — Capacity estimate
+
+Calculate `weekly hours × base stops per hour × transport multiplier × area multiplier` with `Decimal`, round down once, and present the result as a non-guaranteed estimate.
+
+### D10 — Async ownership
+
+The coordinator protects configuration loading and screen callbacks with identities so cancelled or stale work cannot replace current UI state.
+
+### D11 — Data source scope
+
+Use bundled JSON through a resource-loading port. Add HTTP, caching, retries, and authentication only when a real remote contract exists.
+
+### D12 — Testing
+
+Use Swift Testing. Prioritize flow dependencies, invalid configuration, fallback atomicity, parsing boundaries, navigation behavior, view-model completion, and composition assembly.
+
+### D13 — Dependencies
+
+Keep third-party dependencies at zero until a concrete need outweighs the additional ownership and update cost.
+
+### D14 — Git control
+
+AI tooling may inspect and stage changes but must never commit or push. It prints a ready-to-paste command for the user.
+
+## 2. Configuration contract
+
+The current local source uses `flow.json` and `config.json`. A production source should expose both sections under one revision so the repository cannot pair unrelated versions. Details live in `docs/CONFIGURATION.md`.
+
+## 3. Test strategy
+
+| Risk | Primary verification |
+|---|---|
+| Invalid step ordering or missing prerequisites | `OnboardingFlowValidator` scenarios |
+| Stale equipment after transport changes | `OnboardingFlow` session test |
+| Partial or locale-specific numeric input | `WeeklyHoursParser` parameterized tests |
+| Incomplete multipliers or requirements | Domain construction and mapper tests |
+| Corrupt or mismatched resources | Atomic fallback test |
+| UIKit navigation integration | Router seam tests plus simulator build |
+| Incorrect concrete assembly | `AppCompositionTests` |
+
+Coverage percentage is not a target; behavior at architectural and product boundaries is.
+
+## 4. Work blocks
+
+| Block | Scope | Status |
+|---|---|---|
+| 0 | Repository, Xcode project, lint, and verification scripts | Implemented |
+| 1 | AppToolkit navigation and design-system seams | Implemented |
+| 2 | Courier domain values, flow contracts, and capacity use case | Implemented |
+| 3 | Versioned resources, mapping, validation, and fallback | Implemented |
+| 4 | Coordinator, view models, and SwiftUI screens | Implemented |
+| 5 | Transport-dependent equipment readiness | Implemented |
+| 6 | Composition, documentation, and AI workflow | Implemented |
+
+The status command verifies implementation from the filesystem and checks rather than trusting this table.
+
+## 5. Deferred work
+
+| ID | Deferred item | Revisit trigger |
+|---|---|---|
+| TD1 | HTTP configuration source | A versioned server endpoint and ownership policy exist |
+| TD2 | Caching and offline expiry | Remote configuration is introduced |
+| TD3 | String Catalog localization | A second supported locale or copy-management workflow exists |
+| TD4 | Analytics | Events, consent, and data-retention requirements are defined |
+| TD5 | End-to-end UI automation | The flow becomes release-critical across multiple configurations |
+| TD6 | Production forecasting | Historical operational data and an accuracy target exist |
+
+## 6. Product assumptions
+
+| ID | Working assumption |
+|---|---|
+| P1 | Weekly availability means actively accepting and completing deliveries, not total logged-in time |
+| P2 | A stop is one completed pickup or drop-off location used only for planning |
+| P3 | Every configured equipment item must be confirmed before continuing |
+| P4 | The service-area choice represents the expected majority of weekly work |
+| P5 | The capacity estimate is informative and does not promise available orders or earnings |

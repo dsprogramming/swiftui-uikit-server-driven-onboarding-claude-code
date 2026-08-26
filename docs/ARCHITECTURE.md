@@ -73,3 +73,19 @@ WeeklyHours ─────────┘
 ```
 
 The final estimate uses `Decimal` until it is rounded down to a whole number of stops.
+
+## Engineering constitution
+
+These invariants are the stable boundary for future changes. `Scripts/check-invariants.sh` checks the mechanical subset, while code review covers the judgement calls.
+
+1. Dependencies follow the declared target graph; cycles and upward imports are forbidden.
+2. `CourierDomain` remains platform-independent and contains no UIKit, SwiftUI, Observation, or transport implementation.
+3. `CourierUI` never imports `CourierData`; configuration reaches it through domain values and injected dependencies.
+4. The application target contains lifecycle code only and imports no feature implementation directly.
+5. View models own screen state and intent methods, but never own navigation, the onboarding flow, the session, or a repository.
+6. `OnboardingFlow` remains synchronous and independent of UIKit and asynchronous resource loading.
+7. Wire identifiers and JSON vocabulary are translated inside `CourierData`; domain and UI work with typed values.
+8. Validated domain quantities use value objects and `Decimal`; configuration maps must cover every selectable case.
+9. Public domain values declare `Sendable` explicitly wherever their members permit it.
+10. Product dependencies are client-validated: equipment requires transport, the summary requires every session value, and changing transport clears stale equipment readiness.
+11. Local packages have no third-party dependencies unless the decision is recorded and the architecture documents are updated in the same change.
