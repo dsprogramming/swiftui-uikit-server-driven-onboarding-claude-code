@@ -7,6 +7,7 @@
       "type": "transport_mode",
       "options": ["bicycle", "scooter", "car"]
     },
+    { "id": "equipment", "type": "equipment_readiness" },
     {
       "id": "area",
       "type": "service_area",

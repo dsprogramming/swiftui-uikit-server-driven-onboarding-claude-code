@@ -7,6 +7,6 @@ struct AppCompositionTests {
     func loadsDefinition() async {
         let definition = await AppComposition().makeLoadOnboarding()()
 
-        #expect(definition.flow.steps.count == 5)
+        #expect(definition.flow.steps.count == 6)
     }
 }

@@ -45,6 +45,7 @@ private struct StepDTO: Decodable {
 private struct ConfigDTO: Decodable {
     let version: Int
     let weeklyHours: BoundsDTO
+    let equipmentRequirements: [String: [String]]
     let capacity: CapacityDTO
 }
 
@@ -66,6 +67,7 @@ private enum Contract {
 enum DataValidationError: Error, Equatable {
     case unsupportedVersion(Int)
     case invalidHoursBounds
+    case invalidEquipmentRequirements
     case invalidCapacity
 }
 
@@ -86,6 +88,19 @@ private extension ServiceArea {
         case "city_center": self = .cityCenter
         case "residential": self = .residential
         case "mixed": self = .mixed
+        default: return nil
+        }
+    }
+}
+
+private extension EquipmentItem {
+    init?(serverID: String) {
+        switch serverID {
+        case "insulated_delivery_bag": self = .insulatedDeliveryBag
+        case "phone_mount": self = .phoneMount
+        case "protective_helmet": self = .protectiveHelmet
+        case "reflective_gear": self = .reflectiveGear
+        case "vehicle_documents": self = .vehicleDocuments
         default: return nil
         }
     }
@@ -113,6 +128,7 @@ private struct FlowMapper {
     private func kind(for dto: StepDTO) -> OnboardingStep.Kind? {
         switch dto.type {
         case "welcome": return .welcome
+        case "equipment_readiness": return .equipmentReadiness
         case "weekly_hours": return .weeklyHours
         case "capacity_summary": return .capacitySummary
         case "transport_mode":
@@ -141,6 +157,17 @@ private struct ConfigMapper {
             maximum: dto.weeklyHours.maximum
         ) else { throw DataValidationError.invalidHoursBounds }
 
+        let equipmentRequirements = Dictionary(
+            uniqueKeysWithValues: dto.equipmentRequirements.compactMap { key, values in
+                TransportMode(serverID: key).map { transportMode in
+                    (transportMode, values.compactMap(EquipmentItem.init(serverID:)))
+                }
+            }
+        )
+        guard let equipment = EquipmentConfiguration(requirements: equipmentRequirements) else {
+            throw DataValidationError.invalidEquipmentRequirements
+        }
+
         let transport = Dictionary(uniqueKeysWithValues: dto.capacity.transportMultipliers.compactMap { key, value in
             TransportMode(serverID: key).map { ($0, value) }
         })
@@ -152,7 +179,7 @@ private struct ConfigMapper {
             transportMultipliers: transport,
             areaMultipliers: areas
         ) else { throw DataValidationError.invalidCapacity }
-        return OnboardingConfig(weeklyHoursBounds: bounds, capacity: capacity)
+        return OnboardingConfig(weeklyHoursBounds: bounds, equipment: equipment, capacity: capacity)
     }
 }
 
@@ -188,13 +215,19 @@ enum BuiltInDefinition {
     static let steps: [OnboardingStep] = [
         OnboardingStep(id: OnboardingStepID("welcome"), kind: .welcome),
         OnboardingStep(id: OnboardingStepID("transport"), kind: .transportMode(options: TransportMode.allCases)),
+        OnboardingStep(id: OnboardingStepID("equipment"), kind: .equipmentReadiness),
         OnboardingStep(id: OnboardingStepID("area"), kind: .serviceArea(options: ServiceArea.allCases)),
         OnboardingStep(id: OnboardingStepID("availability"), kind: .weeklyHours),
         OnboardingStep(id: OnboardingStepID("plan"), kind: .capacitySummary)
     ]
 
     static let value: OnboardingDefinition = {
-        guard let capacity = CapacityConfiguration(
+        guard let equipment = EquipmentConfiguration(requirements: [
+            .bicycle: [.insulatedDeliveryBag, .phoneMount, .protectiveHelmet, .reflectiveGear],
+            .scooter: [.insulatedDeliveryBag, .phoneMount, .protectiveHelmet],
+            .car: [.insulatedDeliveryBag, .phoneMount, .vehicleDocuments]
+        ]),
+        let capacity = CapacityConfiguration(
             baseStopsPerHour: 2.4,
             transportMultipliers: [.bicycle: 0.85, .scooter: 1.05, .car: 1.15],
             areaMultipliers: [.cityCenter: 1.2, .residential: 0.9, .mixed: 1]
@@ -202,7 +235,11 @@ enum BuiltInDefinition {
         do {
             return OnboardingDefinition(
                 flow: try OnboardingFlowValidator().validate(steps),
-                config: OnboardingConfig(weeklyHoursBounds: .standard, capacity: capacity)
+                config: OnboardingConfig(
+                    weeklyHoursBounds: .standard,
+                    equipment: equipment,
+                    capacity: capacity
+                )
             )
         } catch {
             preconditionFailure("Invalid built-in flow: \(error)")

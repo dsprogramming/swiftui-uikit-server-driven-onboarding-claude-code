@@ -1,6 +1,6 @@
 # Configuration
 
-The app currently loads two bundled JSON resources through the same asynchronous boundary a remote implementation can adopt later.
+The app currently loads two bundled JSON resources for local development. A production source should deliver both sections in one revisioned response so flow and configuration are updated atomically.
 
 ## Flow resource
 
@@ -16,6 +16,7 @@ The app currently loads two bundled JSON resources through the same asynchronous
       "type": "transport_mode",
       "options": ["bicycle", "scooter", "car"]
     },
+    { "id": "equipment", "type": "equipment_readiness" },
     {
       "id": "area",
       "type": "service_area",
@@ -27,7 +28,7 @@ The app currently loads two bundled JSON resources through the same asynchronous
 }
 ```
 
-Unknown option identifiers are ignored. A selection step with no recognized options is dropped and reported as a warning. The resulting flow must still contain one of every supported step kind, use unique IDs, start with Welcome, end with the plan, and satisfy the summary prerequisites.
+Unknown option identifiers are ignored. A selection step with no recognized options is dropped and reported as a warning. The resulting flow must still contain one of every supported step kind, use unique IDs, start with Welcome, end with the plan, place equipment readiness after transport selection, and satisfy the summary prerequisites.
 
 ## Product configuration
 
@@ -37,6 +38,11 @@ Unknown option identifiers are ignored. A selection step with no recognized opti
 {
   "version": 1,
   "weeklyHours": { "minimum": 5, "maximum": 60 },
+  "equipmentRequirements": {
+    "bicycle": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"],
+    "scooter": ["insulated_delivery_bag", "phone_mount", "protective_helmet"],
+    "car": ["insulated_delivery_bag", "phone_mount", "vehicle_documents"]
+  },
   "capacity": {
     "baseStopsPerHour": 2.4,
     "transportMultipliers": {
@@ -53,8 +59,8 @@ Unknown option identifiers are ignored. A selection step with no recognized opti
 }
 ```
 
-All bounds and coefficients must be positive, and multiplier maps must cover every domain option exactly once after unknown identifiers are removed.
+All bounds and coefficients must be positive. Equipment requirements and multiplier maps must cover every transport mode. Each transport must have at least one unique equipment item.
 
 ## Remote source extension
 
-To load live configuration, implement `OnboardingResourceLoading` in a networking module and inject it into `OnboardingDefinitionRepository`. HTTP details, caching, authentication, and retries remain outside the domain and UI targets.
+To load live configuration, expose one revisioned server document containing `flow` and `config`, map both sections into one `OnboardingDefinition`, and inject the provider at the composition root. HTTP details, caching, authentication, and retries remain outside the domain and UI targets.

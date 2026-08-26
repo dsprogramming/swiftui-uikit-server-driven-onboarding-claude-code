@@ -35,6 +35,17 @@ public struct OnboardingStepFactory {
                 viewModel: model,
                 label: { $0.title }
             ))
+        case .equipmentReadiness:
+            guard let transportMode = session.transportMode else {
+                assertionFailure("Equipment readiness requires a selected transport mode")
+                return host(EmptyView())
+            }
+            let model = EquipmentReadinessViewModel(
+                transportMode: transportMode,
+                prefilled: session.equipmentReadiness,
+                configuration: config.equipment
+            ) { onFinish(.equipmentReadiness($0)) }
+            return host(EquipmentReadinessView(viewModel: model))
         case let .serviceArea(options):
             let model = ChoiceViewModel(options: options, selected: session.serviceArea) {
                 onFinish(.serviceArea($0))
@@ -53,12 +64,17 @@ public struct OnboardingStepFactory {
             ) { onFinish(.weeklyHours($0)) }
             return host(WeeklyHoursView(viewModel: model))
         case .capacitySummary:
-            guard let input = CapacityInput(session) else {
+            guard let input = CapacityInput(session),
+                  let equipmentReadiness = session.equipmentReadiness else {
                 assertionFailure("A validated flow reached its summary without the required answers")
                 return host(EmptyView())
             }
             let estimate = dependencies.calculateCapacity(input, config: config)
-            return host(CapacitySummaryView(input: input, estimate: estimate) {
+            return host(CapacitySummaryView(
+                input: input,
+                equipmentReadiness: equipmentReadiness,
+                estimate: estimate
+            ) {
                 onFinish(.acknowledged)
             })
         }

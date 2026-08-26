@@ -18,6 +18,7 @@ public struct OnboardingStep: Equatable, Sendable {
     public enum Kind: Equatable, Sendable {
         case welcome
         case transportMode(options: [TransportMode])
+        case equipmentReadiness
         case serviceArea(options: [ServiceArea])
         case weeklyHours
         case capacitySummary
@@ -26,6 +27,7 @@ public struct OnboardingStep: Equatable, Sendable {
 
 public enum SessionKey: String, CaseIterable, Sendable {
     case transportMode
+    case equipmentReadiness
     case serviceArea
     case weeklyHours
 }
@@ -34,6 +36,7 @@ public extension OnboardingStep.Kind {
     var produces: Set<SessionKey> {
         switch self {
         case .transportMode: [.transportMode]
+        case .equipmentReadiness: [.equipmentReadiness]
         case .serviceArea: [.serviceArea]
         case .weeklyHours: [.weeklyHours]
         case .welcome, .capacitySummary: []
@@ -42,6 +45,7 @@ public extension OnboardingStep.Kind {
 
     var requires: Set<SessionKey> {
         switch self {
+        case .equipmentReadiness: [.transportMode]
         case .capacitySummary: Set(SessionKey.allCases)
         case .welcome, .transportMode, .serviceArea, .weeklyHours: []
         }
@@ -50,6 +54,7 @@ public extension OnboardingStep.Kind {
 
 public enum StepOutput: Hashable, Sendable {
     case transportMode(TransportMode)
+    case equipmentReadiness(EquipmentReadiness)
     case serviceArea(ServiceArea)
     case weeklyHours(WeeklyHours)
     case acknowledged
@@ -57,6 +62,7 @@ public enum StepOutput: Hashable, Sendable {
 
 public struct OnboardingSession: Equatable, Sendable {
     public var transportMode: TransportMode?
+    public var equipmentReadiness: EquipmentReadiness?
     public var serviceArea: ServiceArea?
     public var weeklyHours: WeeklyHours?
 
@@ -64,7 +70,10 @@ public struct OnboardingSession: Equatable, Sendable {
 
     public mutating func apply(_ output: StepOutput) {
         switch output {
-        case let .transportMode(value): transportMode = value
+        case let .transportMode(value):
+            if transportMode != value { equipmentReadiness = nil }
+            transportMode = value
+        case let .equipmentReadiness(value): equipmentReadiness = value
         case let .serviceArea(value): serviceArea = value
         case let .weeklyHours(value): weeklyHours = value
         case .acknowledged: break
@@ -151,6 +160,7 @@ public struct OnboardingFlowValidator: Sendable {
 private enum StepKindID: CaseIterable, Hashable {
     case welcome
     case transportMode
+    case equipmentReadiness
     case serviceArea
     case weeklyHours
     case capacitySummary
@@ -161,6 +171,7 @@ private extension OnboardingStep.Kind {
         switch self {
         case .welcome: .welcome
         case .transportMode: .transportMode
+        case .equipmentReadiness: .equipmentReadiness
         case .serviceArea: .serviceArea
         case .weeklyHours: .weeklyHours
         case .capacitySummary: .capacitySummary

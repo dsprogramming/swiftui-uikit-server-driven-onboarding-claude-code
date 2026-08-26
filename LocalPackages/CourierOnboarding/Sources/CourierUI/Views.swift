@@ -139,13 +139,62 @@ public struct WeeklyHoursView: View {
     }
 }
 
+public struct EquipmentReadinessView: View {
+    @Bindable private var viewModel: EquipmentReadinessViewModel
+
+    public init(viewModel: EquipmentReadinessViewModel) {
+        self.viewModel = viewModel
+    }
+
+    public var body: some View {
+        OnboardingScaffold(
+            title: "Check your equipment",
+            subtitle: "Confirm the essentials for your \(viewModel.transportMode.title.lowercased()) setup."
+        ) {
+            VStack(spacing: Spacing.element) {
+                ForEach(viewModel.requiredItems, id: \.self) { item in
+                    Button {
+                        viewModel.toggle(item)
+                    } label: {
+                        HStack(spacing: Spacing.element) {
+                            Image(systemName: item.systemImage)
+                                .frame(width: 24)
+                            Text(item.title)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: viewModel.isConfirmed(item) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(viewModel.isConfirmed(item) ? Color.accentColor : Color.secondary)
+                        }
+                        .font(.headline)
+                        .padding()
+                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        } footer: {
+            PrimaryButton(
+                title: "Continue",
+                isEnabled: viewModel.isComplete,
+                action: viewModel.continueTapped
+            )
+        }
+    }
+}
+
 public struct CapacitySummaryView: View {
     private let input: CapacityInput
+    private let equipmentReadiness: EquipmentReadiness
     private let estimate: DeliveryCapacity
     private let onFinish: () -> Void
 
-    public init(input: CapacityInput, estimate: DeliveryCapacity, onFinish: @escaping () -> Void) {
+    public init(
+        input: CapacityInput,
+        equipmentReadiness: EquipmentReadiness,
+        estimate: DeliveryCapacity,
+        onFinish: @escaping () -> Void
+    ) {
         self.input = input
+        self.equipmentReadiness = equipmentReadiness
         self.estimate = estimate
         self.onFinish = onFinish
     }
@@ -165,6 +214,7 @@ public struct CapacitySummaryView: View {
                 }
                 Divider()
                 summaryRow("Transport", input.transportMode.title)
+                summaryRow("Equipment", "\(equipmentReadiness.confirmedItems.count) items ready")
                 summaryRow("Area", input.serviceArea.title)
                 summaryRow("Availability", "\(input.weeklyHours.value.plainText) hours / week")
                 Text("This planning estimate is not a guarantee. Actual capacity varies with demand, distance, traffic, and pickup times.")
@@ -213,6 +263,28 @@ extension ServiceArea {
         case .cityCenter: "City center"
         case .residential: "Residential neighborhoods"
         case .mixed: "A mix of both"
+        }
+    }
+}
+
+extension EquipmentItem {
+    var title: String {
+        switch self {
+        case .insulatedDeliveryBag: "Insulated delivery bag"
+        case .phoneMount: "Secure phone mount"
+        case .protectiveHelmet: "Protective helmet"
+        case .reflectiveGear: "Reflective gear"
+        case .vehicleDocuments: "Vehicle documents"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .insulatedDeliveryBag: "shippingbox"
+        case .phoneMount: "iphone"
+        case .protectiveHelmet: "helmet"
+        case .reflectiveGear: "figure.walk"
+        case .vehicleDocuments: "doc.text"
         }
     }
 }

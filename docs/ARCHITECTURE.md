@@ -55,9 +55,21 @@ UIKit owns the navigation stack while SwiftUI owns screen content. When an inter
 The session contains only:
 
 - `TransportMode`
+- `EquipmentReadiness`
 - `ServiceArea`
 - `WeeklyHours`
 
-`WeeklyHours` can only be created within configured bounds. `CapacityConfiguration` requires a positive base throughput and a positive multiplier for every selectable transport and area. `CapacityInput` can only be created from a complete session.
+`EquipmentReadiness` can only be created when every configured item for the selected transport is confirmed. Selecting a different transport clears any existing readiness value. `WeeklyHours` can only be created within configured bounds. `CapacityConfiguration` requires a positive base throughput and a positive multiplier for every selectable transport and area. `CapacityInput` can only be created from a complete planning session.
+
+The flow contract makes the dependency explicit:
+
+```text
+TransportMode ──▶ EquipmentReadiness
+
+TransportMode ───────┐
+EquipmentReadiness ──┤
+ServiceArea ─────────┼──▶ CapacitySummary
+WeeklyHours ─────────┘
+```
 
 The final estimate uses `Decimal` until it is rounded down to a whole number of stops.

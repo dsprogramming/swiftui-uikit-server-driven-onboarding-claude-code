@@ -12,10 +12,11 @@ struct ConfigurationLoadingTests {
 
         let definition = await repository.definition()
 
-        #expect(definition.flow.steps.count == 5)
+        #expect(definition.flow.steps.count == 6)
         #expect(definition.flow.steps.first?.kind == .welcome)
         #expect(definition.flow.steps.last?.kind == .capacitySummary)
         #expect(definition.flow.warnings.isEmpty)
+        #expect(definition.config.equipment.items(for: .bicycle).contains(.protectiveHelmet))
     }
 
     @Test("Unreadable configuration falls back atomically")
@@ -62,5 +63,29 @@ struct ViewModelTests {
         model.continueTapped()
 
         #expect(model.error == .outOfBounds(.standard))
+    }
+
+    @Test("Equipment readiness completes only after every requirement is confirmed")
+    func requiresEveryEquipmentItem() throws {
+        let configuration = try #require(EquipmentConfiguration(requirements: [
+            .bicycle: [.insulatedDeliveryBag, .phoneMount],
+            .scooter: [.insulatedDeliveryBag],
+            .car: [.vehicleDocuments]
+        ]))
+        var outputs: [EquipmentReadiness] = []
+        let model = EquipmentReadinessViewModel(
+            transportMode: .bicycle,
+            prefilled: nil,
+            configuration: configuration
+        ) { outputs.append($0) }
+
+        model.toggle(.insulatedDeliveryBag)
+        model.continueTapped()
+        model.toggle(.phoneMount)
+        model.continueTapped()
+
+        #expect(outputs.count == 1)
+        #expect(outputs.first?.transportMode == .bicycle)
+        #expect(outputs.first?.confirmedItems == [.insulatedDeliveryBag, .phoneMount])
     }
 }

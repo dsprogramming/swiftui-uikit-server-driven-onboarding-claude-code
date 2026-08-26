@@ -1,6 +1,6 @@
 # RouteReady
 
-RouteReady is a configuration-driven iOS onboarding app for independent couriers. It builds a simple weekly operating plan from three choices: transport mode, preferred service area, and weekly availability.
+RouteReady is a configuration-driven iOS onboarding app for independent couriers. It builds a simple weekly operating plan from transport mode, required equipment, preferred service area, and weekly availability.
 
 The bundled configuration is a stand-in for a remote response. It controls step order, available options, input limits, and delivery-capacity coefficients without putting server vocabulary into the domain layer.
 
@@ -10,11 +10,12 @@ The bundled configuration is a stand-in for a remote response. It controls step 
 |---|---|
 | Welcome | Explains the planning flow and its privacy boundaries |
 | Transport | Chooses bicycle, scooter, or car |
+| Equipment readiness | Confirms the transport-specific essentials |
 | Service area | Chooses city center, residential neighborhoods, or a mixed area |
 | Weekly availability | Captures expected active delivery hours |
 | Plan | Shows an estimated number of delivery stops per week |
 
-The three input steps may be reordered by configuration. Validation keeps Welcome first and the completed plan last, rejects duplicate or incomplete flows, and ensures the summary cannot run until all required answers exist.
+The server may reorder steps only while their prerequisites remain satisfied. Equipment readiness requires a selected transport, and the completed plan requires transport, equipment confirmation, service area, and weekly availability. Validation also keeps Welcome first, keeps the plan last, and rejects duplicate or incomplete flows.
 
 The estimate is intentionally operational rather than financial:
 

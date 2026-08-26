@@ -4,6 +4,24 @@
     "minimum": 5,
     "maximum": 60
   },
+  "equipmentRequirements": {
+    "bicycle": [
+      "insulated_delivery_bag",
+      "phone_mount",
+      "protective_helmet",
+      "reflective_gear"
+    ],
+    "scooter": [
+      "insulated_delivery_bag",
+      "phone_mount",
+      "protective_helmet"
+    ],
+    "car": [
+      "insulated_delivery_bag",
+      "phone_mount",
+      "vehicle_documents"
+    ]
+  },
   "capacity": {
     "baseStopsPerHour": 2.4,
     "transportMultipliers": {
