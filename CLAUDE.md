@@ -16,6 +16,7 @@ All code, comments, identifiers, documentation, and commit messages are written 
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Flow and product configuration contracts |
 | [docs/TYPE-GRAPH.md](docs/TYPE-GRAPH.md) | Type ownership by target and deliberately excluded abstractions |
 | [docs/DEFINITION-OF-DONE.md](docs/DEFINITION-OF-DONE.md) | Global and per-block acceptance criteria |
+| [docs/REVIEW-TODO.md](docs/REVIEW-TODO.md) | Open review findings with acceptance criteria, driven by `/fix-review` |
 | [docs/AI-WORKFLOW.md](docs/AI-WORKFLOW.md) | How instructions, skills, agents, commands, hooks, permissions, and scripts fit together |
 
 ## Product constraints
@@ -81,7 +82,7 @@ Use repository scripts rather than hand-written build commands:
 
 ## Claude workspace
 
-- Commands: `/status`, `/next-block`, `/start-block N`, `/check-dod N`, `/check-invariants`, and `/finish-block N`.
+- Commands: `/status`, `/next-block`, `/start-block N`, `/check-dod N`, `/check-invariants`, `/finish-block N`, and `/fix-review R3` or `/fix-review all`.
 - Agents: `architecture-guard`, `decision-auditor`, and `swift-test-writer`.
 - Skills: `architecture-rules`, `spm-scaffold`, and `swift-testing-style`.
 - Post-edit hook: autocorrect and strictly lint an edited Swift file.

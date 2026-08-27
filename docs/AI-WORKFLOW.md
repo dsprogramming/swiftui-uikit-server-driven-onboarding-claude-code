@@ -34,7 +34,7 @@ Review agents receive restricted read-oriented tools so reporting and modificati
 
 ## 4. Commands
 
-Six slash commands under `.claude/commands/` encode the workflow:
+Seven slash commands under `.claude/commands/` encode the workflow:
 
 - `/status` inspects the repository and reports factual progress.
 - `/next-block` finds the first incomplete work block.
@@ -42,8 +42,11 @@ Six slash commands under `.claude/commands/` encode the workflow:
 - `/check-dod N` checks a block against code, scripts, and its checklist.
 - `/check-invariants` combines the deterministic guard with judgement-based review.
 - `/finish-block N` verifies, synchronizes documentation, and prints—but never executes—the commit command.
+- `/fix-review R3` implements one recorded review finding from [`docs/REVIEW-TODO.md`](REVIEW-TODO.md), takes the next open one when called without an argument, and works through a whole severity group with `/fix-review all`.
 
 Each command establishes state from Git, files, tests, and checklists rather than trusting conversational memory.
+
+The work-block commands cover planned scope, while `/fix-review` covers findings discovered after a block was closed. Both read their state from a checked-in document so a finding outlives the session that produced it.
 
 ## 5. Hooks
 
