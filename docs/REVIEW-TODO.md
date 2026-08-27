@@ -12,7 +12,7 @@ Severity means: **DoD** breaks a checkbox in [DEFINITION-OF-DONE.md](DEFINITION-
 |---|---|---|---|
 | R1 | Fix the truncated capacity disclaimer | DoD | Open |
 | R2 | Make onboarding screens scroll at large Dynamic Type | DoD | Open |
-| R3 | Cover `OnboardingCoordinator` with tests | DoD | Open |
+| R3 | Cover `OnboardingCoordinator` with tests | DoD | Done |
 | R4 | Repair the silent pass in `check-structure.sh` | DoD | Open |
 | R5 | Test round-down on a fractional capacity result | Correctness | Open |
 | R6 | Make the weekly-hours parser tests assert exact values | Correctness | Open |

@@ -73,6 +73,7 @@ The current local source uses `flow.json` and `config.json`. A production source
 | Partial or locale-specific numeric input | `WeeklyHoursParser` parameterized tests |
 | Incomplete multipliers or requirements | Domain construction and mapper tests |
 | Corrupt or mismatched resources | Atomic fallback test |
+| Stale loads and callbacks from screens the user left | `OnboardingCoordinator` tests driven through a fake router |
 | UIKit navigation integration | Router seam tests plus simulator build |
 | Incorrect concrete assembly | `AppCompositionTests` |
 
