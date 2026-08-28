@@ -24,6 +24,26 @@ struct NavigationRouterSeamTests {
         #expect(router.stackCount == 1)
     }
 
+    @Test("Returning to the root discards every screen above it in one move")
+    func popsToTheRoot() {
+        // Given
+        let router = FakeRouter()
+        let navigation: NavigationRouter = router
+        var reported: [Int] = []
+        router.onTopScreenChanged = { reported.append($0) }
+
+        navigation.setRoot(makeScreen())
+        navigation.push(makeScreen())
+        navigation.push(makeScreen())
+
+        // When
+        navigation.popToRoot()
+
+        // Then
+        #expect(router.stackCount == 1)
+        #expect(reported == [0])
+    }
+
     @Test("What comes back from a system Back is the index now on top, not the fact that a pop happened")
     func reportsTheTopScreenIndex() {
         // Given
@@ -60,14 +80,21 @@ private final class FakeRouter: NavigationRouter {
         stack.append(screen)
     }
 
+    /// Reports the new top index the way `UINavigationController` does, for a requested pop as much as for a system Back.
     func pop() {
         guard stack.count > 1 else { return }
         stack.removeLast()
+        onTopScreenChanged?(stack.count - 1)
+    }
+
+    func popToRoot() {
+        guard stack.count > 1 else { return }
+        stack.removeSubrange(1...)
+        onTopScreenChanged?(0)
     }
 
     func simulateSystemBack() {
         pop()
-        onTopScreenChanged?(stack.count - 1)
     }
 }
 

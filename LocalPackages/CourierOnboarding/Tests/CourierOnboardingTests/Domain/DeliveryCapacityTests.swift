@@ -74,12 +74,4 @@ struct DeliveryCapacityTests {
         let area: Decimal
         let expectedStops: Int
     }
-
-    private func makeEquipmentConfiguration() throws -> EquipmentConfiguration {
-        try #require(EquipmentConfiguration(requirements: [
-            .bicycle: [.insulatedDeliveryBag, .phoneMount],
-            .scooter: [.insulatedDeliveryBag, .protectiveHelmet],
-            .car: [.insulatedDeliveryBag, .vehicleDocuments]
-        ]))
-    }
 }

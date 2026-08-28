@@ -19,14 +19,16 @@ A file owns one primary type unless supporting declarations are private, nested,
 |---|---|
 | `Spacing` | Shared spacing values |
 | `PrimaryButton` | Reusable primary action style |
-| `FormField` | Reusable labelled input presentation |
+| `SecondaryButton` | Reusable secondary action style for an action offered next to the primary one |
+| `FormField` | Reusable labelled input presentation, including the keyboard variant a caller requests |
+| `SelectionMark` | The one selected/unselected indicator shared by every screen that expresses a choice |
 
 ## `AppNavigation`
 
 | Type | Responsibility |
 |---|---|
-| `Coordinator` | Lifecycle boundary for coordinators |
-| `NavigationRouter` | Platform navigation seam used by features |
+| `Coordinator` | Lifecycle boundary for coordinators: `start()` and the matching `stop()` |
+| `NavigationRouter` | Platform navigation seam used by features: `setRoot`, `push`, `pop`, and `popToRoot` |
 | `UIKitNavigationRouter` | `UINavigationController` adapter |
 | `NavigationBackObserver` | Reports the stack index revealed by system Back navigation |
 
@@ -61,7 +63,7 @@ A file owns one primary type unless supporting declarations are private, nested,
 | Views | `WelcomeView`, `TransportModeView`, `EquipmentReadinessView`, `ServiceAreaView`, `WeeklyHoursView`, `CapacitySummaryView`, and `OnboardingLoadingView` own presentation copy |
 | Shared layout | `OnboardingScaffold` and `ChoiceView` are reusable and receive their copy from the owning screen view |
 | Assembly | `OnboardingDependencies` and `OnboardingStepFactory` connect domain steps to screens |
-| Coordination | `OnboardingCoordinator` owns flow state, screen identities, and feature navigation |
+| Coordination | `OnboardingCoordinator` owns flow state, screen identities, and feature navigation; `OnboardingNavigationRequest` is how a screen asks for backward movement without touching the router |
 
 ## `AppComposition`
 

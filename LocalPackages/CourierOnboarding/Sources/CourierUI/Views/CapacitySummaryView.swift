@@ -7,17 +7,20 @@ public struct CapacitySummaryView: View {
     private let equipmentReadiness: EquipmentReadiness
     private let estimate: DeliveryCapacity
     private let onFinish: () -> Void
+    private let onStartOver: () -> Void
 
     public init(
         input: CapacityInput,
         equipmentReadiness: EquipmentReadiness,
         estimate: DeliveryCapacity,
-        onFinish: @escaping () -> Void
+        onFinish: @escaping () -> Void,
+        onStartOver: @escaping () -> Void
     ) {
         self.input = input
         self.equipmentReadiness = equipmentReadiness
         self.estimate = estimate
         self.onFinish = onFinish
+        self.onStartOver = onStartOver
     }
 
     public var body: some View {
@@ -30,12 +33,12 @@ public struct CapacitySummaryView: View {
                     Text("Estimated weekly capacity")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    Text("\(estimate.estimatedStops) stops")
+                    Text(estimate.estimatedStops.counted(singular: "stop", plural: "stops"))
                         .font(.system(size: 40, weight: .bold, design: .rounded))
                 }
                 Divider()
                 summaryRow("Transport", input.transportMode.title)
-                summaryRow("Equipment", "\(equipmentReadiness.confirmedItems.count) items ready")
+                summaryRow("Equipment", "\(equipmentReadiness.confirmedItems.count.counted(singular: "item", plural: "items")) ready")
                 summaryRow("Area", input.serviceArea.title)
                 summaryRow("Availability", "\(input.weeklyHours.value.plainText) hours / week")
                 Text("This planning estimate is not a guarantee. Actual capacity varies with demand, distance, traffic, and pickup times.")
@@ -44,7 +47,10 @@ public struct CapacitySummaryView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         } footer: {
-            PrimaryButton(title: "Finish setup", action: onFinish)
+            VStack(spacing: Spacing.element) {
+                PrimaryButton(title: "Finish setup", action: onFinish)
+                SecondaryButton(title: "Start over", action: onStartOver)
+            }
         }
     }
 

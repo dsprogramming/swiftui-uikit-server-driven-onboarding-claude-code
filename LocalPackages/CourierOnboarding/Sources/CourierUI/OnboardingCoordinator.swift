@@ -5,7 +5,8 @@ public typealias OnboardingScreenBuilder = @MainActor (
     _ step: OnboardingStep,
     _ session: OnboardingSession,
     _ config: OnboardingConfig,
-    _ onFinish: @escaping (StepOutput) -> Void
+    _ onFinish: @escaping (StepOutput) -> Void,
+    _ onNavigate: @escaping (OnboardingNavigationRequest) -> Void
 ) -> NavigationScreen
 
 public typealias OnboardingLoadingScreenBuilder = @MainActor () -> NavigationScreen
@@ -97,6 +98,16 @@ public final class OnboardingCoordinator: Coordinator {
         router.push(presentation.screen)
     }
 
+    /// Performs a backward move a screen asked for.
+    /// The visible index reported afterwards rewinds the domain cursor, so a requested pop and a system Back converge on one path.
+    private func navigationRequested(_ request: OnboardingNavigationRequest, from screenID: ScreenID) {
+        guard activeScreenID == screenID, screenStack.count > 1 else { return }
+        switch request {
+        case .previousStep: router.pop()
+        case .firstStep: router.popToRoot()
+        }
+    }
+
     private func topScreenChanged(to index: Int) {
         guard let flow, index < flow.cursor, screenStack.indices.contains(index) else { return }
         self.flow?.rewind(to: index)
@@ -110,6 +121,8 @@ public final class OnboardingCoordinator: Coordinator {
         screensBuilt += 1
         let screen = makeScreen(flow.currentStep, flow.session, config) { [weak self] output in
             self?.stepFinished(output, from: screenID)
+        } _: { [weak self] request in
+            self?.navigationRequested(request, from: screenID)
         }
         return (screen, screenID)
     }

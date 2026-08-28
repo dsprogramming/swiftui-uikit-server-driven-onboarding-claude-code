@@ -27,5 +27,9 @@ public final class UIKitNavigationRouter: NavigationRouter {
     public func pop() {
         navigationController.popViewController(animated: true)
     }
+
+    public func popToRoot() {
+        navigationController.popToRootViewController(animated: true)
+    }
 }
 #endif

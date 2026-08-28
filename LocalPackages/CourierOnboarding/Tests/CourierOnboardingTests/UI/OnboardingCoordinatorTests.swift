@@ -100,6 +100,82 @@ struct OnboardingCoordinatorTests {
         #expect(context.router.events == [.setRoot, .setRoot, .push, .push, .pop, .push])
     }
 
+    @Test("A screen asking for the previous step pops and rewinds the cursor with it")
+    func popsToThePreviousStepOnRequest() async throws {
+        // Given
+        let context = try Context()
+        try await context.startAtEquipment()
+        let equipment = try #require(context.screens.built.last)
+
+        // When
+        equipment.navigate(.previousStep)
+
+        // Then
+        #expect(context.router.events == [.setRoot, .setRoot, .push, .push, .pop])
+
+        // When
+        let transport = try #require(context.screens.built.dropLast().last)
+        transport.finish(.transportMode(.car))
+
+        // Then
+        let rebuilt = try #require(context.screens.built.last)
+        #expect(rebuilt.step.id == OnboardingStepID("equipment"))
+        #expect(rebuilt.session.transportMode == .car)
+    }
+
+    @Test("A screen asking for the first step returns to the root in one move")
+    func popsToTheRootOnRequest() async throws {
+        // Given
+        let context = try Context()
+        try await context.startAtEquipment()
+        let equipment = try #require(context.screens.built.last)
+
+        // When
+        equipment.navigate(.firstStep)
+
+        // Then
+        #expect(context.router.events == [.setRoot, .setRoot, .push, .push, .popToRoot])
+        #expect(context.router.stack.count == 1)
+
+        // When
+        let welcome = try #require(context.screens.built.first)
+        welcome.finish(.acknowledged)
+
+        // Then
+        #expect(context.screens.built.last?.step.id == OnboardingStepID("transport"))
+    }
+
+    @Test("A screen left behind by Back navigation cannot request navigation either")
+    func ignoresANavigationRequestFromAnAbandonedScreen() async throws {
+        // Given
+        let context = try Context()
+        try await context.startAtEquipment()
+        let equipment = try #require(context.screens.built.last)
+
+        // When
+        context.router.simulateSystemBack()
+        equipment.navigate(.previousStep)
+
+        // Then
+        #expect(context.router.events == [.setRoot, .setRoot, .push, .push, .pop])
+    }
+
+    @Test("The first step has nothing to go back to")
+    func ignoresANavigationRequestFromTheRoot() async throws {
+        // Given
+        let context = try Context()
+        context.coordinator.start()
+        try await context.completeLoading()
+        let welcome = try #require(context.screens.built.first)
+
+        // When
+        welcome.navigate(.previousStep)
+        welcome.navigate(.firstStep)
+
+        // Then
+        #expect(context.router.events == [.setRoot, .setRoot])
+    }
+
     @Test("Stopping the coordinator keeps an in-flight load from installing a screen")
     func stopCancelsAnInFlightLoad() async throws {
         // Given
@@ -137,8 +213,14 @@ private final class Context {
             router: router,
             loadOnboarding: LoadOnboardingUseCase(provider: provider),
             makeLoadingScreen: { [screens] in screens.makeLoadingScreen() },
-            makeScreen: { [screens] step, session, config, onFinish in
-                screens.makeScreen(step: step, session: session, config: config, onFinish: onFinish)
+            makeScreen: { [screens] step, session, config, onFinish, onNavigate in
+                screens.makeScreen(
+                    step: step,
+                    session: session,
+                    config: config,
+                    onFinish: onFinish,
+                    onNavigate: onNavigate
+                )
             },
             onFinish: { _ in }
         )
@@ -179,6 +261,7 @@ private final class FakeRouter: NavigationRouter {
         case setRoot
         case push
         case pop
+        case popToRoot
     }
 
     var onTopScreenChanged: ((Int) -> Void)?
@@ -197,15 +280,23 @@ private final class FakeRouter: NavigationRouter {
         record(.push)
     }
 
+    /// Reports the new top index the way `UINavigationController` does, for a requested pop as much as for a system Back.
     func pop() {
         guard stack.count > 1 else { return }
         stack.removeLast()
         record(.pop)
+        onTopScreenChanged?(stack.count - 1)
+    }
+
+    func popToRoot() {
+        guard stack.count > 1 else { return }
+        stack.removeSubrange(1...)
+        record(.popToRoot)
+        onTopScreenChanged?(0)
     }
 
     func simulateSystemBack() {
         pop()
-        onTopScreenChanged?(stack.count - 1)
     }
 
     /// Suspends until the router has seen `count` events, so a test never polls for an asynchronous install.
@@ -256,6 +347,7 @@ private final class ScreenFactory {
         let session: OnboardingSession
         let screen: NavigationScreen
         let finish: (StepOutput) -> Void
+        let navigate: (OnboardingNavigationRequest) -> Void
     }
 
     private(set) var built: [Built] = []
@@ -268,10 +360,11 @@ private final class ScreenFactory {
         step: OnboardingStep,
         session: OnboardingSession,
         config: OnboardingConfig,
-        onFinish: @escaping (StepOutput) -> Void
+        onFinish: @escaping (StepOutput) -> Void,
+        onNavigate: @escaping (OnboardingNavigationRequest) -> Void
     ) -> NavigationScreen {
         let screen = makeHostScreen()
-        built.append(Built(step: step, session: session, screen: screen, finish: onFinish))
+        built.append(Built(step: step, session: session, screen: screen, finish: onFinish, navigate: onNavigate))
         return screen
     }
 }

@@ -20,7 +20,8 @@ public struct OnboardingStepFactory {
         step: OnboardingStep,
         session: OnboardingSession,
         config: OnboardingConfig,
-        onFinish: @escaping (StepOutput) -> Void
+        onFinish: @escaping (StepOutput) -> Void,
+        onNavigate: @escaping (OnboardingNavigationRequest) -> Void
     ) -> NavigationScreen {
         switch step.kind {
         case .welcome:
@@ -40,7 +41,7 @@ public struct OnboardingStepFactory {
                 prefilled: session.equipmentReadiness,
                 configuration: config.equipment
             ) { onFinish(.equipmentReadiness($0)) }
-            return host(EquipmentReadinessView(viewModel: model))
+            return host(EquipmentReadinessView(viewModel: model) { onNavigate(.previousStep) })
         case let .serviceArea(options):
             let model = ChoiceViewModel(options: options, selected: session.serviceArea) {
                 onFinish(.serviceArea($0))
@@ -63,10 +64,10 @@ public struct OnboardingStepFactory {
             return host(CapacitySummaryView(
                 input: input,
                 equipmentReadiness: equipmentReadiness,
-                estimate: estimate
-            ) {
-                onFinish(.acknowledged)
-            })
+                estimate: estimate,
+                onFinish: { onFinish(.acknowledged) },
+                onStartOver: { onNavigate(.firstStep) }
+            ))
         }
     }
 

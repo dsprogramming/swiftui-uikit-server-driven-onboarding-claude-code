@@ -16,6 +16,9 @@ Use three local packages: `AppToolkit`, `CourierOnboarding`, and `AppComposition
 
 Use UIKit navigation with SwiftUI screen content. `AppNavigation` owns the router seam; feature screens never push or pop themselves.
 
+The seam carries the full stack vocabulary the flow uses: `setRoot`, `push`, `pop`, and `popToRoot`. A screen expresses backward movement as an `OnboardingNavigationRequest` and the coordinator performs it, so `Coordinator` and `NavigationRouter` declare only members with a real caller.
+`Coordinator` declares `stop()` next to `start()` because both coordinators own cancellable work, and an owner replacing one has to be able to release it.
+
 ### D4 — Domain-centered dependency direction
 
 Keep `CourierDomain` independent. `CourierData` maps external representation into domain values, while `CourierUI` consumes only domain values and UI infrastructure.

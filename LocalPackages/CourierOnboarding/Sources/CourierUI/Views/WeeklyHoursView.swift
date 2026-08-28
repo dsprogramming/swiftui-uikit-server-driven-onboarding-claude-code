@@ -20,6 +20,7 @@ public struct WeeklyHoursView: View {
                     get: { viewModel.input },
                     set: { viewModel.inputChanged($0) }
                 ),
+                keyboard: .decimal,
                 errorText: viewModel.error?.message
             )
         } footer: {

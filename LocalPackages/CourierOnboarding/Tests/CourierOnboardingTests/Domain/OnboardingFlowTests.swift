@@ -144,12 +144,4 @@ struct OnboardingFlowTests {
     ) -> [OnboardingStep] {
         [OnboardingStep(id: OnboardingStepID("welcome"), kind: .welcome)] + middle + [last]
     }
-
-    private func makeEquipmentConfiguration() throws -> EquipmentConfiguration {
-        try #require(EquipmentConfiguration(requirements: [
-            .bicycle: [.insulatedDeliveryBag, .phoneMount],
-            .scooter: [.insulatedDeliveryBag, .protectiveHelmet],
-            .car: [.insulatedDeliveryBag, .vehicleDocuments]
-        ]))
-    }
 }

@@ -29,7 +29,7 @@ struct ChoiceView<Option: Hashable & Sendable>: View {
                         HStack {
                             Text(label(option))
                             Spacer()
-                            Image(systemName: viewModel.selected == option ? "checkmark.circle.fill" : "circle")
+                            SelectionMark(isSelected: viewModel.selected == option)
                         }
                         .font(.headline)
                         .padding()

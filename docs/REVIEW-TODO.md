@@ -20,12 +20,12 @@ Severity means: **DoD** breaks a checkbox in [DEFINITION-OF-DONE.md](DEFINITION-
 | R8 | Decide how unknown equipment items are handled | Correctness | Done |
 | R9 | Back the two unverified INV-10 rules with tests | Correctness | Done |
 | R10 | Cover unsupported versions and dropped-step warnings | Correctness | Done |
-| R11 | Handle singular copy on the summary screen | Polish | Open |
-| R12 | Tighten weekly-hours input ownership and keyboard | Polish | Open |
-| R13 | Remove the unused router and coordinator seams | Polish | Open |
-| R14 | Align the choice checkmark tint with the equipment screen | Polish | Open |
-| R15 | Fix the README dependency graph and the empty directory | Polish | Open |
-| R16 | Extract the duplicated equipment fixture in tests | Polish | Open |
+| R11 | Handle singular copy on the summary screen | Polish | Done |
+| R12 | Tighten weekly-hours input ownership and keyboard | Polish | Done |
+| R13 | Remove the unused router and coordinator seams | Polish | Done |
+| R14 | Align the choice checkmark tint with the equipment screen | Polish | Done |
+| R15 | Fix the README dependency graph and the empty directory | Polish | Done |
+| R16 | Extract the duplicated equipment fixture in tests | Polish | Done |
 
 ---
 
@@ -245,6 +245,10 @@ Then:
 - `docs/TYPE-GRAPH.md` matches whatever is decided.
 
 **Verification.** `Scripts/verify.sh`.
+
+**Resolved.** Both seams were kept and given real callers rather than removed. `NavigationRouter` gained `popToRoot()` alongside `pop()`, and a screen now asks for backward movement with an `OnboardingNavigationRequest` that the coordinator performs: the equipment screen offers "Change transport" (`pop`) and the summary offers "Start over" (`popToRoot`). `stop()` joined the `Coordinator` protocol next to `start()`. Recorded in D3 of `PLAN.md`, in the navigation section of `ARCHITECTURE.md`, and in `TYPE-GRAPH.md`.
+
+**Resolved.** `Int.counted(singular:plural:)` in `CourierUI/Formatting` builds both strings; the summary view calls it for stops and for confirmed items.
 
 ---
 

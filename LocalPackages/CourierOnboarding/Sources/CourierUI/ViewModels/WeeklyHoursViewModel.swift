@@ -5,7 +5,7 @@ import Observation
 @MainActor
 @Observable
 public final class WeeklyHoursViewModel {
-    public var input: String
+    public private(set) var input: String
     public private(set) var error: WeeklyHoursError?
 
     private let bounds: WeeklyHoursBounds

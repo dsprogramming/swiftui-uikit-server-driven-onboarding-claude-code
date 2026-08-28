@@ -59,6 +59,8 @@ Atomic replacement prevents a valid flow from being paired with invalid or unrel
 
 UIKit owns the navigation stack while SwiftUI owns screen content. When an interactive Back gesture reveals an earlier controller, the navigation adapter reports its stack index and the domain cursor rewinds to match it.
 
+Screens never push or pop themselves. A screen that offers backward movement calls back with an `OnboardingNavigationRequest`, and the coordinator turns it into `pop()` or `popToRoot()` on the router. Both land on the same stack-index report as a system Back, so a requested move and a gesture rewind the domain cursor through one path. A request from a screen the user has already left is rejected exactly like a stale completion.
+
 ## Domain model
 
 The session contains only:
