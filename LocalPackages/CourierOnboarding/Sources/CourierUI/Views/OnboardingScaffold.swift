@@ -21,17 +21,22 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.section) {
-            VStack(alignment: .leading, spacing: Spacing.element) {
-                Text(title)
-                    .font(.largeTitle.bold())
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.section) {
+                    VStack(alignment: .leading, spacing: Spacing.element) {
+                        Text(title)
+                            .font(.largeTitle.bold())
+                        if let subtitle {
+                            Text(subtitle)
+                                .font(.body)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    content
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            content
-            Spacer(minLength: Spacing.section)
+            .scrollBounceBehavior(.basedOnSize)
             footer
                 .frame(maxWidth: .infinity)
         }

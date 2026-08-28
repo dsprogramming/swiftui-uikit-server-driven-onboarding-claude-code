@@ -41,6 +41,7 @@ public struct CapacitySummaryView: View {
                 Text("This planning estimate is not a guarantee. Actual capacity varies with demand, distance, traffic, and pickup times.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         } footer: {
             PrimaryButton(title: "Finish setup", action: onFinish)

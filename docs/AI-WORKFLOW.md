@@ -75,6 +75,9 @@ The important distinction is that “do not commit” is both a written rule and
 
 It emits `file:line: error: [INV-n] message`, supports a visible `invariant:allow` marker on an exceptional line, and provides `--self-test` to prove that every violation class is detected.
 
+[`Scripts/check-structure.sh`](../Scripts/check-structure.sh) is the fast import-boundary subset of that guard.
+It searches with `grep`, fails loudly when the search tool or an expected source directory is missing rather than reporting success, and accepts a `STRUCTURE_ROOT` override so it can be pointed at a temporary tree.
+
 [`Scripts/verify.sh`](../Scripts/verify.sh) runs the guard self-test, checks the real repository, runs strict SwiftLint and every package test, and builds the app for an iOS simulator.
 
 ```bash
