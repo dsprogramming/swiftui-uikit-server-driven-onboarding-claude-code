@@ -61,6 +61,10 @@ Unknown option identifiers are ignored. A selection step with no recognized opti
 
 All bounds and coefficients must be positive. Equipment requirements and multiplier maps must cover every transport mode. Each transport must have at least one unique equipment item.
 
+Unknown transport and service-area identifiers are ignored, so completeness stays a decision of the domain values that consume the map.
+An unknown equipment identifier is instead a mapping failure, because ignoring it would drop a requirement the courier is supposed to confirm.
+Two identifiers that translate to the same domain value are a mapping failure and therefore produce the built-in fallback rather than a silently overwritten entry.
+
 ## Remote source extension
 
 To load live configuration, expose one revisioned server document containing `flow` and `config`, map both sections into one `OnboardingDefinition`, and inject the provider at the composition root. HTTP details, caching, authentication, and retries remain outside the domain and UI targets.

@@ -32,6 +32,9 @@ Load flow and product resources concurrently, map both, and publish one `Onboard
 
 Treat wire strings as external IDs only. Map them to closed domain enums in `CourierData`; unknown IDs are ignored or cause validation failure when completeness is lost.
 
+Equipment items are the exception and are mapped strictly: an unrecognized equipment identifier fails mapping and therefore falls back to the built-in definition.
+Ignoring one would remove a requirement the courier is supposed to confirm without any signal, and a configuration that legitimately adds an equipment item has to raise `version`, which already forces the same fallback.
+
 ### D8 — Transport-specific equipment
 
 Equipment readiness requires transport selection. Every configured transport has a non-empty, unique requirement list. Changing transport clears prior readiness.

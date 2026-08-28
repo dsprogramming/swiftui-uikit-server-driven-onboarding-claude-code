@@ -14,12 +14,12 @@ Severity means: **DoD** breaks a checkbox in [DEFINITION-OF-DONE.md](DEFINITION-
 | R2 | Make onboarding screens scroll at large Dynamic Type | DoD | Done |
 | R3 | Cover `OnboardingCoordinator` with tests | DoD | Done |
 | R4 | Repair the silent pass in `check-structure.sh` | DoD | Done |
-| R5 | Test round-down on a fractional capacity result | Correctness | Open |
-| R6 | Make the weekly-hours parser tests assert exact values | Correctness | Open |
-| R7 | Remove the trap-on-duplicate-key from `ConfigMapper` | Correctness | Open |
-| R8 | Decide how unknown equipment items are handled | Correctness | Open |
-| R9 | Back the two unverified INV-10 rules with tests | Correctness | Open |
-| R10 | Cover unsupported versions and dropped-step warnings | Correctness | Open |
+| R5 | Test round-down on a fractional capacity result | Correctness | Done |
+| R6 | Make the weekly-hours parser tests assert exact values | Correctness | Done |
+| R7 | Remove the trap-on-duplicate-key from `ConfigMapper` | Correctness | Done |
+| R8 | Decide how unknown equipment items are handled | Correctness | Done |
+| R9 | Back the two unverified INV-10 rules with tests | Correctness | Done |
+| R10 | Cover unsupported versions and dropped-step warnings | Correctness | Done |
 | R11 | Handle singular copy on the summary screen | Polish | Open |
 | R12 | Tighten weekly-hours input ownership and keyboard | Polish | Open |
 | R13 | Remove the unused router and coordinator seams | Polish | Open |

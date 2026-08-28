@@ -3,4 +3,6 @@ enum DataValidationError: Error, Equatable {
     case invalidHoursBounds
     case invalidEquipmentRequirements
     case invalidCapacity
+    case ambiguousIdentifier(String)
+    case unknownEquipmentItem(String)
 }
