@@ -21,6 +21,7 @@ Each target is organized by responsibility without introducing additional module
 - `CourierData/Loading`, `Mapping`, and `Repository` separate bytes, wire translation, and definition assembly.
 - `CourierUI/Views`, `ViewModels`, `Presentation`, and `Formatting` separate rendering, mutable screen state, display metadata, and value formatting. Feature coordination remains visible at the target root.
 - Tests mirror the production boundary with `Domain`, `Data`, and `UI` folders.
+- `RouteReadyUITests` sits in the Xcode project rather than a package, because XCUITest cannot live in SwiftPM. It separates scenarios, step vocabulary, pages, and base behavior, and links `CourierUI` only to share `AccessibilityID`.
 
 Production files normally declare one primary type. Small private helpers and nested identifiers stay beside the type whose implementation they support.
 

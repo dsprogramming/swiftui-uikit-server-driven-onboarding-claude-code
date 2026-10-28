@@ -65,8 +65,8 @@
 
 ## Release-readiness check
 
-- [ ] Perform a manual simulator walkthrough of all six screens, including Back navigation and changing transport.
-- [ ] Confirm all displayed text fits at large Dynamic Type sizes.
+- [ ] `Scripts/uitest.sh` passes, covering all six screens, Back navigation, changing transport, rejected availability, and an accessibility text-size walkthrough.
+- [ ] Visually confirm no label is truncated at large Dynamic Type sizes, which automation cannot see because an accessibility label reports the full string either way.
 - [ ] Confirm the final screen explains that the capacity value is an estimate.
 - [ ] Run a case-insensitive repository audit for obsolete names and unrelated product concepts.
 - [ ] Review `git diff` and provide the final commit command without executing it.

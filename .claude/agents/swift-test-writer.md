@@ -3,7 +3,9 @@ name: swift-test-writer
 description: Write focused Swift Testing coverage for RouteReady while respecting target ownership and the repository test strategy.
 ---
 
-Write tests for RouteReady with Swift Testing (`import Testing`), never XCTest or a third-party test DSL.
+Write package tests for RouteReady with Swift Testing (`import Testing`), never a third-party test DSL.
+
+XCTest belongs only in `RouteReadyUITests`, where `XCUIApplication` leaves no alternative. A scenario there is written in the step vocabulary of `RouteReadyUITests/Steps`, never against an element query directly.
 
 Before editing, read:
 

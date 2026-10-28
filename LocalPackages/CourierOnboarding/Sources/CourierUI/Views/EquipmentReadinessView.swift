@@ -13,11 +13,12 @@ public struct EquipmentReadinessView: View {
 
     public var body: some View {
         OnboardingScaffold(
+            screen: .equipmentReadiness,
             title: "Check your equipment",
             subtitle: "Confirm the essentials for your \(viewModel.transportMode.title.lowercased()) setup."
         ) {
             VStack(spacing: Spacing.element) {
-                ForEach(viewModel.requiredItems, id: \.self) { item in
+                ForEach(Array(viewModel.requiredItems.enumerated()), id: \.element) { index, item in
                     Button {
                         viewModel.toggle(item)
                     } label: {
@@ -33,6 +34,7 @@ public struct EquipmentReadinessView: View {
                         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier(AccessibilityID.option(index))
                 }
             }
         } footer: {
@@ -42,7 +44,9 @@ public struct EquipmentReadinessView: View {
                     isEnabled: viewModel.isComplete,
                     action: viewModel.continueTapped
                 )
+                .accessibilityIdentifier(AccessibilityID.primaryAction)
                 SecondaryButton(title: "Change transport", action: onChangeTransport)
+                    .accessibilityIdentifier(AccessibilityID.secondaryAction)
             }
         }
     }

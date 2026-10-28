@@ -25,6 +25,7 @@ public struct CapacitySummaryView: View {
 
     public var body: some View {
         OnboardingScaffold(
+            screen: .capacitySummary,
             title: "Your delivery plan",
             subtitle: "A simple operating estimate based on the choices in this setup."
         ) {
@@ -35,6 +36,7 @@ public struct CapacitySummaryView: View {
                         .foregroundStyle(.secondary)
                     Text(estimate.estimatedStops.counted(singular: "stop", plural: "stops"))
                         .font(.system(size: 40, weight: .bold, design: .rounded))
+                        .accessibilityIdentifier(AccessibilityID.capacityEstimate)
                 }
                 Divider()
                 summaryRow("Transport", input.transportMode.title)
@@ -49,7 +51,9 @@ public struct CapacitySummaryView: View {
         } footer: {
             VStack(spacing: Spacing.element) {
                 PrimaryButton(title: "Finish setup", action: onFinish)
+                    .accessibilityIdentifier(AccessibilityID.primaryAction)
                 SecondaryButton(title: "Start over", action: onStartOver)
+                    .accessibilityIdentifier(AccessibilityID.secondaryAction)
             }
         }
     }

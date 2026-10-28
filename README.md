@@ -4,7 +4,7 @@
 
 RouteReady is a six-screen onboarding flow for independent couriers. It asks how you travel, what equipment you carry, where you work, and how many hours a week you are available — and turns that into an estimated number of delivery stops per week.
 
-**Swift 6 · iOS 18+ · SwiftUI + UIKit navigation · 3 local SwiftPM packages · 51 tests · zero third-party dependencies**
+**Swift 6 · iOS 18+ · SwiftUI + UIKit navigation · 3 local SwiftPM packages · 51 package tests + 8 end-to-end · zero third-party dependencies**
 
 ---
 
@@ -80,9 +80,11 @@ Equipment mapping is strict on purpose: an unrecognized equipment ID fails mappi
 
 ### Tests where the risk is
 
-51 tests across the three packages, run with **Swift Testing** — no XCTest, no BDD layer.
+51 tests across the three packages, run with **Swift Testing** — no BDD layer, no empty `Given`/`When`/`Then` wrappers.
 
 The packages also declare macOS, so the domain, configuration, coordinator, and navigation tests all run on the host with `swift test` and need no simulator. Coverage percentage is not a target; the priorities are flow validation, transport-change invalidation, parsing boundaries, atomic fallback, single round-down, and coordinator staleness.
+
+Above them sit eight end-to-end scenarios in `RouteReadyUITests`, the one place where XCTest is still required because Swift Testing does not cover UI automation. They run separately through `Scripts/uitest.sh`, take about two minutes, and are written in a step vocabulary so a scenario states what a courier does rather than which element is tapped.
 
 ### An architecture that is checked, not just documented
 
@@ -139,6 +141,7 @@ Select the shared `RouteReady` scheme and an iOS 18+ simulator.
 | `Scripts/check-invariants.sh --self-test` | Proves the guard detects every violation class |
 | `Scripts/lint.sh` | Strict SwiftLint (`--fix` to autocorrect) |
 | `Scripts/verify.sh` | Everything above, in order — the gate before any work is called done |
+| `Scripts/uitest.sh` | The end-to-end onboarding suite on a simulator — a release gate, about two minutes |
 
 SwiftLint is needed only by `Scripts/lint.sh` and `Scripts/verify.sh`; the app builds without it.
 
@@ -166,6 +169,7 @@ LocalPackages/CourierOnboarding/  Courier feature package
   Sources/CourierUI/              Views, view models, presentation, and coordination
   Tests/CourierOnboardingTests/   Domain, data, and UI tests
 LocalPackages/AppComposition/     Dependency assembly and integration test
+RouteReadyUITests/                End-to-end suite: scenarios, steps, pages, and base
 Scripts/                          Local quality commands
 docs/                             Architecture, configuration, and decision records
 .claude/                          Shared Claude Code workflow and enforcement

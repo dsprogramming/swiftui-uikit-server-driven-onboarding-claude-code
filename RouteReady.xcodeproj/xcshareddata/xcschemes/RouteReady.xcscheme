@@ -37,6 +37,16 @@
          </BuildableReference>
       </MacroExpansion>
       <Testables>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "0A1B2C3D4E5F60718293A4B5"
+               BuildableName = "RouteReadyUITests.xctest"
+               BlueprintName = "RouteReadyUITests"
+               ReferencedContainer = "container:RouteReady.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
    </TestAction>
    <LaunchAction

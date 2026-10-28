@@ -7,10 +7,22 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0A1B2C3D4E5F60718293A4C1 /* CourierUI in Frameworks */ = {isa = PBXBuildFile; productRef = 0A1B2C3D4E5F60718293A4C0 /* CourierUI */; };
 		FC27401BCC7BDB5F5D913E60 /* AppComposition in Frameworks */ = {isa = PBXBuildFile; productRef = 7446A8041787355510ED2DA0 /* AppComposition */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		0A1B2C3D4E5F60718293A4BF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 901D16B5DECDAA1BEFC5303D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2CF49E532D629ED15212B9E7;
+			remoteInfo = RouteReady;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		0A1B2C3D4E5F60718293A4B6 /* RouteReadyUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RouteReadyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FC33A06B9ADE92F2985FB91D /* RouteReady.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RouteReady.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -25,6 +37,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		0A1B2C3D4E5F60718293A4B7 /* RouteReadyUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = RouteReadyUITests;
+			sourceTree = "<group>";
+		};
 		2F4A1D9C6B0E37581C4D0A21 /* RouteReady */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -41,6 +58,14 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		0A1B2C3D4E5F60718293A4B9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A1B2C3D4E5F60718293A4C1 /* CourierUI in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B8040C92D37C43784D12866D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -57,6 +82,7 @@
 			children = (
 				3C7E5B21A94F60D8E312B7F4 /* LocalPackages */,
 				2F4A1D9C6B0E37581C4D0A21 /* RouteReady */,
+				0A1B2C3D4E5F60718293A4B7 /* RouteReadyUITests */,
 				9D99F9CBBAC6557F04B83302 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -65,6 +91,7 @@
 			isa = PBXGroup;
 			children = (
 				FC33A06B9ADE92F2985FB91D /* RouteReady.app */,
+				0A1B2C3D4E5F60718293A4B6 /* RouteReadyUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -72,6 +99,30 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0A1B2C3D4E5F60718293A4B5 /* RouteReadyUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0A1B2C3D4E5F60718293A4BB /* Build configuration list for PBXNativeTarget "RouteReadyUITests" */;
+			buildPhases = (
+				0A1B2C3D4E5F60718293A4B8 /* Sources */,
+				0A1B2C3D4E5F60718293A4B9 /* Frameworks */,
+				0A1B2C3D4E5F60718293A4BA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0A1B2C3D4E5F60718293A4BE /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0A1B2C3D4E5F60718293A4B7 /* RouteReadyUITests */,
+			);
+			name = RouteReadyUITests;
+			packageProductDependencies = (
+				0A1B2C3D4E5F60718293A4C0 /* CourierUI */,
+			);
+			productName = RouteReadyUITests;
+			productReference = 0A1B2C3D4E5F60718293A4B6 /* RouteReadyUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		2CF49E532D629ED15212B9E7 /* RouteReady */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = FAC35A6D7F2716944D21CD26 /* Build configuration list for PBXNativeTarget "RouteReady" */;
@@ -119,11 +170,19 @@
 			projectRoot = "";
 			targets = (
 				2CF49E532D629ED15212B9E7 /* RouteReady */,
+				0A1B2C3D4E5F60718293A4B5 /* RouteReadyUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		0A1B2C3D4E5F60718293A4BA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		239AEFEEE502C26D7D4F9BA4 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -141,9 +200,56 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		0A1B2C3D4E5F60718293A4B8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		0A1B2C3D4E5F60718293A4BE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2CF49E532D629ED15212B9E7 /* RouteReady */;
+			targetProxy = 0A1B2C3D4E5F60718293A4BF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		0A1B2C3D4E5F60718293A4BC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.routeready.mobile.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = RouteReady;
+			};
+			name = Debug;
+		};
+		0A1B2C3D4E5F60718293A4BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = io.routeready.mobile.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = RouteReady;
+			};
+			name = Release;
+		};
 		4585ADE2C977D7E7C34685AB /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -158,7 +264,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "io.routeready.mobile";
+				PRODUCT_BUNDLE_IDENTIFIER = io.routeready.mobile;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -181,7 +287,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "io.routeready.mobile";
+				PRODUCT_BUNDLE_IDENTIFIER = io.routeready.mobile;
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -309,6 +415,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0A1B2C3D4E5F60718293A4BB /* Build configuration list for PBXNativeTarget "RouteReadyUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0A1B2C3D4E5F60718293A4BD /* Release */,
+				0A1B2C3D4E5F60718293A4BC /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		22E06B948B159BC250146D6B /* Build configuration list for PBXProject "RouteReady" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -330,6 +445,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		0A1B2C3D4E5F60718293A4C0 /* CourierUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CourierUI;
+		};
 		7446A8041787355510ED2DA0 /* AppComposition */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = AppComposition;

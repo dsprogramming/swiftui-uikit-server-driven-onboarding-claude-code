@@ -55,6 +55,7 @@ Use repository scripts rather than hand-written build commands:
 | `Scripts/check-invariants.sh` | Architecture and product-contract guard |
 | `Scripts/check-invariants.sh --self-test` | Prove that the guard detects each violation class |
 | `Scripts/verify.sh` | Self-test, invariants, lint, package tests, and iOS build |
+| `Scripts/uitest.sh` | End-to-end onboarding suite on a simulator; a release gate at about two minutes |
 
 ## Engineering constitution
 

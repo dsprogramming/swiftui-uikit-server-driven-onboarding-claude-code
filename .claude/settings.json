@@ -30,6 +30,7 @@
       "Bash(Scripts/test.sh:*)",
       "Bash(Scripts/check-structure.sh)",
       "Bash(Scripts/check-invariants.sh:*)",
+      "Bash(Scripts/uitest.sh:*)",
       "Bash(swift build:*)",
       "Bash(swift test:*)",
       "Bash(swift package:*)",

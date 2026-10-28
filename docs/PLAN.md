@@ -66,6 +66,20 @@ Keep third-party dependencies at zero until a concrete need outweighs the additi
 
 AI tooling may inspect and stage changes but must never commit or push. It prints a ready-to-paste command for the user.
 
+### D15 — End-to-end automation
+
+Drive the six-step flow through XCUITest in a `RouteReadyUITests` target, replacing the manual simulator walkthrough the Definition of Done used to require.
+
+The suite addresses the elements by structural accessibility identity rather than by screen copy, so wording changes and TD3 localization cannot break it. Those identities live in `AccessibilityID` inside `CourierUI`, which the test target links so one declaration serves both sides.
+
+It stays out of `Scripts/verify.sh` and runs through `Scripts/uitest.sh`, because booting a simulator and driving the flow costs about two minutes against milliseconds for the package tests. Swift Testing does not cover UI automation, so this is the one place where XCTest remains the right tool.
+
+The target separates scenarios, step vocabulary, pages, and shared base behavior into their own folders. A scenario reads as what a courier does and contains no element query; a page holds the queries for one step and asserts nothing about intent. The layering costs more files than six screens strictly need, and it is kept because the repository exists to show the structure a larger suite would require.
+
+Large-text coverage asserts that a step can scroll, not that its controls are reachable. Measured on a scaffold with its scroll view removed, every control stayed on screen and hittable while the rows lost a third of their height and began to overlap the footer, so reachability alone would have passed a broken layout. Visual truncation stays a manual check, because an accessibility label reports the full string whether or not it is drawn, and snapshot testing would mean a third-party dependency that decision D13 excludes.
+
+Empty `Given`/`When`/`Then` wrappers are deliberately absent. They carry no behavior, their words are interchangeable, and they appear in no report, so the readability they suggest is already supplied by step names. `XCTContext.runActivity` is the tool to reach for if the report ever needs grouped steps.
+
 ## 2. Configuration contract
 
 The current local source uses `flow.json` and `config.json`. A production source should expose both sections under one revision so the repository cannot pair unrelated versions. Details live in `docs/CONFIGURATION.md`.
@@ -82,6 +96,7 @@ The current local source uses `flow.json` and `config.json`. A production source
 | Stale loads and callbacks from screens the user left | `OnboardingCoordinator` tests driven through a fake router |
 | UIKit navigation integration | Router seam tests plus simulator build |
 | Incorrect concrete assembly | `AppCompositionTests` |
+| A flow that passes unit tests but breaks for a courier | `RouteReadyUITests` through `Scripts/uitest.sh` |
 
 Coverage percentage is not a target; behavior at architectural and product boundaries is.
 
@@ -107,8 +122,9 @@ The status command verifies implementation from the filesystem and checks rather
 | TD2 | Caching and offline expiry | Remote configuration is introduced |
 | TD3 | String Catalog localization | A second supported locale or copy-management workflow exists |
 | TD4 | Analytics | Events, consent, and data-retention requirements are defined |
-| TD5 | End-to-end UI automation | The flow becomes release-critical across multiple configurations |
 | TD6 | Production forecasting | Historical operational data and an accuracy target exist |
+
+TD5 covered end-to-end UI automation and is no longer deferred; it was implemented as decision D15. Identifiers are not renumbered, because they are referenced from commits and reviews.
 
 ## 6. Product assumptions
 

@@ -10,6 +10,7 @@ public struct WelcomeView: View {
 
     public var body: some View {
         OnboardingScaffold(
+            screen: .welcome,
             title: "Plan your delivery week",
             subtitle: "Choose how and where you want to work. You can adjust the plan before finishing."
         ) {
@@ -21,6 +22,7 @@ public struct WelcomeView: View {
             .font(.headline)
         } footer: {
             PrimaryButton(title: "Build my plan", action: onContinue)
+                .accessibilityIdentifier(AccessibilityID.primaryAction)
         }
     }
 }

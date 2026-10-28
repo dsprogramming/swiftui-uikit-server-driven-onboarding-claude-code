@@ -2,17 +2,20 @@ import DesignSystem
 import SwiftUI
 
 struct ChoiceView<Option: Hashable & Sendable>: View {
+    private let screen: AccessibilityID.Screen
     private let title: String
     private let subtitle: String
     private let label: (Option) -> String
     private let viewModel: ChoiceViewModel<Option>
 
     init(
+        screen: AccessibilityID.Screen,
         title: String,
         subtitle: String,
         viewModel: ChoiceViewModel<Option>,
         label: @escaping (Option) -> String
     ) {
+        self.screen = screen
         self.title = title
         self.subtitle = subtitle
         self.viewModel = viewModel
@@ -20,9 +23,9 @@ struct ChoiceView<Option: Hashable & Sendable>: View {
     }
 
     var body: some View {
-        OnboardingScaffold(title: title, subtitle: subtitle) {
+        OnboardingScaffold(screen: screen, title: title, subtitle: subtitle) {
             VStack(spacing: Spacing.element) {
-                ForEach(viewModel.options, id: \.self) { option in
+                ForEach(Array(viewModel.options.enumerated()), id: \.element) { index, option in
                     Button {
                         viewModel.select(option)
                     } label: {
@@ -37,6 +40,7 @@ struct ChoiceView<Option: Hashable & Sendable>: View {
                         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier(AccessibilityID.option(index))
                 }
             }
         } footer: {
@@ -45,6 +49,7 @@ struct ChoiceView<Option: Hashable & Sendable>: View {
                 isEnabled: viewModel.selected != nil,
                 action: viewModel.continueTapped
             )
+            .accessibilityIdentifier(AccessibilityID.primaryAction)
         }
     }
 }

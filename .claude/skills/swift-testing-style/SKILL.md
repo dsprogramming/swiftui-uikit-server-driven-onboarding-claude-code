@@ -5,7 +5,9 @@ description: Load before writing or changing RouteReady tests. Defines Swift Tes
 
 # Swift Testing style
 
-Use Swift Testing (`import Testing`). Do not introduce XCTest, Quick/Nimble, Gherkin, or a custom BDD layer.
+Use Swift Testing (`import Testing`) for every package test. Do not introduce Quick/Nimble, Gherkin keywords, or a custom BDD layer.
+
+XCTest is allowed in exactly one place: `RouteReadyUITests`, because Swift Testing does not cover UI automation and `XCUIApplication` is XCTest-only. That target follows the layering in `.claude/skills/spm-scaffold/SKILL.md` and runs through `Scripts/uitest.sh`. Anywhere else, XCTest means the test is in the wrong target.
 
 ## Test shape
 

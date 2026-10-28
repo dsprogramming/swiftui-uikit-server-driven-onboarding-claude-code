@@ -80,6 +80,8 @@ It searches with `grep`, fails loudly when the search tool or an expected source
 
 [`Scripts/verify.sh`](../Scripts/verify.sh) runs the guard self-test, checks the real repository, runs strict SwiftLint and every package test, and builds the app for an iOS simulator.
 
+[`Scripts/uitest.sh`](../Scripts/uitest.sh) stays outside that pipeline and drives the real flow on a simulator. It is a release gate rather than a per-change one, because booting a simulator and driving the flow costs about two minutes where the package tests cost milliseconds.
+
 ```bash
 Scripts/verify.sh
 ```

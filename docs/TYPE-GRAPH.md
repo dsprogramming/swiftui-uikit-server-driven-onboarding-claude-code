@@ -62,6 +62,7 @@ A file owns one primary type unless supporting declarations are private, nested,
 | View models | `ChoiceViewModel`, `EquipmentReadinessViewModel`, and `WeeklyHoursViewModel` own screen state and completion callbacks |
 | Views | `WelcomeView`, `TransportModeView`, `EquipmentReadinessView`, `ServiceAreaView`, `WeeklyHoursView`, `CapacitySummaryView`, and `OnboardingLoadingView` own presentation copy |
 | Shared layout | `OnboardingScaffold` and `ChoiceView` are reusable and receive their copy from the owning screen view |
+| Automation identity | `AccessibilityID` declares the structural identifiers the screens expose and `RouteReadyUITests` addresses, so neither side guesses a string |
 | Assembly | `OnboardingDependencies` and `OnboardingStepFactory` connect domain steps to screens |
 | Coordination | `OnboardingCoordinator` owns flow state, screen identities, and feature navigation; `OnboardingNavigationRequest` is how a screen asks for backward movement without touching the router |
 

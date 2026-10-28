@@ -10,6 +10,7 @@ public struct WeeklyHoursView: View {
 
     public var body: some View {
         OnboardingScaffold(
+            screen: .weeklyHours,
             title: "Set your weekly availability",
             subtitle: "Use the time you expect to be actively accepting and completing deliveries."
         ) {
@@ -25,6 +26,7 @@ public struct WeeklyHoursView: View {
             )
         } footer: {
             PrimaryButton(title: "Continue", action: viewModel.continueTapped)
+                .accessibilityIdentifier(AccessibilityID.primaryAction)
         }
     }
 }

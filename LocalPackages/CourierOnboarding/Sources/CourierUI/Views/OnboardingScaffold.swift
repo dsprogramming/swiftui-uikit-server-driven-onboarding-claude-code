@@ -2,17 +2,20 @@ import DesignSystem
 import SwiftUI
 
 struct OnboardingScaffold<Content: View, Footer: View>: View {
+    let screen: AccessibilityID.Screen
     let title: String
     let subtitle: String?
     let content: Content
     let footer: Footer
 
     init(
+        screen: AccessibilityID.Screen,
         title: String,
         subtitle: String? = nil,
         @ViewBuilder content: () -> Content,
         @ViewBuilder footer: () -> Footer
     ) {
+        self.screen = screen
         self.title = title
         self.subtitle = subtitle
         self.content = content()
@@ -26,6 +29,7 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
                     VStack(alignment: .leading, spacing: Spacing.element) {
                         Text(title)
                             .font(.largeTitle.bold())
+                            .accessibilityIdentifier(screen.identifier)
                         if let subtitle {
                             Text(subtitle)
                                 .font(.body)

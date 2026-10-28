@@ -22,8 +22,7 @@ DerivedData/
 
 # Swift Package Manager
 .build/
-.swiftpm/configuration/
-.swiftpm/xcode/package.xcworkspace/xcuserdata/
+.swiftpm/
 Package.resolved.bak
 
 # Local configuration and temporary files
