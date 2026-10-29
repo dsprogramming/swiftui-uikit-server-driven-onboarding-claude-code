@@ -208,3 +208,9 @@ The AI tooling for this repository is checked in rather than left in a chat hist
 | `.claude/settings.json` | Permissions that deny commits, pushes, destructive Git operations, and secret reads |
 
 **The app itself contains no AI runtime, model dependency, or API key.** These files configure development tooling only. See [AI-WORKFLOW.md](docs/AI-WORKFLOW.md).
+
+---
+
+## License
+
+[MIT](LICENSE).
