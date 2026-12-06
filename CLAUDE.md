@@ -51,10 +51,11 @@ Use repository scripts rather than hand-written build commands:
 | `Scripts/lint.sh` | Strict SwiftLint; add `--fix` for autocorrection |
 | `Scripts/test.sh` | Test all packages |
 | `Scripts/test.sh --app` | Test all packages and build the iOS app |
+| `Scripts/test.sh --uikit` | Test all packages and run the UIKit adapter tests on a simulator |
 | `Scripts/check-structure.sh` | Fast import-boundary check |
 | `Scripts/check-invariants.sh` | Architecture and product-contract guard |
 | `Scripts/check-invariants.sh --self-test` | Prove that the guard detects each violation class |
-| `Scripts/verify.sh` | Self-test, invariants, lint, package tests, and iOS build |
+| `Scripts/verify.sh` | Self-test, invariants, lint, package tests, UIKit adapter tests, and iOS build |
 | `Scripts/uitest.sh` | End-to-end onboarding suite on a simulator; a release gate at about two minutes |
 
 ## Engineering constitution

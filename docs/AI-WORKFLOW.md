@@ -78,7 +78,9 @@ It emits `file:line: error: [INV-n] message`, supports a visible `invariant:allo
 [`Scripts/check-structure.sh`](../Scripts/check-structure.sh) is the fast import-boundary subset of that guard.
 It searches with `grep`, fails loudly when the search tool or an expected source directory is missing rather than reporting success, and accepts a `STRUCTURE_ROOT` override so it can be pointed at a temporary tree.
 
-[`Scripts/verify.sh`](../Scripts/verify.sh) runs the guard self-test, checks the real repository, runs strict SwiftLint and every package test, and builds the app for an iOS simulator.
+[`Scripts/verify.sh`](../Scripts/verify.sh) runs the guard self-test, checks the real repository, runs strict SwiftLint and every package test, runs the UIKit adapter tests against a simulator, and builds the app for an iOS simulator.
+
+Device selection for anything that needs a real simulator lives in [`Scripts/simulator.sh`](../Scripts/simulator.sh), which both `Scripts/test.sh --uikit` and `Scripts/uitest.sh` source so one implementation resolves a device to a UDID.
 
 [`Scripts/uitest.sh`](../Scripts/uitest.sh) stays outside that pipeline and drives the real flow on a simulator. It is a release gate rather than a per-change one, because booting a simulator and driving the flow costs about two minutes where the package tests cost milliseconds.
 

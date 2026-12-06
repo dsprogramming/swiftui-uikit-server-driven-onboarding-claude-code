@@ -22,6 +22,7 @@
 - [ ] UIKit navigation reports the visible stack index after system Back navigation.
 - [ ] `DesignSystem` contains reusable presentation primitives only.
 - [ ] Navigation behavior is covered without requiring a simulator.
+- [ ] The UIKit router adapter and its navigation observer are covered on a simulator through `Scripts/test.sh --uikit`.
 
 ## Block 2 — Courier domain
 

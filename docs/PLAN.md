@@ -58,6 +58,8 @@ Use bundled JSON through a resource-loading port. Add HTTP, caching, retries, an
 
 Use Swift Testing. Prioritize flow dependencies, invalid configuration, fallback atomicity, parsing boundaries, navigation behavior, view-model completion, and composition assembly.
 
+A type that exists only where UIKit does is tested behind `#if canImport(UIKit)` in its own package test target and run against a simulator through `Scripts/test.sh --uikit`, which `Scripts/verify.sh` includes. This is how `UIKitNavigationRouter` and `NavigationBackObserver` are covered: a fake proves the protocol contract, but only the adapter itself can prove that it installs a navigation delegate, owns it against a weak reference, and reports the index of the screen now on top. Where UIKit declines to act outside a running application, the test asserts the call the adapter makes rather than a stack state that never changes.
+
 ### D13 — Dependencies
 
 Keep third-party dependencies at zero until a concrete need outweighs the additional ownership and update cost.
@@ -73,6 +75,8 @@ Drive the six-step flow through XCUITest in a `RouteReadyUITests` target, replac
 The suite addresses the elements by structural accessibility identity rather than by screen copy, so wording changes and TD3 localization cannot break it. Those identities live in `AccessibilityID` inside `CourierUI`, which the test target links so one declaration serves both sides.
 
 It stays out of `Scripts/verify.sh` and runs through `Scripts/uitest.sh`, because booting a simulator and driving the flow costs about two minutes against milliseconds for the package tests. Swift Testing does not cover UI automation, so this is the one place where XCTest remains the right tool.
+
+The script addresses the simulator by UDID rather than by name. A bare name leaves the runtime to `xcodebuild`, which resolves it as the newest installed iOS and then fails to find the device when the named iPhone exists only on an older one. `UITEST_DEVICE` still accepts either a name or a UDID, and a name is resolved against the available list before the destination is built.
 
 The target separates scenarios, step vocabulary, pages, and shared base behavior into their own folders. A scenario reads as what a courier does and contains no element query; a page holds the queries for one step and asserts nothing about intent. The layering costs more files than six screens strictly need, and it is kept because the repository exists to show the structure a larger suite would require.
 
@@ -94,7 +98,7 @@ The current local source uses `flow.json` and `config.json`. A production source
 | Incomplete multipliers or requirements | Domain construction and mapper tests |
 | Corrupt or mismatched resources | Atomic fallback test |
 | Stale loads and callbacks from screens the user left | `OnboardingCoordinator` tests driven through a fake router |
-| UIKit navigation integration | Router seam tests plus simulator build |
+| UIKit navigation integration | Router seam tests on the host, `UIKitNavigationRouterTests` on a simulator, plus the app build |
 | Incorrect concrete assembly | `AppCompositionTests` |
 | A flow that passes unit tests but breaks for a courier | `RouteReadyUITests` through `Scripts/uitest.sh` |
 

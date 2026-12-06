@@ -1,9 +1,31 @@
 #!/bin/bash
+# Tests the local packages on the host, and optionally the targets that need a real platform.
+#
+#   Scripts/test.sh              every package through `swift test`
+#   Scripts/test.sh AppToolkit   one package
+#   Scripts/test.sh --app        every package, then an iOS build of the app
+#   Scripts/test.sh --uikit      every package, then the UIKit adapter tests on a simulator
 
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OVERALL=0
+
+PACKAGE=""
+RUN_APP=0
+RUN_UIKIT=0
+
+for arg in "$@"; do
+	case "$arg" in
+	--app) RUN_APP=1 ;;
+	--uikit) RUN_UIKIT=1 ;;
+	-*)
+		echo "Unknown option: $arg" >&2
+		exit 1
+		;;
+	*) PACKAGE="$arg" ;;
+	esac
+done
 
 run_package() {
 	local package_dir="$1"
@@ -19,10 +41,33 @@ run_package() {
 	fi
 }
 
-if [ "${1:-}" != "" ] && [ "${1:-}" != "--app" ]; then
-	package="$ROOT/LocalPackages/$1"
+# `UIKitNavigationRouter` and its navigation observer exist only where UIKit does, so the host run compiles them away.
+# Running the same package test target against a simulator is what gives those tests somewhere to execute.
+run_uikit_tests() {
+	# shellcheck source=Scripts/simulator.sh
+	. "$ROOT/Scripts/simulator.sh"
+
+	local udid
+	if ! udid="$(resolve_simulator)"; then
+		OVERALL=1
+		return
+	fi
+
+	echo "Testing the UIKit adapter on $(describe_device "$udid") [$udid]"
+	if (cd "$ROOT/LocalPackages/AppToolkit" && xcodebuild test \
+		-scheme AppToolkit-Package \
+		-destination "platform=iOS Simulator,id=$udid"); then
+		echo "Passed: UIKit adapter"
+	else
+		echo "Failed: UIKit adapter"
+		OVERALL=1
+	fi
+}
+
+if [ -n "$PACKAGE" ]; then
+	package="$ROOT/LocalPackages/$PACKAGE"
 	if [ ! -f "$package/Package.swift" ]; then
-		echo "Unknown package: $1"
+		echo "Unknown package: $PACKAGE" >&2
 		exit 1
 	fi
 	run_package "$package"
@@ -32,7 +77,11 @@ else
 	done
 fi
 
-if [ "${1:-}" = "--app" ] || [ "${2:-}" = "--app" ]; then
+if [ "$RUN_UIKIT" -eq 1 ]; then
+	run_uikit_tests
+fi
+
+if [ "$RUN_APP" -eq 1 ]; then
 	echo "Building RouteReady for an iOS Simulator"
 	if ! xcodebuild \
 		-project "$ROOT/RouteReady.xcodeproj" \

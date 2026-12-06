@@ -80,9 +80,11 @@ Equipment mapping is strict on purpose: an unrecognized equipment ID fails mappi
 
 ### Tests where the risk is
 
-51 tests across the three packages, run with **Swift Testing** — no BDD layer, no empty `Given`/`When`/`Then` wrappers.
+57 tests across the three packages, run with **Swift Testing** — no BDD layer, no empty `Given`/`When`/`Then` wrappers.
 
-The packages also declare macOS, so the domain, configuration, coordinator, and navigation tests all run on the host with `swift test` and need no simulator. Coverage percentage is not a target; the priorities are flow validation, transport-change invalidation, parsing boundaries, atomic fallback, single round-down, and coordinator staleness.
+The packages also declare macOS, so 51 of them — the domain, configuration, coordinator, and navigation-seam tests — run on the host with `swift test` and need no simulator. Coverage percentage is not a target; the priorities are flow validation, transport-change invalidation, parsing boundaries, atomic fallback, single round-down, and coordinator staleness.
+
+The remaining six cover `UIKitNavigationRouter` and its navigation observer, which exist only where UIKit does. They sit behind `#if canImport(UIKit)` in the same test target and run against a simulator through `Scripts/test.sh --uikit`, which `Scripts/verify.sh` includes. Testing the seam with a fake proves the protocol; it cannot prove that the adapter installs its delegate, keeps it alive against a weak reference, or reports the right stack index.
 
 Above them sit eight end-to-end scenarios in `RouteReadyUITests`, the one place where XCTest is still required because Swift Testing does not cover UI automation. They run separately through `Scripts/uitest.sh`, take about two minutes, and are written in a step vocabulary so a scenario states what a courier does rather than which element is tapped.
 
@@ -136,6 +138,7 @@ Select the shared `RouteReady` scheme and an iOS 18+ simulator.
 |---|---|
 | `Scripts/test.sh` | Tests all three packages on the host |
 | `Scripts/test.sh --app` | The above, plus an iOS app build |
+| `Scripts/test.sh --uikit` | The above, plus the UIKit adapter tests on a simulator |
 | `Scripts/check-structure.sh` | Fast import-boundary check |
 | `Scripts/check-invariants.sh` | Full architecture and product-contract guard |
 | `Scripts/check-invariants.sh --self-test` | Proves the guard detects every violation class |

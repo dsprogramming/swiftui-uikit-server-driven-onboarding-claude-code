@@ -17,6 +17,6 @@ run() {
 run "Self-testing the invariant guard" "$ROOT/Scripts/check-invariants.sh" --self-test
 run "Checking architecture and product invariants" "$ROOT/Scripts/check-invariants.sh"
 run "Running SwiftLint" "$ROOT/Scripts/lint.sh"
-run "Testing packages and building the app" "$ROOT/Scripts/test.sh" --app
+run "Testing packages, the UIKit adapter, and building the app" "$ROOT/Scripts/test.sh" --uikit --app
 
 exit "$OVERALL"

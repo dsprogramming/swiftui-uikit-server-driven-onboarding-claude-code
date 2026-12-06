@@ -41,6 +41,8 @@ Rules:
 7. Drive view models through public intent methods and capture completion callbacks.
 8. Keep fakes, fixtures, and helpers in their consuming test target.
 9. Use zero artificial delay unless cancellation or stale-result behavior is specifically under test.
+10. A type that compiles only where UIKit does goes behind `#if canImport(UIKit)` in its own package test target, and runs through `Scripts/test.sh --uikit` against a simulator. The host run compiles it away, so a test placed there without that command is a test that never executes.
+11. Where UIKit refuses to act outside a running application, assert the call the adapter makes through a recording subclass rather than a state that cannot change. `popToRootViewController(animated: true)` is the known case: it returns nil and leaves the stack alone, in a key window as much as out of one.
 
 ## Priority order
 
