@@ -131,8 +131,6 @@ A README that puts its strengths first invites the check, so here is what a revi
 
 Three local SwiftPM packages hold **six production targets**, so ownership and import direction are visible to the compiler rather than described in prose.
 
-<div align="center">
-
 ```
   RouteReady                     app target: lifecycle only, 2 Swift files
       │
@@ -150,8 +148,6 @@ Three local SwiftPM packages hold **six production targets**, so ownership and i
       │
       └──▶ CourierDomain         no UI framework, no networking, no project target
 ```
-
-</div>
 
 The direction is `CourierUI -> CourierDomain <- CourierData`, and `CourierUI` never imports `CourierData` or `AppComposition`. The full rule set is the [engineering constitution](docs/ARCHITECTURE.md), and all eleven rules are machine-checked.
 
@@ -241,8 +237,6 @@ SwiftLint is needed only by `Scripts/lint.sh` and `Scripts/verify.sh`; the app b
 
 ## 🗂 Repository structure
 
-<div align="center">
-
 ```
 RouteReady/
 ├── CLAUDE.md               project instructions: constraints, constitution, process rules
@@ -259,8 +253,6 @@ RouteReady/
 ├── docs/                   8 documents, indexed in docs/README.md
 └── .claude/                7 commands, 3 agents, 3 skills, 2 hooks, permissions
 ```
-
-</div>
 
 ## 📚 Documentation
 
