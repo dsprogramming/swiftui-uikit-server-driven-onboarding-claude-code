@@ -10,7 +10,8 @@ All code, comments, identifiers, documentation, and commit messages are written 
 
 | Document | Purpose |
 |---|---|
-| [README.md](README.md) | Product overview, module graph, run commands, and repository scope |
+| [README.md](README.md) | Entry point: what the repository proves, the AI infrastructure, verification, architecture, and run commands |
+| [docs/README.md](docs/README.md) | Documentation index: which document answers which question |
 | [docs/PLAN.md](docs/PLAN.md) | Recorded technical decisions, work blocks, deferred work, and product assumptions |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Package boundaries, runtime flow, and the engineering constitution |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Flow and product configuration contracts |

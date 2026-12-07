@@ -1,0 +1,56 @@
+# Documentation index
+
+Eight documents, including this one. Each answers a different question, and none repeats another.
+
+Start with whichever question you actually have.
+
+## Where to start
+
+| If you want to know | Read |
+|---|---|
+| Why a choice was made the way it was | [PLAN.md](PLAN.md#1-decisions) |
+| What a package may import, and what the domain may not touch | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| What a configuration file is allowed to say | [CONFIGURATION.md](CONFIGURATION.md) |
+| Which target owns a type, and what was left out on purpose | [TYPE-GRAPH.md](TYPE-GRAPH.md) |
+| What has to be true before work is called done | [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md) |
+| How the agent configuration in `.claude/` fits together | [AI-WORKFLOW.md](AI-WORKFLOW.md) |
+| What a review found, and whether it was closed | [REVIEW-TODO.md](REVIEW-TODO.md) |
+
+The product overview, the stack, and the commands live in the [repository README](../README.md). The rules an agent has to follow live in [CLAUDE.md](../CLAUDE.md).
+
+## The documents
+
+### [PLAN.md](PLAN.md)
+
+The record of what was decided and why, so a later change cannot silently replace an earlier trade-off.
+
+- [1. Decisions](PLAN.md#1-decisions) — D1 to D15, from platform and package ownership to end-to-end automation
+- [2. Configuration contract](PLAN.md#2-configuration-contract) — what a production source would have to expose
+- [3. Test strategy](PLAN.md#3-test-strategy) — each risk paired with the verification that covers it
+- [4. Work blocks](PLAN.md#4-work-blocks) — the seven blocks and their state
+- [5. Deferred work](PLAN.md#5-deferred-work) — five open items, each with the trigger that would revive it
+- [6. Product assumptions](PLAN.md#6-product-assumptions) — the five working assumptions behind the estimate
+
+### [ARCHITECTURE.md](ARCHITECTURE.md)
+
+Package boundaries, the runtime flow through the coordinator, and the engineering constitution whose eleven rules are machine-checked by `Scripts/check-invariants.sh`.
+
+### [CONFIGURATION.md](CONFIGURATION.md)
+
+The flow and product configuration contracts: the fields, the validation rules a configuration has to satisfy, and the atomic fallback that replaces both sections on any failure.
+
+### [TYPE-GRAPH.md](TYPE-GRAPH.md)
+
+Type ownership target by target, and the abstractions that were considered and deliberately not introduced.
+
+### [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md)
+
+The global criteria that apply to every change, followed by a checklist for each work block.
+
+### [AI-WORKFLOW.md](AI-WORKFLOW.md)
+
+How project instructions, skills, agents, commands, hooks, permissions, and verification scripts relate, and why each hook is attached to the event it is attached to.
+
+### [REVIEW-TODO.md](REVIEW-TODO.md)
+
+The backlog from the full project review, with a severity and acceptance criteria per finding, and the resolution recorded under each one. It exists so review findings survive the conversation that produced them.

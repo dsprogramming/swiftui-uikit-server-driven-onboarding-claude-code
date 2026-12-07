@@ -8,6 +8,9 @@ A group is meant to become one commit, so a group run stops at the end of its se
 
 Severity means: **DoD** breaks a checkbox in [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md), **Correctness** risks wrong behavior, **Polish** is quality that does not change behavior.
 
+A citation of the form `ConfigMapper.swift:14` names the line as it stood at the review, and its link points at the file rather than at that line.
+Every one of those line numbers has moved since the findings were closed, so the number records where a problem was and is not a position to jump to.
+
 | ID | Task | Severity | Status |
 |---|---|---|---|
 | R1 | Fix the truncated capacity disclaimer | DoD | Done |
@@ -33,7 +36,7 @@ Severity means: **DoD** breaks a checkbox in [DEFINITION-OF-DONE.md](DEFINITION-
 
 **Problem.** On an iPhone 16 Pro at the default text size the closing sentence renders as `This planning estimate is not a guarantee. Actual capacity…` and is clipped to one line, while more than half the screen below it stays empty.
 
-**Cause.** `Spacer(minLength: Spacing.section)` in [OnboardingScaffold.swift:34](../LocalPackages/CourierOnboarding/Sources/CourierUI/Views/OnboardingScaffold.swift:34) wins the height distribution against the multi-line `Text` in [CapacitySummaryView.swift:41](../LocalPackages/CourierOnboarding/Sources/CourierUI/Views/CapacitySummaryView.swift:41), which then compresses to a single line.
+**Cause.** `Spacer(minLength: Spacing.section)` in [OnboardingScaffold.swift:34](../LocalPackages/CourierOnboarding/Sources/CourierUI/Views/OnboardingScaffold.swift) wins the height distribution against the multi-line `Text` in [CapacitySummaryView.swift:41](../LocalPackages/CourierOnboarding/Sources/CourierUI/Views/CapacitySummaryView.swift), which then compresses to a single line.
 
 **Why it matters.** This fails two release-readiness boxes at once: text must fit at large Dynamic Type, and the final screen must explain that the value is an estimate. The explanation is currently cut off mid-sentence.
 
@@ -83,7 +86,7 @@ Severity means: **DoD** breaks a checkbox in [DEFINITION-OF-DONE.md](DEFINITION-
 
 ## R4 — Repair the silent pass in `check-structure.sh`
 
-**Problem.** [check-structure.sh:15](../Scripts/check-structure.sh:15) uses `if rg -n "$pattern" "$directory"; then`. When `rg` is not installed the command exits 127, the `if` reads that as "no match", and the script prints `Module boundaries: OK` and exits zero.
+**Problem.** [check-structure.sh:15](../Scripts/check-structure.sh) uses `if rg -n "$pattern" "$directory"; then`. When `rg` is not installed the command exits 127, the `if` reads that as "no match", and the script prints `Module boundaries: OK` and exits zero.
 
 **Evidence.** On a machine without ripgrep the script emits three `rg: command not found` lines and still reports success.
 
@@ -130,7 +133,7 @@ Severity means: **DoD** breaks a checkbox in [DEFINITION-OF-DONE.md](DEFINITION-
 
 ## R7 — Remove the trap-on-duplicate-key from `ConfigMapper`
 
-**Problem.** [ConfigMapper.swift:14](../LocalPackages/CourierOnboarding/Sources/CourierData/Mapping/ConfigMapper.swift:14), [:24](../LocalPackages/CourierOnboarding/Sources/CourierData/Mapping/ConfigMapper.swift:24) and [:27](../LocalPackages/CourierOnboarding/Sources/CourierData/Mapping/ConfigMapper.swift:27) build dictionaries with `Dictionary(uniqueKeysWithValues:)`, which traps on a duplicate key.
+**Problem.** [ConfigMapper.swift:14](../LocalPackages/CourierOnboarding/Sources/CourierData/Mapping/ConfigMapper.swift), [:24](../LocalPackages/CourierOnboarding/Sources/CourierData/Mapping/ConfigMapper.swift) and [:27](../LocalPackages/CourierOnboarding/Sources/CourierData/Mapping/ConfigMapper.swift) build dictionaries with `Dictionary(uniqueKeysWithValues:)`, which traps on a duplicate key.
 
 **Current reach.** Unreachable today, because each `init?(serverID:)` is an exact one-to-one switch.
 
@@ -148,7 +151,7 @@ Severity means: **DoD** breaks a checkbox in [DEFINITION-OF-DONE.md](DEFINITION-
 
 ## R8 — Decide how unknown equipment items are handled
 
-**Problem.** [ConfigMapper.swift:16](../LocalPackages/CourierOnboarding/Sources/CourierData/Mapping/ConfigMapper.swift:16) drops unrecognized equipment identifiers with `compactMap`. Because the transport-level map stays complete, `EquipmentConfiguration.init?` still succeeds and no fallback is triggered.
+**Problem.** [ConfigMapper.swift:16](../LocalPackages/CourierOnboarding/Sources/CourierData/Mapping/ConfigMapper.swift) drops unrecognized equipment identifiers with `compactMap`. Because the transport-level map stays complete, `EquipmentConfiguration.init?` still succeeds and no fallback is triggered.
 
 **Consequence.** A typo in `"protective_helmet"` in a remote configuration silently removes the helmet from a cyclist's required list, with no warning and no fallback.
 
@@ -205,7 +208,7 @@ Then:
 
 ## R11 — Handle singular copy on the summary screen
 
-**Problem.** [CapacitySummaryView.swift:38](../LocalPackages/CourierOnboarding/Sources/CourierUI/Views/CapacitySummaryView.swift:38) renders `"\(count) items ready"` and [line 33](../LocalPackages/CourierOnboarding/Sources/CourierUI/Views/CapacitySummaryView.swift:33) renders `"\(stops) stops"`.
+**Problem.** [CapacitySummaryView.swift:38](../LocalPackages/CourierOnboarding/Sources/CourierUI/Views/CapacitySummaryView.swift) renders `"\(count) items ready"` and [line 33](../LocalPackages/CourierOnboarding/Sources/CourierUI/Views/CapacitySummaryView.swift) renders `"\(stops) stops"`.
 
 **Reach.** The bundled configuration never produces one item or one stop, but both values are configuration-driven, so a server configuration with a single required item shows `1 items ready`.
 
@@ -221,7 +224,7 @@ Then:
 
 **Problem.** Two issues on the availability screen:
 
-- [WeeklyHoursViewModel.swift:8](../LocalPackages/CourierOnboarding/Sources/CourierUI/ViewModels/WeeklyHoursViewModel.swift:8) exposes `public var input` while `inputChanged(_:)` is the intended mutator; a direct write bypasses the error reset.
+- [WeeklyHoursViewModel.swift:8](../LocalPackages/CourierOnboarding/Sources/CourierUI/ViewModels/WeeklyHoursViewModel.swift) exposes `public var input` while `inputChanged(_:)` is the intended mutator; a direct write bypasses the error reset.
 - The field accepts digits and one separator but opens the default alphabetic keyboard, because `FormField` sets no keyboard type.
 
 **Acceptance.**
@@ -266,7 +269,7 @@ Then:
 
 **Problem.** Two leftovers:
 
-- the ASCII graph at [README.md:45](../README.md:45) draws `AppNavigation` and `DesignSystem` as though they feed into `CourierDomain`; the correct graph is already in [ARCHITECTURE.md](ARCHITECTURE.md);
+- the ASCII graph at [README.md:45](../README.md) draws `AppNavigation` and `DesignSystem` as though they feed into `CourierDomain`; the correct graph is already in [ARCHITECTURE.md](ARCHITECTURE.md);
 - `LocalPackages/CourierOnboarding/Sources/CourierUI/Coordination/` is an empty directory left over from the file reorganization, which contradicts the statement that feature coordination stays at the target root.
 
 **Acceptance.** The README graph matches the architecture document, and no empty source directory remains.
