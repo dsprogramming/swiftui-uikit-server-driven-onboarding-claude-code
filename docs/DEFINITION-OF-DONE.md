@@ -76,6 +76,7 @@
 
 ## Release-readiness check
 
+- [ ] The CI workflow is green on the commit to be tagged, and `CHANGELOG.md` has a section for the version.
 - [ ] `Scripts/uitest.sh` passes, covering all six steps and the completion screen, Back navigation, Start over, Plan another week, changing transport, rejected availability in both directions, configuration fixtures, exact estimates, and an accessibility text-size walkthrough.
 - [ ] Visually confirm no label is truncated at large Dynamic Type sizes, which automation cannot see because an accessibility label reports the full string either way.
 - [ ] Confirm the summary explains that the capacity value is an estimate, and the completion screen that nothing is stored.

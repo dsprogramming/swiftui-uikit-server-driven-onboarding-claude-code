@@ -129,6 +129,22 @@ What every agent meets is `Scripts/verify.sh`, which fails a change that breaks 
 
 Rejected alternatives: two full copies would drift; a symbolic link from `CLAUDE.md` to `AGENTS.md` would leave no place for Claude-specific content and is fragile on some checkouts.
 
+### D20 — Continuous integration and releases
+
+`.github/workflows/ci.yml` runs the repository's own scripts on a GitHub-hosted macOS runner rather than restating their steps in YAML, so a green run means what a green local run means and the two cannot drift.
+
+`Scripts/verify.sh` runs first, and `Scripts/uitest.sh` runs only after it passes, because the end-to-end suite costs ten times as long.
+Both run on every push to `main`, every pull request, and every version tag, and either can be started by hand with an optional simulator name.
+The repository is public, so the macOS minutes cost nothing, and running the end-to-end suite on every pull request is affordable.
+
+In CI only, a failed scenario is retried once with `-retry-tests-on-failure`, and the `.xcresult` bundle is uploaded whatever the result; the bundle records the retry, so a flake is visible rather than absorbed.
+SwiftLint is pinned to the version the repository was linted with, because strict mode turns a new rule in a newer release into a failure that has nothing to do with the change.
+
+A version tag runs the same two jobs and, only if both pass, publishes a GitHub release whose notes are that version's section of `CHANGELOG.md`, with relative links rewritten to the tag.
+A person still creates and pushes the tag, which keeps decision D14 intact: no agent publishes.
+
+Rejected alternatives: Xcode Cloud ties the pipeline to an Apple account a reviewer cannot see; restating each step in YAML would let CI and the scripts disagree; running only `Scripts/verify.sh` in CI would leave the most expensive gate to memory.
+
 ## 2. Configuration contract
 
 The current local source uses `flow.json` and `config.json`. A production source should expose both sections under one revision so the repository cannot pair unrelated versions. Details live in `docs/CONFIGURATION.md`.

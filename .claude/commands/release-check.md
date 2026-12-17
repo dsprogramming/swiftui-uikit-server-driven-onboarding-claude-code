@@ -19,4 +19,6 @@ When everything passes, print the commands for the person to run, and run none o
 
 `git push origin v$ARGUMENTS`
 
+Then say that pushing the tag starts the CI workflow, which reruns both suites on GitHub and, only if they pass, publishes the GitHub release from the `$ARGUMENTS` section of `CHANGELOG.md`, so that section must exist before the tag is pushed.
+
 Never commit, tag, or push.

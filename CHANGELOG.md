@@ -8,6 +8,7 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Added
 
+- A GitHub Actions workflow runs `Scripts/verify.sh` and the end-to-end suite on every push to `main`, every pull request, and on demand, keeps the UI test result bundle as an artifact, and publishes a GitHub release for a version tag only after both pass, as decision D20 records.
 - `AGENTS.md` holds the rules for any coding agent, and `CLAUDE.md` imports it and adds only the Claude Code workspace, as decision D19 records.
 
 ## [0.0.1] — 2026-12-17

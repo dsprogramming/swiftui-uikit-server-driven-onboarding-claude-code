@@ -4,13 +4,14 @@
 
 **A six-step, configuration-driven iOS onboarding flow with a completion screen, built as a worked example of AI-assisted development infrastructure, documentation, and testing.**
 
+[![CI](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/actions/workflows/ci.yml/badge.svg)](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/actions/workflows/ci.yml)
 [![Swift](https://img.shields.io/badge/Swift-6-orange?logo=swift&logoColor=white)](https://www.swift.org)
 [![iOS](https://img.shields.io/badge/iOS-18%2B-lightgrey?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![UI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20UIKit%20navigation-1575F9)](#-architecture)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agent%20config%20in%20git-D97757)](#-ai-assisted-development-infrastructure)
 [![Tests](https://img.shields.io/badge/Swift%20Testing-70%20tests-green)](#tests-where-the-risk-is)
 [![Invariants](https://img.shields.io/badge/invariants-11%20self--tested-success)](#executable-architecture-rules)
-[![Decisions](https://img.shields.io/badge/recorded%20decisions-19-7B5EA7)](docs/PLAN.md#1-decisions)
+[![Decisions](https://img.shields.io/badge/recorded%20decisions-20-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Config contract](https://img.shields.io/badge/config%20contract-v1-blue)](docs/CONFIGURATION.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-application-and-stack)
 [![Version](https://img.shields.io/badge/version-0.0.1-blue)](CHANGELOG.md)
@@ -120,18 +121,25 @@ An exception has to be visible: a suppression requires an `invariant:allow` mark
 
 [`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about five minutes, because booting a simulator and driving the flow fifteen times costs that where the package tests cost milliseconds. Both scripts resolve a device through [`Scripts/simulator.sh`](Scripts/simulator.sh), which returns a UDID: a bare device name leaves the runtime to `xcodebuild`, which picks the newest installed iOS and then finds nothing when the named iPhone exists only on an older one.
 
+### In continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs both scripts on a GitHub-hosted macOS runner, on every push to `main` and every pull request: `Scripts/verify.sh` first, then `Scripts/uitest.sh`, whose result bundle is kept as the `ui-test-results` artifact for two weeks.
+A failed scenario is retried once there, and the result bundle records the retry, so a flake is visible rather than hidden.
+
+Anyone with write access can run it by hand: **Actions → CI → Run workflow**, optionally naming a simulator.
+Pushing a version tag runs the same gates and, only if both pass, publishes a GitHub release whose notes are that version's section of [CHANGELOG.md](CHANGELOG.md), as decision [D20](docs/PLAN.md#d20--continuous-integration-and-releases) records.
+
 ### What is missing
 
 A README that puts its strengths first invites the check, so here is what a reviewer would find anyway.
 
 | Gap | Consequence | Discharge |
 |---|---|---|
-| No CI | Every gate runs only when a human types the command; nothing enforces them on push | A workflow that runs `Scripts/verify.sh`, then a status badge that is earned rather than static |
-| No test plans (`.xctestplan`) | No locale, appearance, or Dynamic Type configurations, and no automatic retry of a flaky scenario | Add a plan alongside [TD3](docs/PLAN.md#5-deferred-work), where a second locale makes configurations necessary |
+| No test plans (`.xctestplan`) | No locale, appearance, or Dynamic Type configurations; the retry exists only in CI, as an `xcodebuild` flag | Add a plan alongside [TD3](docs/PLAN.md#5-deferred-work), where a second locale makes configurations necessary |
 | Coverage is never measured | No percentage in this README is omitted by modesty; there is simply no number to quote | Wire `--enable-code-coverage` into `Scripts/test.sh` if a number is ever required |
 | `DesignSystem` has no tests | Five SwiftUI primitives are exercised only through the end-to-end suite | Snapshot testing would add a third-party dependency that [D13](docs/PLAN.md#d13--dependencies) excludes; revisit if that decision changes |
 | No deep links, backgrounding, or rotation scenarios | The 15 scenarios cover every step's rule, completion, and configuration, but not the app's life outside the flow | Extend once the app has behavior there worth asserting |
-| A simulator install flake was observed | One full run had a scenario fail to install the app and pass on rerun; nothing retries automatically | A test plan with a retry policy, as above |
+| A simulator install flake was observed | One full run had a scenario fail to install the app and pass on rerun; locally nothing retries, and CI retries once | A test plan with a retry policy, as above |
 | `RootCoordinator` has no unit test | The window-and-navigation-controller glue is covered only by the app build and the end-to-end suite | Cover it when it carries logic worth asserting; today it wires three objects together |
 | Citations in [REVIEW-TODO.md](docs/REVIEW-TODO.md) are not pinned to a commit | The document states that a line number is the line as it stood at the review, but a reader still cannot jump to the code as it was | Pin each citation to the reviewed commit, which needs an absolute GitHub URL and therefore a decision about hardcoding the remote |
 
@@ -252,6 +260,8 @@ UITEST_DEVICE='iPhone 17 Pro' Scripts/uitest.sh
 
 SwiftLint is needed only by `Scripts/lint.sh` and `Scripts/verify.sh`; the app builds without it.
 
+On GitHub, the same gates run in [Actions](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/actions/workflows/ci.yml); **Run workflow** starts them by hand.
+
 ## 🗂 Repository structure
 
 ```
@@ -270,6 +280,7 @@ RouteReady/
 │   └── AppComposition/     the only concrete assembly point
 ├── Scripts/                lint, test, test-hooks, check-structure, check-invariants, verify, uitest, simulator
 ├── docs/                   9 documents, indexed in docs/README.md
+├── .github/workflows/      CI: verify, end-to-end tests, and releases from version tags
 └── .claude/                8 commands, 4 agents, 4 skills, 3 hooks, permissions
 ```
 
@@ -278,7 +289,7 @@ RouteReady/
 The README is a pointer. Every claim above is proved by one of these.
 
 - **[docs/README.md](docs/README.md)** — the index: where to start, and what each document answers
-- **[PLAN.md](docs/PLAN.md)** — [decisions D1–D19](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
+- **[PLAN.md](docs/PLAN.md)** — [decisions D1–D20](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
 - **[ARCHITECTURE.md](docs/ARCHITECTURE.md)** — package boundaries, runtime flow, and the engineering constitution
 - **[CONFIGURATION.md](docs/CONFIGURATION.md)** — the flow and product configuration contracts
 - **[TYPE-GRAPH.md](docs/TYPE-GRAPH.md)** — type ownership by target, and the abstractions left out on purpose

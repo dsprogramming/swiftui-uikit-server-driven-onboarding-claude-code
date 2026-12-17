@@ -7,6 +7,10 @@
 # Override the device with UITEST_DEVICE, which takes a name or a UDID, for example:
 #   UITEST_DEVICE='iPhone 17 Pro Max' Scripts/uitest.sh
 #   UITEST_DEVICE=50A01119-CAE7-4C1F-A2B6-FC1C0C1E7353 Scripts/uitest.sh
+#
+# Any arguments are passed to `xcodebuild test` unchanged.
+# Continuous integration uses this to keep a result bundle and to retry a failed scenario, for example:
+#   Scripts/uitest.sh -resultBundlePath build/UITests.xcresult -retry-tests-on-failure -test-iterations 2
 
 set -uo pipefail
 
@@ -23,7 +27,8 @@ xcodebuild test \
 	-project "$ROOT/RouteReady.xcodeproj" \
 	-scheme RouteReady \
 	-destination "platform=iOS Simulator,id=$DEVICE_UDID" \
-	-only-testing:RouteReadyUITests
+	-only-testing:RouteReadyUITests \
+	"$@"
 status=$?
 
 if [ "$status" -eq 0 ]; then

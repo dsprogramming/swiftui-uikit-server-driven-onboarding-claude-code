@@ -1,0 +1,111 @@
+# Runs the same gates a person runs locally, on every change, and publishes a GitHub release for a version tag only after both pass.
+# Decision D20 in docs/PLAN.md records the design.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: "Simulator for the end-to-end suite, by name; empty picks the first available iPhone"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  SWIFTLINT_VERSION: "0.59.1"
+
+jobs:
+  verify:
+    name: Verify (hooks, invariants, lint, package tests, UIKit adapter, build)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Show the toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+          xcrun simctl list devices available | grep iPhone | head -5
+
+      - name: Install SwiftLint ${{ env.SWIFTLINT_VERSION }}
+        run: |
+          if [ "$(swiftlint version 2>/dev/null)" != "$SWIFTLINT_VERSION" ]; then
+            curl -fsSL -o "$RUNNER_TEMP/swiftlint.zip" "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/portable_swiftlint.zip"
+            unzip -q -o "$RUNNER_TEMP/swiftlint.zip" -d "$RUNNER_TEMP/swiftlint"
+            echo "$RUNNER_TEMP/swiftlint" >> "$GITHUB_PATH"
+          fi
+
+      - name: Scripts/verify.sh
+        run: Scripts/verify.sh
+
+  ui-tests:
+    name: End-to-end UI tests on a simulator
+    needs: verify
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Scripts/uitest.sh
+        env:
+          UITEST_DEVICE: ${{ inputs.device }}
+        run: |
+          Scripts/uitest.sh \
+            -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
+            -retry-tests-on-failure \
+            -test-iterations 2
+
+      - name: Upload the result bundle
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-test-results
+          path: ${{ runner.temp }}/UITests.xcresult
+          if-no-files-found: ignore
+          retention-days: 14
+
+  release:
+    name: Publish the GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [verify, ui-tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Take the release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v version="$version" '
+            index($0, "## [" version "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found && /^\[[^]]+\]: / { next }
+            found { print }
+          ' CHANGELOG.md \
+            | perl -pe 's{\]\((?!https?://|#)([^)]+)\)}{](https://github.com/$ENV{GITHUB_REPOSITORY}/blob/$ENV{GITHUB_REF_NAME}/$1)}g' \
+            > "$RUNNER_TEMP/notes.md"
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "CHANGELOG.md has no section for $version." >&2
+            exit 1
+          fi
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "RouteReady ${GITHUB_REF_NAME#v}" \
+            --notes-file "$RUNNER_TEMP/notes.md"

@@ -121,6 +121,12 @@ A mutation run, replacing a hook's blocking exit with success, makes the script 
 
 `UITEST_DEVICE` picks the simulator for both simulator commands by name or UDID; [D15](PLAN.md#d15--end-to-end-automation) explains why the scripts resolve a name to a UDID.
 
+### In continuous integration
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs `Scripts/verify.sh` and then `Scripts/uitest.sh` on a macOS runner for every push to `main`, every pull request, every version tag, and on demand from **Actions → CI → Run workflow**.
+The end-to-end job keeps its `.xcresult` bundle as an artifact, with screenshots of any failure, and retries a failed scenario once; the bundle shows each retry.
+The workflow uses the same scripts as a person, so a green run means the same thing in both places, as decision [D20](PLAN.md#d20--continuous-integration-and-releases) records.
+
 ## 7. Not automated
 
 | What | Why | How it is checked instead |
@@ -128,4 +134,3 @@ A mutation run, replacing a hook's blocking exit with success, makes the script 
 | Truncated labels at large text sizes | An accessibility label reports the full string whether or not it is drawn | By eye, in the release-readiness check |
 | Visual regressions | Snapshot testing would add the third-party dependency decision D13 excludes | By eye, in the release-readiness check |
 | Coverage percentage | Not a target under D12 | The behavior table above |
-| Continuous integration | No workflow exists yet, so every gate runs when a person runs it | Listed in the README under "What is missing" |
