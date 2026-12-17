@@ -101,9 +101,12 @@ private final class FakeRouter: NavigationRouter {
 #if canImport(UIKit)
 import UIKit
 
+// Main-actor isolated because UIViewController's initializer is, up to the iOS 18 SDK.
+@MainActor
 private func makeScreen() -> NavigationScreen { UIViewController() }
 #else
 private final class HostScreen {}
 
+@MainActor
 private func makeScreen() -> NavigationScreen { HostScreen() }
 #endif

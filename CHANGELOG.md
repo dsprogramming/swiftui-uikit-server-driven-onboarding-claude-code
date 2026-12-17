@@ -13,6 +13,7 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Fixed
 
+- The UIKit adapter tests compile with Xcode 16 again: their screen factories are isolated to the main actor, which the iOS 18 SDK requires for `UIViewController()` and the iOS 26 SDK no longer enforces.
 - At accessibility text sizes, the scroll view no longer clips the badge of the Welcome screen's account icon: the screen margin now sits inside the scroll view, which also moves the scroll indicator to the screen edge.
 
 ## [0.0.1] — 2026-12-17

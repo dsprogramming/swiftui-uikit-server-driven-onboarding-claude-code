@@ -260,9 +260,12 @@ func drainPendingWork() async {
 #if canImport(UIKit)
 import UIKit
 
+// Main-actor isolated because UIViewController's initializer is, up to the iOS 18 SDK.
+@MainActor
 func makeHostScreen() -> NavigationScreen { UIViewController() }
 #else
 final class HostScreen {}
 
+@MainActor
 func makeHostScreen() -> NavigationScreen { HostScreen() }
 #endif
