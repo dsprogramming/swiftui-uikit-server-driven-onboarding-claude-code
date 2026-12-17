@@ -17,7 +17,7 @@ Start with whichever question you actually have.
 | How the agent configuration in `.claude/` fits together | [AI-WORKFLOW.md](AI-WORKFLOW.md) |
 | What a review found, and whether it was closed | [REVIEW-TODO.md](REVIEW-TODO.md) |
 
-The product overview, the stack, and the commands live in the [repository README](../README.md). The rules an agent has to follow live in [CLAUDE.md](../CLAUDE.md).
+The product overview, the stack, and the commands live in the [repository README](../README.md). The rules an agent has to follow live in [AGENTS.md](../AGENTS.md), which [CLAUDE.md](../CLAUDE.md) imports for Claude Code.
 
 ## The documents
 
@@ -25,7 +25,7 @@ The product overview, the stack, and the commands live in the [repository README
 
 The record of what was decided and why, so a later change cannot silently replace an earlier trade-off.
 
-- [1. Decisions](PLAN.md#1-decisions) — D1 to D18, from platform and package ownership to the completion screen, configuration fixtures, and agent guardrails
+- [1. Decisions](PLAN.md#1-decisions) — D1 to D19, from platform and package ownership to the completion screen, configuration fixtures, agent guardrails, and one instruction file for every agent
 - [2. Configuration contract](PLAN.md#2-configuration-contract) — what a production source would have to expose
 - [3. Test strategy](PLAN.md#3-test-strategy) — each risk paired with the verification that covers it
 - [4. Work blocks](PLAN.md#4-work-blocks) — the eight blocks and their state

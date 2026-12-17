@@ -5,7 +5,7 @@ description: Load before creating or moving a Swift type, changing imports, or a
 
 # RouteReady architecture rules
 
-Full rationale: `CLAUDE.md`, `docs/ARCHITECTURE.md`, and `docs/TYPE-GRAPH.md`.
+Full rationale: `AGENTS.md`, `docs/ARCHITECTURE.md`, and `docs/TYPE-GRAPH.md`.
 
 ## Allowed imports
 

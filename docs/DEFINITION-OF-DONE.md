@@ -61,7 +61,7 @@
 - [ ] The app target imports only UIKit and `AppComposition`.
 - [ ] Composition loads the real bundled definition in a test.
 - [ ] README, architecture, configuration, plan, and type graph agree with the code.
-- [ ] `CLAUDE.md`, skills, agents, commands, hooks, settings, and AI workflow documentation are tracked.
+- [ ] `AGENTS.md`, `CLAUDE.md`, skills, agents, commands, hooks, settings, and AI workflow documentation are tracked.
 - [ ] Hook scripts and invariant scripts are executable and self-tested.
 
 ## Block 7 — Completion and release hardening

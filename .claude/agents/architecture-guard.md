@@ -10,7 +10,7 @@ You have Bash so that you can run `git diff`, `Scripts/check-invariants.sh`, and
 
 Read these authoritative sources before reviewing:
 
-- `CLAUDE.md` for the module graph and process rules;
+- `AGENTS.md` for the module graph and process rules;
 - `docs/ARCHITECTURE.md` for boundaries and invariants;
 - `docs/TYPE-GRAPH.md` for type ownership and deliberately absent abstractions;
 - `docs/CONFIGURATION.md` for the external contract.

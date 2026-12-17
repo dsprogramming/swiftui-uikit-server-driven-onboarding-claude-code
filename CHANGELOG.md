@@ -6,6 +6,10 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ## [Unreleased]
 
+### Added
+
+- `AGENTS.md` holds the rules for any coding agent, and `CLAUDE.md` imports it and adds only the Claude Code workspace, as decision D19 records.
+
 ## [0.0.1] — 2026-12-17
 
 The first tagged version: a complete, tested reference implementation of the courier onboarding flow, and the baseline that later ports of the app start from.

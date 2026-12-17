@@ -117,6 +117,18 @@ Permission rules in `.claude/settings.json` match the start of a command only, s
 
 A hook that silently stops working is worse than no hook, because people keep trusting it. `Scripts/test-hooks.sh` drives each hook with the payload Claude Code sends, and a mutation of any blocking exit makes it fail. The lint hook reports a missing SwiftLint to the agent instead of passing quietly.
 
+### D19 — One instruction file for every agent
+
+The rules for an agent live in `AGENTS.md`, the file Codex and a growing number of other coding agents read at the repository root.
+`CLAUDE.md` imports it with `@AGENTS.md` and adds only the Claude Code workspace, so a reviewer can run the repository under another agent without a second, drifting copy of the rules.
+
+The task guides stay under `.claude/skills/`, where Claude Code loads them automatically, and `AGENTS.md` links them by path for every other agent.
+
+Enforcement is not portable, and the file says so: hooks and permissions run only in Claude Code, and under another agent the process rules rest on that agent and its sandbox.
+What every agent meets is `Scripts/verify.sh`, which fails a change that breaks a boundary, an invariant, lint, or a test, whoever wrote it.
+
+Rejected alternatives: two full copies would drift; a symbolic link from `CLAUDE.md` to `AGENTS.md` would leave no place for Claude-specific content and is fragile on some checkouts.
+
 ## 2. Configuration contract
 
 The current local source uses `flow.json` and `config.json`. A production source should expose both sections under one revision so the repository cannot pair unrelated versions. Details live in `docs/CONFIGURATION.md`.

@@ -12,7 +12,7 @@ Scripts/check-invariants.sh
 
 Then gather evidence for each constitution item:
 
-1. Compare every `Package.swift` dependency with the graph in `CLAUDE.md`.
+1. Compare every `Package.swift` dependency with the graph in `AGENTS.md`.
 2. Confirm `CourierDomain` imports no platform UI, Observation, networking implementation, or project target.
 3. Confirm `CourierUI` does not import `CourierData` or `AppComposition`.
 4. Confirm the app target imports only UIKit and `AppComposition`.

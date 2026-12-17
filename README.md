@@ -10,7 +10,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agent%20config%20in%20git-D97757)](#-ai-assisted-development-infrastructure)
 [![Tests](https://img.shields.io/badge/Swift%20Testing-70%20tests-green)](#tests-where-the-risk-is)
 [![Invariants](https://img.shields.io/badge/invariants-11%20self--tested-success)](#executable-architecture-rules)
-[![Decisions](https://img.shields.io/badge/recorded%20decisions-18-7B5EA7)](docs/PLAN.md#1-decisions)
+[![Decisions](https://img.shields.io/badge/recorded%20decisions-19-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Config contract](https://img.shields.io/badge/config%20contract-v1-blue)](docs/CONFIGURATION.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-application-and-stack)
 [![Version](https://img.shields.io/badge/version-0.0.1-blue)](CHANGELOG.md)
@@ -56,11 +56,11 @@ The repository declares no release version. There is no git tag and no `MARKETIN
 
 This is the part worth reading first, because it is the part most repositories leave in a chat window.
 
-Everything an agent needs in order to work here is a tracked file. [CLAUDE.md](CLAUDE.md) holds the product constraints, the engineering constitution, and the process rules. [docs/AI-WORKFLOW.md](docs/AI-WORKFLOW.md) explains how the pieces fit together.
+Everything an agent needs in order to work here is a tracked file. [AGENTS.md](AGENTS.md) holds the product constraints, the engineering constitution, and the process rules for any agent, Codex and other tools included. [CLAUDE.md](CLAUDE.md) imports it and adds the Claude Code workspace. [docs/AI-WORKFLOW.md](docs/AI-WORKFLOW.md) explains how the pieces fit together.
 
 | Layer | Count | What it does |
 |---|---|---|
-| Project instructions | 1 file | `CLAUDE.md`: the fixed technical frame, eleven constitution rules, seven process rules |
+| Project instructions | 2 files | `AGENTS.md` for every agent: the fixed technical frame, eleven constitution rules, eight process rules, task guides; `CLAUDE.md` imports it and adds the Claude Code workspace |
 | [Skills](.claude/skills) | 4 | Loaded by task type: `architecture-rules`, `spm-scaffold`, `swift-testing-style`, `ui-testing` |
 | [Agents](.claude/agents) | 4 | `architecture-guard` and `decision-auditor` report without editing; `swift-test-writer` and `ui-test-writer` write tests |
 | [Commands](.claude/commands) | 8 | `/status`, `/next-block`, `/start-block`, `/check-dod`, `/check-invariants`, `/finish-block`, `/fix-review`, `/release-check` |
@@ -70,7 +70,9 @@ Everything an agent needs in order to work here is a tracked file. [CLAUDE.md](C
 
 ### Why this shape
 
-**Instructions live in Git, not in a conversation.** A rule stated in a chat is gone when the session ends, and the next session reinvents it. A rule in `CLAUDE.md` is reviewable, diffable, and arrives with the repository.
+**Instructions live in Git, not in a conversation.** A rule stated in a chat is gone when the session ends, and the next session reinvents it. A rule in `AGENTS.md` is reviewable, diffable, and arrives with the repository.
+
+**One rulebook, whichever agent reads it.** `AGENTS.md` is the convention other coding agents read, and `CLAUDE.md` imports it rather than repeating it, so the two cannot drift. The enforcement is honest about its reach: hooks and permissions exist only in Claude Code, while `Scripts/verify.sh` fails a bad change no matter which agent made it ([D19](docs/PLAN.md#d19--one-instruction-file-for-every-agent)).
 
 **Skills are split by task rather than concatenated.** The alternative is one instruction file that covers everything; a file long enough to cover everything is a file that gets skimmed. Four narrow skills load only where they apply, and the process rules say when: before moving a type, before touching `Package.swift`, before writing a package test, before touching the end-to-end suite.
 
@@ -254,7 +256,8 @@ SwiftLint is needed only by `Scripts/lint.sh` and `Scripts/verify.sh`; the app b
 
 ```
 RouteReady/
-├── CLAUDE.md               project instructions: constraints, constitution, process rules
+├── AGENTS.md               rules for any coding agent: constraints, constitution, process rules, task guides
+├── CLAUDE.md               imports AGENTS.md and adds the Claude Code workspace
 ├── README.md               this file
 ├── LICENSE                 MIT
 ├── CHANGELOG.md            what each tagged version contains
@@ -275,7 +278,7 @@ RouteReady/
 The README is a pointer. Every claim above is proved by one of these.
 
 - **[docs/README.md](docs/README.md)** — the index: where to start, and what each document answers
-- **[PLAN.md](docs/PLAN.md)** — [decisions D1–D18](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
+- **[PLAN.md](docs/PLAN.md)** — [decisions D1–D19](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
 - **[ARCHITECTURE.md](docs/ARCHITECTURE.md)** — package boundaries, runtime flow, and the engineering constitution
 - **[CONFIGURATION.md](docs/CONFIGURATION.md)** — the flow and product configuration contracts
 - **[TYPE-GRAPH.md](docs/TYPE-GRAPH.md)** — type ownership by target, and the abstractions left out on purpose

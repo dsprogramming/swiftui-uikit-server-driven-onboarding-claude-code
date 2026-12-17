@@ -1,12 +1,16 @@
 # AI-assisted development workflow
 
-RouteReady includes a checked-in Claude Code workspace under `.claude/` and an always-on repository contract in `CLAUDE.md`. These files configure development assistance only; the iOS application contains no AI model, SDK, API key, or runtime dependency.
+RouteReady includes an agent-neutral repository contract in `AGENTS.md`, a checked-in Claude Code workspace under `.claude/`, and `CLAUDE.md`, which joins the two. These files configure development assistance only; the iOS application contains no AI model, SDK, API key, or runtime dependency.
 
 The guiding rule is that repeatable checks should be programs rather than reminders. Prompts handle judgement; scripts and permissions enforce mechanical constraints.
 
 ## 1. Instruction layer
 
-[`CLAUDE.md`](../CLAUDE.md) is the root project contract. It defines product constraints, the module graph, the engineering constitution, canonical commands, documentation ownership, and the rule that AI tooling never commits or pushes.
+[`AGENTS.md`](../AGENTS.md) is the root project contract for any coding agent. It defines product constraints, the module graph, the engineering constitution, canonical commands, documentation ownership, the task guides, and the rule that AI tooling never commits or pushes.
+
+[`CLAUDE.md`](../CLAUDE.md) imports it with `@AGENTS.md` and adds only the Claude Code workspace: commands, subagents, skills, hooks, and permissions. One source means a rule cannot be updated for one tool and forgotten for another.
+
+`AGENTS.md` also says plainly what changes under another agent: the hooks and permissions in `.claude/settings.json` do not run there, so it must run `Scripts/verify.sh` itself, and the scripts remain the one enforcement every agent meets.
 
 The detailed rationale stays in `docs/` so the always-loaded file remains operational rather than encyclopedic.
 

@@ -29,12 +29,12 @@ RULES: list[tuple[str, re.Pattern[str], str]] = [
     (
         "commit",
         re.compile(GIT + r"commit(?![\w-])"),
-        "A person commits by hand: print a ready-to-paste `git commit` command instead (CLAUDE.md, process rule 6).",
+        "A person commits by hand: print a ready-to-paste `git commit` command instead (AGENTS.md, process rule 6).",
     ),
     (
         "push",
         re.compile(GIT + r"push(?![\w-])"),
-        "A person pushes by hand: nothing leaves this machine from an agent session (CLAUDE.md, process rule 6).",
+        "A person pushes by hand: nothing leaves this machine from an agent session (AGENTS.md, process rule 6).",
     ),
     (
         "history",
