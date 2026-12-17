@@ -13,6 +13,7 @@
 [![Decisions](https://img.shields.io/badge/recorded%20decisions-18-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Config contract](https://img.shields.io/badge/config%20contract-v1-blue)](docs/CONFIGURATION.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-application-and-stack)
+[![Version](https://img.shields.io/badge/version-0.0.1-blue)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
 </div>
@@ -256,6 +257,7 @@ RouteReady/
 ├── CLAUDE.md               project instructions: constraints, constitution, process rules
 ├── README.md               this file
 ├── LICENSE                 MIT
+├── CHANGELOG.md            what each tagged version contains
 ├── RouteReady/             app target: lifecycle only, 2 Swift files
 ├── RouteReady.xcodeproj    the shared RouteReady scheme lives here
 ├── RouteReadyUITests/      15 end-to-end scenarios, split into Base, Pages, Steps, Tests, Fixtures
@@ -293,6 +295,7 @@ The README is a pointer. Every claim above is proved by one of these.
 | Invariants | 11, each proved detectable by `--self-test` |
 | [Deferred work](docs/PLAN.md#5-deferred-work) | 5 items open, each with a recorded revisit trigger |
 | [Product assumptions](docs/PLAN.md#6-product-assumptions) | 5 recorded |
+| Release | [v0.0.1](CHANGELOG.md), the baseline for later ports of the app |
 | Known gaps | Listed in [What is missing](#what-is-missing), not hidden |
 
 ### Deliberately out of scope

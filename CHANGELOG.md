@@ -1,0 +1,34 @@
+# Changelog
+
+Every notable change to RouteReady is recorded here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `Info.plist` reads it from there.
+
+## [Unreleased]
+
+## [0.0.1] — 2026-12-17
+
+The first tagged version: a complete, tested reference implementation of the courier onboarding flow, and the baseline that later ports of the app start from.
+
+### Added
+
+- A six-step onboarding flow: Welcome, transport, required equipment, service area, weekly availability, and a capacity summary.
+- A completion screen that replaces the stack after the summary, restates the weekly estimate, and offers Plan another week, which starts again with empty answers.
+- Configuration-driven steps from `flow.json` and product rules from `config.json`, with atomic fallback to a built-in definition when either section fails to load, decode, map, or validate.
+- A capacity estimate computed in `Decimal` and rounded down once.
+- Three local Swift packages with compiler-enforced boundaries: `AppToolkit`, `CourierOnboarding`, and `AppComposition`.
+- UIKit navigation hosting SwiftUI screens, with stale-callback protection and Back that rewinds the flow while keeping answers.
+- A debug-only launch-environment override that lets end-to-end tests supply a configuration section through the same validation as a bundled file.
+- 70 Swift Testing tests in 15 suites and 15 end-to-end XCTest scenarios, with every product behavior mapped to its tests in [docs/TESTING.md](docs/TESTING.md).
+- Eleven executable architecture and product invariants with a self-test.
+- A Claude Code workspace in Git: project instructions, four skills, four agents, eight commands, three hooks, permissions, and a test for every hook.
+- Nine documents under [docs](docs/README.md), including decisions D1 to D18 and the review backlog R1 to R25.
+
+### Known limitations
+
+- No continuous integration: every gate runs when a person runs it.
+- Nothing is persisted between plans, and no configuration is fetched over the network.
+- The remaining gaps are listed in the README under [What is missing](README.md#what-is-missing).
+
+[Unreleased]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.1
