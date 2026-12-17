@@ -22,6 +22,10 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
         self.footer = footer()
     }
 
+    // The horizontal margin sits inside the scroll view rather than around it.
+    // A scroll view clips to its bounds, so an outer margin would cut off any glyph that draws past its frame,
+    // such as the badge of `person.crop.circle.badge.checkmark` at accessibility text sizes.
+    // It also keeps the scroll indicator at the screen edge, where the system places it.
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.section) {
             ScrollView {
@@ -39,11 +43,13 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
                     content
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Spacing.screenEdge)
             }
             .scrollBounceBehavior(.basedOnSize)
             footer
                 .frame(maxWidth: .infinity)
+                .padding(.horizontal, Spacing.screenEdge)
         }
-        .padding(Spacing.screenEdge)
+        .padding(.vertical, Spacing.screenEdge)
     }
 }

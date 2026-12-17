@@ -11,6 +11,10 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 - A GitHub Actions workflow runs `Scripts/verify.sh` and the end-to-end suite on every push to `main`, every pull request, and on demand, keeps the UI test result bundle as an artifact, and publishes a GitHub release for a version tag only after both pass, as decision D20 records.
 - `AGENTS.md` holds the rules for any coding agent, and `CLAUDE.md` imports it and adds only the Claude Code workspace, as decision D19 records.
 
+### Fixed
+
+- At accessibility text sizes, the scroll view no longer clips the badge of the Welcome screen's account icon: the screen margin now sits inside the scroll view, which also moves the scroll indicator to the screen edge.
+
 ## [0.0.1] — 2026-12-17
 
 The first tagged version: a complete, tested reference implementation of the courier onboarding flow, and the baseline that later ports of the app start from.
