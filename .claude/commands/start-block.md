@@ -9,7 +9,8 @@ Start work block $ARGUMENTS.
 3. Load the relevant skill before writing:
    - `architecture-rules` for Swift types, ownership, or imports;
    - `spm-scaffold` for package manifests or Xcode structure;
-   - `swift-testing-style` for tests.
+   - `swift-testing-style` for package tests;
+   - `ui-testing` for `RouteReadyUITests`, accessibility identifiers, or configuration fixtures.
 4. Create a task list from the block scope.
 5. Implement the smallest complete change while preserving the engineering constitution.
 6. Run narrow checks while editing and finish with `/check-dod $ARGUMENTS`.

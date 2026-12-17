@@ -1,0 +1,131 @@
+# Testing
+
+This document says what RouteReady tests, where each test lives, and how to run it.
+Its center is the [behavior table](#2-behavior-coverage): every product rule has an ID and the tests that prove it, so a gap is visible as an empty cell rather than discovered by a courier.
+
+Coverage percentage is not a target, as decision [D12](PLAN.md#d12--testing) records.
+Behavior at architectural and product boundaries is.
+
+## 1. Layers
+
+| Layer | Framework | Where | How it runs | Size |
+|---|---|---|---|---|
+| Domain, data, and UI logic | Swift Testing | `LocalPackages/*/Tests`, host | `Scripts/test.sh`, in milliseconds | 64 tests in 14 suites |
+| UIKit navigation adapter | Swift Testing | `AppToolkit/Tests/AppNavigationTests`, behind `#if canImport(UIKit)` | `Scripts/test.sh --uikit`, on a simulator | 6 tests in 1 suite |
+| End-to-end flow | XCTest | `RouteReadyUITests` | `Scripts/uitest.sh`, on a simulator, a few minutes | 15 scenarios |
+| Architecture and product invariants | Shell | `Scripts/check-invariants.sh` | `--self-test`, then the real tree | 11 invariants |
+| Claude Code hooks | Shell and Python | `Scripts/test-hooks.sh`, `guard-bash.py --self-test` | First step of `Scripts/verify.sh` | 12 checks, 58 guard cases |
+
+`Scripts/verify.sh` runs every layer except the end-to-end suite, which is a release gate because it costs minutes rather than seconds.
+It is also required after any change to a screen, an accessibility identifier, the coordinator, or a configuration fixture.
+
+## 2. Behavior coverage
+
+IDs are stable: a behavior that changes keeps its ID, and a retired one is not reused.
+A port of the app to another platform implements the same behaviors and adds its own column to this table.
+
+| ID | Behavior | Package tests | End-to-end scenarios |
+|---|---|---|---|
+| B1 | A loading screen shows at once; the loaded flow then starts at Welcome | Coordinator: *A completed load replaces the loading screen*; Configuration loading: *The bundled resources produce the courier planning flow*; Composition: *The real bundled graph loads* | Every scenario starts here |
+| B2 | Configuration may reorder the middle steps | Flow: *The configured middle steps can be reordered*; Environment override: *An overridden flow reaches the courier in its own order* | `testAConfigurationCanReorderTheMiddleSteps` |
+| B3 | A flow that breaks the contract is rejected: Welcome first, summary last, equipment after transport, one step of every kind, unique IDs | Flow: seven rejection tests | Covered through B4 |
+| B4 | Any loading, decoding, mapping, or validation failure replaces both sections with the built-in definition | Configuration loading: *Unreadable configuration falls back atomically*; Flow mapping: two unsupported-version tests; Wire mapping: two fallback tests; Environment override: *A malformed override falls back* | `testAnUnsupportedFlowDiscardsTheWholeConfiguration` |
+| B5 | Unknown options are ignored, a selection step left with none is dropped with a warning, and an unknown equipment item fails mapping | Flow mapping: three tests; Wire mapping: three tests | — |
+| B6 | A choice step offers Continue only once something is selected | View models: *A choice must be selected before continuing* | `testAChoiceStepWithholdsContinueUntilSomethingIsSelected`, `testServiceAreaWithholdsContinueUntilSomethingIsSelected` |
+| B7 | Every equipment item configured for the transport must be confirmed | View models: *Equipment readiness completes only after every requirement is confirmed*; Product configuration: three equipment tests | `testEquipmentWithholdsContinueUntilEveryItemIsConfirmed` |
+| B8 | Changing transport clears equipment readiness | Flow: *Changing transport after going back clears incompatible equipment readiness* | `testChangingTransportClearsEquipmentReadiness` |
+| B9 | Weekly hours accept a point or a comma and must fall within the configured bounds | Weekly-hours parsing: three tests; View models: *Invalid weekly hours stay on the screen*; Product configuration: two bounds tests | `testWeeklyHoursBelowTheMinimumKeepTheCourierOnTheStep`, `testWeeklyHoursAboveTheMaximumAreRejectedAndFractionsAccepted`, `testConfiguredHourBoundsApplyToTheWeeklyHoursStep` |
+| B10 | The estimate is hours × base stops per hour × transport × area, in `Decimal`, rounded down once | Delivery capacity: three tests | Exact numbers in `testBuildsAPlanFromWelcomeToSummary` (48), `testWeeklyHoursAboveTheMaximumAreRejectedAndFractionsAccepted` (30), `testConfiguredHourBoundsApplyToTheWeeklyHoursStep` (20) |
+| B11 | Back, whether the system's or a requested one, rewinds to the visible step and keeps every answer; Start over is such a move to the top | Coordinator: three rewind tests; Flow: *Rewinding keeps every answer* | `testSystemBackKeepsAnEarlierAnswerAvailable`, `testStartingOverKeepsEarlierAnswersForReview` |
+| B12 | A repeated callback, or one from a screen the courier has left, cannot advance or navigate | Coordinator: five stale-work tests; Completion: *the summary it replaced can neither finish nor navigate* | — |
+| B13 | Finishing the summary replaces the whole stack with the completion screen, which states the estimate and offers no way back, and reports the session to the owner once | Completion: *Finishing the summary replaces the whole stack*, *The root index the router reports for the completion screen does not rewind* | `testFinishingSetupShowsTheCompletedPlan` |
+| B14 | Planning another week starts at Welcome with no answers, once per tap, and not at all after the coordinator stops | Flow: *Restarting returns to the first step and discards every answer*; Completion: three tests | `testPlanningAnotherWeekStartsWithNoAnswers` |
+| B15 | Every screen scrolls instead of compressing, and keeps its action reachable, at accessibility text sizes | — | `testEveryStepStaysUsableAtAccessibilityTextSizes` |
+| B16 | Counted copy uses the singular for exactly one | Counted summary copy: parameterized test | — |
+| B17 | The UIKit adapter replaces, pushes, and pops the real stack and reports the index on top | Navigation seam: three tests; UIKit adapter: six tests on a simulator | Exercised by every scenario |
+| B18 | Only a debug build lets the launch environment replace a configuration section, and the replacement goes through the same validation | Environment override: four tests; Composition: *A debug build lets automation replace a configuration section* | Every fixture scenario |
+
+A dash means the behavior is fully decided below the user interface, so an end-to-end scenario would repeat a package test at a hundred times the cost.
+
+## 3. Package tests
+
+Package tests follow [`.claude/skills/swift-testing-style`](../.claude/skills/swift-testing-style/SKILL.md): descriptive behavior names, typed assertions instead of display strings, parameterized boundary tables, and fakes in the test target that uses them.
+
+The coordinator suites share one harness in `CourierOnboardingTests/UI/CoordinatorTestSupport.swift`:
+
+- `FakeRouter` records every navigation event and reports top indices the way `UINavigationController` does;
+- `GatedDefinitionProvider` answers a load only when the test says so, which makes load ordering observable;
+- `ScreenFactory` records every screen built, with the callbacks the coordinator handed it, so a test can call back from a screen that is no longer on top;
+- `FinishRecorder` records every session the coordinator reports as finished.
+
+No test sleeps.
+A test that waits does so on a continuation the fake resumes, so a pass means the behavior happened rather than that it happened quickly enough.
+
+## 4. End-to-end tests
+
+The suite follows [`.claude/skills/ui-testing`](../.claude/skills/ui-testing/SKILL.md).
+A scenario reads as what a courier does, steps implement that vocabulary against pages, and pages hold the element queries.
+
+```text
+RouteReadyUITests/
+├── Tests/      15 scenarios, no element query
+├── Steps/      the courier's vocabulary and the expectations a scenario states
+├── Pages/      one type per screen
+├── Base/       ScreenPage, OnboardingUITestCase, ConfigurationFixture
+└── Fixtures/   JSON configuration sections
+```
+
+### Configuration fixtures
+
+A scenario that needs a different configuration launches with one of the files in `RouteReadyUITests/Fixtures`:
+
+| Fixture | Section | What it changes | Used by |
+|---|---|---|---|
+| `flow-area-first.json` | flow | Service area before transport | B2 |
+| `flow-unsupported-version.json` | flow | Contract version 2, which the client rejects | B4, together with `config-narrow-hours.json`, to prove the valid section is discarded too |
+| `config-narrow-hours.json` | config | At most 10 hours, one equipment item each, every coefficient 1 | B9, B10 |
+
+The scenario places the file's text in the launch environment under `ROUTEREADY_RESOURCE_FLOW` or `ROUTEREADY_RESOURCE_CONFIG`.
+`AppComposition` installs `EnvironmentOverrideResourceLoader` in debug builds only, so a release build cannot be steered by a launch setting.
+The text then travels through the same decoding, mapping, validation, and atomic fallback as a bundled file, so a fixture can only exercise the app's rules and never bypass them.
+The design and its alternatives are recorded as decision [D17](PLAN.md#d17--configuration-override-for-automation).
+
+The fixtures are plain configuration documents with no Swift in them, so another client of the same contract can reuse them unchanged.
+
+### What a scenario asserts
+
+- The estimate's number, with the arithmetic in a comment, rather than that some estimate appeared.
+- An unavailable action, then the input that makes it available, so a broken control cannot pass as a correctly disabled one.
+- A rejected value, then an accepted one on the same step, so a field that ignores input cannot pass as one that validates it.
+
+## 5. Guards for the agent
+
+`Scripts/test-hooks.sh` drives each Claude Code hook with the JSON payload Claude Code sends:
+
+- the Bash guard refuses a chained commit and ignores other tools, after its own self-test proves 36 refusals and 22 allowed commands across all nine rules;
+- the lint hook returns a violating Swift file to the agent, passes a clean one, ignores other files, and reports a missing SwiftLint instead of passing silently;
+- the stop hook blocks on a violated invariant and names it, lets holding invariants through, and does not block a stop that is already continuing.
+
+A mutation run, replacing a hook's blocking exit with success, makes the script fail, which is the proof that it checks something.
+
+## 6. Running
+
+| Command | What runs | When |
+|---|---|---|
+| `Scripts/test.sh` | Every package on the host | While editing |
+| `Scripts/test.sh CourierOnboarding` | One package | While editing that package |
+| `Scripts/test.sh --uikit` | Packages, then the UIKit adapter on a simulator | After touching `AppNavigation` |
+| `Scripts/test-hooks.sh` | Every hook and the Bash guard | After touching `.claude/hooks/` |
+| `Scripts/verify.sh` | Hooks, invariants, lint, packages, the UIKit adapter, and the app build | Before calling any change done |
+| `Scripts/uitest.sh` | The end-to-end suite on a simulator | Before a release, and after changing a screen, an identifier, the coordinator, or a fixture |
+
+`UITEST_DEVICE` picks the simulator for both simulator commands by name or UDID; [D15](PLAN.md#d15--end-to-end-automation) explains why the scripts resolve a name to a UDID.
+
+## 7. Not automated
+
+| What | Why | How it is checked instead |
+|---|---|---|
+| Truncated labels at large text sizes | An accessibility label reports the full string whether or not it is drawn | By eye, in the release-readiness check |
+| Visual regressions | Snapshot testing would add the third-party dependency decision D13 excludes | By eye, in the release-readiness check |
+| Coverage percentage | Not a target under D12 | The behavior table above |
+| Continuous integration | No workflow exists yet, so every gate runs when a person runs it | Listed in the README under "What is missing" |

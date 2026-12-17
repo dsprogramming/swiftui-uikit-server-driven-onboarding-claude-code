@@ -71,6 +71,19 @@ public struct OnboardingStepFactory {
         }
     }
 
+    public func makeCompletionScreen(
+        session: OnboardingSession,
+        config: OnboardingConfig,
+        onPlanAgain: @escaping () -> Void
+    ) -> NavigationScreen {
+        guard let input = CapacityInput(session) else {
+            assertionFailure("Onboarding completed without the answers the estimate needs")
+            return host(EmptyView())
+        }
+        let estimate = dependencies.calculateCapacity(input, config: config)
+        return host(SetupCompleteView(input: input, estimate: estimate, onPlanAgain: onPlanAgain))
+    }
+
     private func host(_ view: some View) -> NavigationScreen {
         UIHostingController(rootView: view)
     }

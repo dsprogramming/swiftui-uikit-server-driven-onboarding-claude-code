@@ -27,6 +27,23 @@ extension OnboardingSteps {
     var weeklyHours: WeeklyHoursPage { WeeklyHoursPage(app: app) }
 
     var plan: PlanPage { PlanPage(app: app) }
+
+    var setupComplete: SetupCompletePage { SetupCompletePage(app: app) }
+}
+
+// MARK: - Where options sit
+
+/// The position of an option in the bundled configuration, so a scenario names what it picks.
+///
+/// Rows are addressed by position because the configuration decides which options exist and in what order.
+/// These names hold for the bundled configuration and for every fixture in `Fixtures/`, which keep its option order.
+enum BundledOption {
+    static let bicycle = 0
+    static let scooter = 1
+    static let car = 2
+
+    static let cityCenter = 0
+    static let residential = 1
 }
 
 // MARK: - What the courier does
@@ -40,6 +57,23 @@ extension OnboardingSteps {
             file: file,
             line: line
         )
+    }
+
+    /// Launches with configuration sections replaced, the way a server could have sent them.
+    func launchTheApp(
+        configuredWith fixtures: ConfigurationFixture...,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        for fixture in fixtures {
+            do {
+                app.launchEnvironment[fixture.environmentKey] = try fixture.contents()
+            } catch {
+                XCTFail("\(error)", file: file, line: line)
+                return
+            }
+        }
+        launchTheApp(file: file, line: line)
     }
 
     /// Launches with the text size forced to an accessibility category, the way a courier who needs
@@ -84,8 +118,23 @@ extension OnboardingSteps {
         page.tapContinue()
     }
 
+    /// Clears what the field holds before typing, unlike `enterWeeklyHours`, which appends.
+    func replaceWeeklyHours(with value: String, file: StaticString = #filePath, line: UInt = #line) {
+        let page = weeklyHours.awaitAppearance(file: file, line: line)
+        page.replaceHours(with: value)
+        page.tapContinue()
+    }
+
     func startOver(file: StaticString = #filePath, line: UInt = #line) {
         plan.awaitAppearance(file: file, line: line).startOver()
+    }
+
+    func finishSetup(file: StaticString = #filePath, line: UInt = #line) {
+        plan.awaitAppearance(file: file, line: line).finishSetup()
+    }
+
+    func planAnotherWeek(file: StaticString = #filePath, line: UInt = #line) {
+        setupComplete.awaitAppearance(file: file, line: line).planAnotherWeek()
     }
 
     /// The system Back control, which is the only navigation the application does not draw itself.
@@ -156,6 +205,27 @@ extension OnboardingSteps {
 
     func expectADeliveryEstimate(file: StaticString = #filePath, line: UInt = #line) {
         let page = plan.awaitAppearance(file: file, line: line)
-        XCTAssertFalse(page.estimate.isEmpty, "The plan should state an estimate", file: file, line: line)
+        XCTAssertNotNil(page.estimatedStops, "The plan should state an estimate in whole stops", file: file, line: line)
+    }
+
+    /// Checks the number itself, which is what the configuration's coefficients and the courier's answers produce.
+    func expectEstimatedStops(
+        _ stops: Int,
+        on screen: AccessibilityID.Screen,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
+        XCTAssertEqual(page.estimatedStops, stops, "The \(screen.rawValue) step states the wrong estimate", file: file, line: line)
+    }
+
+    /// The completed plan replaces the whole stack, so nothing above it leads back into the flow.
+    func expectNoWayBack(
+        from screen: AccessibilityID.Screen,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
+        XCTAssertFalse(page.offersBack, "The \(screen.rawValue) step should offer no way back", file: file, line: line)
     }
 }

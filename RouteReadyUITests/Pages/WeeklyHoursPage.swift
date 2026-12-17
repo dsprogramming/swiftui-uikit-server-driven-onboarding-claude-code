@@ -6,9 +6,23 @@ final class WeeklyHoursPage: ScreenPage {
     }
 
     /// The step holds a single field, so the automation does not need an identity to find it.
+    private var field: XCUIElement {
+        app.textFields.firstMatch
+    }
+
+    /// Types after whatever the field already holds.
     func enterHours(_ value: String) {
-        let field = app.textFields.firstMatch
         field.tap()
+        field.typeText(value)
+    }
+
+    /// Clears the field first, so the value under test is the only one in it.
+    ///
+    /// An empty field reports its placeholder as its value; deleting that many characters from nothing is harmless.
+    func replaceHours(with value: String) {
+        field.tap()
+        let current = field.value as? String ?? ""
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         field.typeText(value)
     }
 }

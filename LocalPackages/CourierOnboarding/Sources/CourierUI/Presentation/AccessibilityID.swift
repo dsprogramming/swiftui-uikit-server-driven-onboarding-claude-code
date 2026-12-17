@@ -14,6 +14,9 @@ public enum AccessibilityID {
         case weeklyHours
         case capacitySummary
 
+        /// Follows the flow rather than belonging to it, so configuration can neither move nor drop it.
+        case setupComplete
+
         public var identifier: String {
             "onboarding.screen.\(rawValue)"
         }

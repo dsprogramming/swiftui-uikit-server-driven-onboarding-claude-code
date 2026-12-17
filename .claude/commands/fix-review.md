@@ -24,7 +24,8 @@ Repeat these steps for each selected task, finishing one completely before start
 3. Load the relevant skill before writing:
    - `architecture-rules` for Swift types, ownership, or imports;
    - `spm-scaffold` for package manifests or Xcode structure;
-   - `swift-testing-style` for tests.
+   - `swift-testing-style` for package tests;
+   - `ui-testing` for `RouteReadyUITests`, accessibility identifiers, or configuration fixtures.
 4. Implement the smallest complete change that satisfies every acceptance criterion. Do not fold in neighboring tasks; a second finding noticed on the way belongs in the backlog, not in this diff.
 5. Run the task's own verification command while editing, then `Scripts/verify.sh` before treating it as complete.
 6. For a task with a simulator acceptance criterion — R1, R2, R11, R12, R14 — verify it on a running simulator rather than by reading the code.

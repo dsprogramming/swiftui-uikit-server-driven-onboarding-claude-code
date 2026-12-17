@@ -24,6 +24,19 @@ class ScreenPage {
         app.buttons[AccessibilityID.secondaryAction]
     }
 
+    /// The whole number of stops at the start of the estimate, which the summary and the completion screen both show.
+    ///
+    /// The number is the product's result rather than copy, so it is what a scenario asserts; the noun after it is not.
+    var estimatedStops: Int? {
+        let label = app.staticTexts[AccessibilityID.capacityEstimate].label
+        return label.split(separator: " ").first.flatMap { Int($0) }
+    }
+
+    /// Whether the navigation bar offers a way back, which no screen after a committed plan should.
+    var offersBack: Bool {
+        app.navigationBars.buttons.firstMatch.exists
+    }
+
     /// How many rows the configuration produced for this step.
     var optionCount: Int {
         app.buttons

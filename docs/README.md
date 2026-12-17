@@ -1,6 +1,6 @@
 # Documentation index
 
-Eight documents, including this one. Each answers a different question, and none repeats another.
+Nine documents, including this one. Each answers a different question, and none repeats another.
 
 Start with whichever question you actually have.
 
@@ -12,6 +12,7 @@ Start with whichever question you actually have.
 | What a package may import, and what the domain may not touch | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | What a configuration file is allowed to say | [CONFIGURATION.md](CONFIGURATION.md) |
 | Which target owns a type, and what was left out on purpose | [TYPE-GRAPH.md](TYPE-GRAPH.md) |
+| Which test proves a behavior, and how to run each suite | [TESTING.md](TESTING.md) |
 | What has to be true before work is called done | [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md) |
 | How the agent configuration in `.claude/` fits together | [AI-WORKFLOW.md](AI-WORKFLOW.md) |
 | What a review found, and whether it was closed | [REVIEW-TODO.md](REVIEW-TODO.md) |
@@ -24,10 +25,10 @@ The product overview, the stack, and the commands live in the [repository README
 
 The record of what was decided and why, so a later change cannot silently replace an earlier trade-off.
 
-- [1. Decisions](PLAN.md#1-decisions) — D1 to D15, from platform and package ownership to end-to-end automation
+- [1. Decisions](PLAN.md#1-decisions) — D1 to D18, from platform and package ownership to the completion screen, configuration fixtures, and agent guardrails
 - [2. Configuration contract](PLAN.md#2-configuration-contract) — what a production source would have to expose
 - [3. Test strategy](PLAN.md#3-test-strategy) — each risk paired with the verification that covers it
-- [4. Work blocks](PLAN.md#4-work-blocks) — the seven blocks and their state
+- [4. Work blocks](PLAN.md#4-work-blocks) — the eight blocks and their state
 - [5. Deferred work](PLAN.md#5-deferred-work) — five open items, each with the trigger that would revive it
 - [6. Product assumptions](PLAN.md#6-product-assumptions) — the five working assumptions behind the estimate
 
@@ -42,6 +43,11 @@ The flow and product configuration contracts: the fields, the validation rules a
 ### [TYPE-GRAPH.md](TYPE-GRAPH.md)
 
 Type ownership target by target, and the abstractions that were considered and deliberately not introduced.
+
+### [TESTING.md](TESTING.md)
+
+The test layers, a table that maps every product behavior B1 to B18 to the package tests and end-to-end scenarios that prove it, the configuration fixtures, the hook tests, and the commands that run each suite.
+It is the table a port of the app to another platform extends with its own column.
 
 ### [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md)
 

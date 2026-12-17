@@ -74,15 +74,48 @@ Drive the six-step flow through XCUITest in a `RouteReadyUITests` target, replac
 
 The suite addresses the elements by structural accessibility identity rather than by screen copy, so wording changes and TD3 localization cannot break it. Those identities live in `AccessibilityID` inside `CourierUI`, which the test target links so one declaration serves both sides.
 
-It stays out of `Scripts/verify.sh` and runs through `Scripts/uitest.sh`, because booting a simulator and driving the flow costs about two minutes against milliseconds for the package tests. Swift Testing does not cover UI automation, so this is the one place where XCTest remains the right tool.
+It stays out of `Scripts/verify.sh` and runs through `Scripts/uitest.sh`, because booting a simulator and driving the flow costs minutes (about five for the current fifteen scenarios) against milliseconds for the package tests. Swift Testing does not cover UI automation, so this is the one place where XCTest remains the right tool.
 
 The script addresses the simulator by UDID rather than by name. A bare name leaves the runtime to `xcodebuild`, which resolves it as the newest installed iOS and then fails to find the device when the named iPhone exists only on an older one. `UITEST_DEVICE` still accepts either a name or a UDID, and a name is resolved against the available list before the destination is built.
 
-The target separates scenarios, step vocabulary, pages, and shared base behavior into their own folders. A scenario reads as what a courier does and contains no element query; a page holds the queries for one step and asserts nothing about intent. The layering costs more files than six screens strictly need, and it is kept because the repository exists to show the structure a larger suite would require.
+The target separates scenarios, step vocabulary, pages, and shared base behavior into their own folders. A scenario reads as what a courier does and contains no element query; a page holds the queries for one step and asserts nothing about intent. The layering costs more files than seven screens strictly need, and it is kept because the repository exists to show the structure a larger suite would require.
 
 Large-text coverage asserts that a step can scroll, not that its controls are reachable. Measured on a scaffold with its scroll view removed, every control stayed on screen and hittable while the rows lost a third of their height and began to overlap the footer, so reachability alone would have passed a broken layout. Visual truncation stays a manual check, because an accessibility label reports the full string whether or not it is drawn, and snapshot testing would mean a third-party dependency that decision D13 excludes.
 
 Empty `Given`/`When`/`Then` wrappers are deliberately absent. They carry no behavior, their words are interchangeable, and they appear in no report, so the readability they suggest is already supplied by step names. `XCTContext.runActivity` is the tool to reach for if the report ever needs grouped steps.
+
+### D16 — Completion screen
+
+Finishing the summary replaces the whole navigation stack with a completion screen that restates the estimate and offers one action, Plan another week.
+
+Before this decision, Finish setup reached `RootCoordinator`, which only wrote a log line, and the coordinator had already deactivated the summary, so both of its buttons stopped responding and the courier was left on a dead screen.
+
+The completion screen follows the flow rather than belonging to it. It is not an `OnboardingStep`, so configuration can neither move nor drop it, and it needs no change to the flow contract or to `docs/CONFIGURATION.md`.
+`OnboardingCoordinator` installs it through a third screen builder, because it already owns every navigation move of the feature; the application layer still hears about completion through `onFinish`, after the screen is up.
+
+Replacing the stack rather than pushing is deliberate: Back cannot reopen a step whose answers are committed, and the empty step stack makes the root index the router reports for the new screen a no-op.
+Plan another week restarts the loaded flow with `OnboardingFlow.restart()`, which discards the session, rather than reloading configuration, so the new plan cannot meet a different definition halfway through a session.
+Start over on the summary keeps its meaning as a review from the top with every answer kept; the two actions are now distinct and both are pinned by tests.
+
+Nothing is persisted, and the screen says so.
+
+### D17 — Configuration override for automation
+
+End-to-end tests need configurations other than the bundled one to prove reordering, fallback, and configured bounds through the real screens.
+
+A debug build reads each configuration section from the launch environment when one is present there, through `EnvironmentOverrideResourceLoader` in `CourierData`, and from the bundle otherwise. `AppComposition` installs it under `#if DEBUG`, so a release build has no such path at all. The variable names are owned by `CourierData`, and the UI test target links that product to use them, the same way it links `CourierUI` for `AccessibilityID`.
+
+The override replaces bytes only. Decoding, mapping, validation, and atomic fallback all still run, so a fixture can exercise a rule but cannot bypass one.
+
+Rejected alternatives: a launch argument that selects a named bundled fixture would put test data into the shipping bundle; a file path into the host file system works on a simulator only by accident of its sandbox; a test-only scheme with different resources would test a different build from the one that ships.
+
+### D18 — Agent guardrails are programs with tests
+
+A rule an agent must follow is enforced by a permission or a hook wherever it can be, and every hook has a self-test that `Scripts/verify.sh` runs.
+
+Permission rules in `.claude/settings.json` match the start of a command only, so a chained, wrapped, or globally-optioned form such as `git -C . commit` passes them. `guard-bash.py` reads the whole command line on `PreToolUse` and refuses commits, pushes, history rewrites, network clients, secret reads, GitHub writes, and privilege escalation wherever they appear. It is defence in depth for a cooperative agent and does not claim to be a sandbox.
+
+A hook that silently stops working is worse than no hook, because people keep trusting it. `Scripts/test-hooks.sh` drives each hook with the payload Claude Code sends, and a mutation of any blocking exit makes it fail. The lint hook reports a missing SwiftLint to the agent instead of passing quietly.
 
 ## 2. Configuration contract
 
@@ -100,9 +133,13 @@ The current local source uses `flow.json` and `config.json`. A production source
 | Stale loads and callbacks from screens the user left | `OnboardingCoordinator` tests driven through a fake router |
 | UIKit navigation integration | Router seam tests on the host, `UIKitNavigationRouterTests` on a simulator, plus the app build |
 | Incorrect concrete assembly | `AppCompositionTests` |
+| A finished plan that leaves the courier on a dead screen, or a new plan that inherits old answers | `OnboardingCompletionTests`, plus the completion scenarios |
+| A configuration rule enforced in unit tests but not on screen | Fixture scenarios in `RouteReadyUITests` through the debug-only override |
 | A flow that passes unit tests but breaks for a courier | `RouteReadyUITests` through `Scripts/uitest.sh` |
+| An agent guardrail that stopped guarding | `Scripts/test-hooks.sh` in `Scripts/verify.sh` |
 
 Coverage percentage is not a target; behavior at architectural and product boundaries is.
+The full map from each product behavior to the tests that prove it lives in [TESTING.md](TESTING.md#2-behavior-coverage).
 
 ## 4. Work blocks
 
@@ -115,6 +152,7 @@ Coverage percentage is not a target; behavior at architectural and product bound
 | 4 | Coordinator, view models, and SwiftUI screens | Implemented |
 | 5 | Transport-dependent equipment readiness | Implemented |
 | 6 | Composition, documentation, and AI workflow | Implemented |
+| 7 | Completion screen, configuration fixtures for end-to-end tests, agent guardrails, and the testing document | Implemented |
 
 The status command verifies implementation from the filesystem and checks rather than trusting this table.
 

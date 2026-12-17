@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0A1B2C3D4E5F60718293A4C1 /* CourierUI in Frameworks */ = {isa = PBXBuildFile; productRef = 0A1B2C3D4E5F60718293A4C0 /* CourierUI */; };
+		0A1B2C3D4E5F60718293A4C3 /* CourierData in Frameworks */ = {isa = PBXBuildFile; productRef = 0A1B2C3D4E5F60718293A4C2 /* CourierData */; };
 		FC27401BCC7BDB5F5D913E60 /* AppComposition in Frameworks */ = {isa = PBXBuildFile; productRef = 7446A8041787355510ED2DA0 /* AppComposition */; };
 /* End PBXBuildFile section */
 
@@ -63,6 +64,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0A1B2C3D4E5F60718293A4C1 /* CourierUI in Frameworks */,
+				0A1B2C3D4E5F60718293A4C3 /* CourierData in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -118,6 +120,7 @@
 			name = RouteReadyUITests;
 			packageProductDependencies = (
 				0A1B2C3D4E5F60718293A4C0 /* CourierUI */,
+				0A1B2C3D4E5F60718293A4C2 /* CourierData */,
 			);
 			productName = RouteReadyUITests;
 			productReference = 0A1B2C3D4E5F60718293A4B6 /* RouteReadyUITests.xctest */;
@@ -448,6 +451,10 @@
 		0A1B2C3D4E5F60718293A4C0 /* CourierUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CourierUI;
+		};
+		0A1B2C3D4E5F60718293A4C2 /* CourierData */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CourierData;
 		};
 		7446A8041787355510ED2DA0 /* AppComposition */ = {
 			isa = XCSwiftPackageProductDependency;

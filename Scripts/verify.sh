@@ -14,6 +14,7 @@ run() {
 	fi
 }
 
+run "Self-testing the Claude Code hooks" "$ROOT/Scripts/test-hooks.sh"
 run "Self-testing the invariant guard" "$ROOT/Scripts/check-invariants.sh" --self-test
 run "Checking architecture and product invariants" "$ROOT/Scripts/check-invariants.sh"
 run "Running SwiftLint" "$ROOT/Scripts/lint.sh"

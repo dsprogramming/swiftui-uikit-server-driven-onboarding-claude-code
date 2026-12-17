@@ -133,6 +133,30 @@ struct OnboardingFlowTests {
         #expect(flow.cursor == 2)
     }
 
+    @Test("Restarting returns to the first step and discards every answer")
+    func restartDiscardsTheSession() throws {
+        var flow = OnboardingFlow(try OnboardingFlowValidator().validate(makeSteps()))
+        _ = flow.advance(with: .acknowledged)
+        _ = flow.advance(with: .transportMode(.scooter))
+
+        flow.restart()
+
+        #expect(flow.cursor == 0)
+        #expect(flow.session == OnboardingSession())
+    }
+
+    @Test("Rewinding keeps every answer so an earlier step can be revisited")
+    func rewindKeepsTheSession() throws {
+        var flow = OnboardingFlow(try OnboardingFlowValidator().validate(makeSteps()))
+        _ = flow.advance(with: .acknowledged)
+        _ = flow.advance(with: .transportMode(.scooter))
+
+        flow.rewind(to: 0)
+
+        #expect(flow.cursor == 0)
+        #expect(flow.session.transportMode == .scooter)
+    }
+
     private func makeSteps(
         middle: [OnboardingStep] = [
             OnboardingStep(id: OnboardingStepID("transport"), kind: .transportMode(options: TransportMode.allCases)),

@@ -25,6 +25,7 @@ let package = Package(
             name: "AppCompositionTests",
             dependencies: [
                 "AppComposition",
+                .product(name: "CourierData", package: "CourierOnboarding"),
                 .product(name: "CourierDomain", package: "CourierOnboarding"),
                 .product(name: "CourierUI", package: "CourierOnboarding"),
                 .product(name: "AppNavigation", package: "AppToolkit")

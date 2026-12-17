@@ -1,4 +1,3 @@
-import CourierUI
 import XCTest
 
 final class PlanPage: ScreenPage {
@@ -6,8 +5,8 @@ final class PlanPage: ScreenPage {
         super.init(app: app, screen: .capacitySummary)
     }
 
-    var estimate: String {
-        app.staticTexts[AccessibilityID.capacityEstimate].label
+    func finishSetup() {
+        tapContinue()
     }
 
     func startOver() {

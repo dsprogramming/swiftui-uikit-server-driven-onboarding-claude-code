@@ -64,10 +64,21 @@
 - [ ] `CLAUDE.md`, skills, agents, commands, hooks, settings, and AI workflow documentation are tracked.
 - [ ] Hook scripts and invariant scripts are executable and self-tested.
 
+## Block 7 — Completion and release hardening
+
+- [ ] Finish setup replaces the stack with a completion screen that states the estimate and offers no way back.
+- [ ] Plan another week starts at Welcome with no answers, once per tap, and not after the coordinator stops.
+- [ ] Start over keeps every answer, and both meanings are pinned by package and end-to-end tests.
+- [ ] A debug build accepts a configuration section from the launch environment; a release build compiles that path out.
+- [ ] End-to-end scenarios prove reordering, fallback, configured bounds, and exact estimates through fixtures.
+- [ ] Every product behavior in `docs/TESTING.md` names the tests that prove it.
+- [ ] `guard-bash.py` refuses chained and wrapped forms of every forbidden command, and `Scripts/test-hooks.sh` proves every hook inside `Scripts/verify.sh`.
+
 ## Release-readiness check
 
-- [ ] `Scripts/uitest.sh` passes, covering all six screens, Back navigation, changing transport, rejected availability, and an accessibility text-size walkthrough.
+- [ ] `Scripts/uitest.sh` passes, covering all six steps and the completion screen, Back navigation, Start over, Plan another week, changing transport, rejected availability in both directions, configuration fixtures, exact estimates, and an accessibility text-size walkthrough.
 - [ ] Visually confirm no label is truncated at large Dynamic Type sizes, which automation cannot see because an accessibility label reports the full string either way.
-- [ ] Confirm the final screen explains that the capacity value is an estimate.
+- [ ] Confirm the summary explains that the capacity value is an estimate, and the completion screen that nothing is stored.
+- [ ] Confirm the test and scenario counts in `README.md` and `docs/TESTING.md` match the last runs.
 - [ ] Run a case-insensitive repository audit for obsolete names and unrelated product concepts.
 - [ ] Review `git diff` and provide the final commit command without executing it.

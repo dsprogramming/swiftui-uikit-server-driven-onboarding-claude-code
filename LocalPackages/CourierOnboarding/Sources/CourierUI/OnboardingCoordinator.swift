@@ -11,6 +11,12 @@ public typealias OnboardingScreenBuilder = @MainActor (
 
 public typealias OnboardingLoadingScreenBuilder = @MainActor () -> NavigationScreen
 
+public typealias OnboardingCompletionScreenBuilder = @MainActor (
+    _ session: OnboardingSession,
+    _ config: OnboardingConfig,
+    _ onPlanAgain: @escaping () -> Void
+) -> NavigationScreen
+
 @MainActor
 public final class OnboardingCoordinator: Coordinator {
     private struct ScreenID: Equatable { let value: Int }
@@ -20,6 +26,7 @@ public final class OnboardingCoordinator: Coordinator {
     private let loadOnboarding: LoadOnboardingUseCase
     private let makeLoadingScreen: OnboardingLoadingScreenBuilder
     private let makeScreen: OnboardingScreenBuilder
+    private let makeCompletionScreen: OnboardingCompletionScreenBuilder
     private let onFinish: (OnboardingSession) -> Void
 
     private var flow: OnboardingFlow?
@@ -36,12 +43,14 @@ public final class OnboardingCoordinator: Coordinator {
         loadOnboarding: LoadOnboardingUseCase,
         makeLoadingScreen: @escaping OnboardingLoadingScreenBuilder,
         makeScreen: @escaping OnboardingScreenBuilder,
+        makeCompletionScreen: @escaping OnboardingCompletionScreenBuilder,
         onFinish: @escaping (OnboardingSession) -> Void
     ) {
         self.router = router
         self.loadOnboarding = loadOnboarding
         self.makeLoadingScreen = makeLoadingScreen
         self.makeScreen = makeScreen
+        self.makeCompletionScreen = makeCompletionScreen
         self.onFinish = onFinish
     }
 
@@ -89,6 +98,9 @@ public final class OnboardingCoordinator: Coordinator {
         let next = flow.advance(with: output)
         self.flow = flow
         guard next != nil else {
+            // The screen goes up before the owner hears about it, so an owner that stops this coordinator
+            // in response leaves a completion screen whose action is already inert, rather than one installed afterwards.
+            presentCompletion()
             onFinish(flow.session)
             return
         }
@@ -96,6 +108,28 @@ public final class OnboardingCoordinator: Coordinator {
         screenStack.append(presentation.id)
         activeScreenID = presentation.id
         router.push(presentation.screen)
+    }
+
+    /// Replaces the whole stack with the completion screen, so Back cannot reopen a step whose answers are committed.
+    /// The emptied `screenStack` also makes any index the router reports for the new root a no-op.
+    private func presentCompletion() {
+        guard let flow, let config else { return }
+        let screenID = makeScreenID()
+        screenStack = []
+        activeScreenID = screenID
+        router.setRoot(makeCompletionScreen(flow.session, config) { [weak self] in
+            self?.planAgain(from: screenID)
+        })
+    }
+
+    /// Starts a new plan from the definition already loaded, with every answer discarded.
+    private func planAgain(from screenID: ScreenID) {
+        guard activeScreenID == screenID, flow != nil else { return }
+        flow?.restart()
+        guard let presentation = currentScreen() else { return }
+        screenStack = [presentation.id]
+        activeScreenID = presentation.id
+        router.setRoot(presentation.screen)
     }
 
     /// Performs a backward move a screen asked for.
@@ -117,13 +151,17 @@ public final class OnboardingCoordinator: Coordinator {
 
     private func currentScreen() -> (screen: NavigationScreen, id: ScreenID)? {
         guard let flow, let config else { return nil }
-        let screenID = ScreenID(value: screensBuilt)
-        screensBuilt += 1
+        let screenID = makeScreenID()
         let screen = makeScreen(flow.currentStep, flow.session, config) { [weak self] output in
             self?.stepFinished(output, from: screenID)
         } _: { [weak self] request in
             self?.navigationRequested(request, from: screenID)
         }
         return (screen, screenID)
+    }
+
+    private func makeScreenID() -> ScreenID {
+        defer { screensBuilt += 1 }
+        return ScreenID(value: screensBuilt)
     }
 }

@@ -12,29 +12,32 @@ The detailed rationale stays in `docs/` so the always-loaded file remains operat
 
 ## 2. Skills
 
-Three focused skills live under `.claude/skills/` and are loaded only when relevant:
+Four focused skills live under `.claude/skills/` and are loaded only when relevant:
 
 | Skill | Trigger |
 |---|---|
 | [`architecture-rules`](../.claude/skills/architecture-rules/SKILL.md) | Creating or moving Swift types, changing imports, or altering ownership |
 | [`spm-scaffold`](../.claude/skills/spm-scaffold/SKILL.md) | Editing package manifests, targets, resources, or Xcode structure |
-| [`swift-testing-style`](../.claude/skills/swift-testing-style/SKILL.md) | Writing or changing tests |
+| [`swift-testing-style`](../.claude/skills/swift-testing-style/SKILL.md) | Writing or changing package tests |
+| [`ui-testing`](../.claude/skills/ui-testing/SKILL.md) | Writing or changing `RouteReadyUITests`, an accessibility identifier, or a configuration fixture |
 
 Skills carry file-specific operational detail without filling every session with irrelevant instructions.
 
 ## 3. Agents
 
-Three task-specific agents live in `.claude/agents/`:
+Four task-specific agents live in `.claude/agents/`:
 
-- [`architecture-guard`](../.claude/agents/architecture-guard.md) is a read-only reviewer for target boundaries, invariants, and flow contracts.
-- [`decision-auditor`](../.claude/agents/decision-auditor.md) is a read-only reviewer that compares proposals with recorded decisions and revisit triggers.
-- [`swift-test-writer`](../.claude/agents/swift-test-writer.md) writes focused Swift Testing coverage in the repository style.
+- [`architecture-guard`](../.claude/agents/architecture-guard.md) reviews target boundaries, invariants, and flow contracts. It has Bash only to run `git diff` and the guard scripts, and its instructions forbid any command that writes.
+- [`decision-auditor`](../.claude/agents/decision-auditor.md) compares proposals with recorded decisions and revisit triggers, with read and search tools only.
+- [`swift-test-writer`](../.claude/agents/swift-test-writer.md) writes package tests with Swift Testing.
+- [`ui-test-writer`](../.claude/agents/ui-test-writer.md) writes end-to-end scenarios through the scenario, step, and page layers, and is not done until `Scripts/uitest.sh` passes.
 
-Review agents receive restricted read-oriented tools so reporting and modification remain separate responsibilities.
+Reviewers report and writers write, so a finding and its fix are never the same agent's unchecked decision.
+The one reviewer with Bash is limited by its instructions, not by a tool restriction; that difference is stated here rather than hidden behind the word read-only.
 
 ## 4. Commands
 
-Seven slash commands under `.claude/commands/` encode the workflow:
+Eight slash commands under `.claude/commands/` encode the workflow:
 
 - `/status` inspects the repository and reports factual progress.
 - `/next-block` finds the first incomplete work block.
@@ -42,6 +45,7 @@ Seven slash commands under `.claude/commands/` encode the workflow:
 - `/check-dod N` checks a block against code, scripts, and its checklist.
 - `/check-invariants` combines the deterministic guard with judgement-based review.
 - `/finish-block N` verifies, synchronizes documentation, and prints—but never executes—the commit command.
+- `/release-check 1.0.0` runs both suites, walks the release-readiness checklist with evidence, confirms that quoted counts match the runs, and prints the tag command without running it.
 - `/fix-review R3` implements one recorded review finding from [`docs/REVIEW-TODO.md`](REVIEW-TODO.md), takes the next open one when called without an argument, and works through a whole severity group with `/fix-review all`.
 
 Each command establishes state from Git, files, tests, and checklists rather than trusting conversational memory.
@@ -50,24 +54,31 @@ The work-block commands cover planned scope, while `/fix-review` covers findings
 
 ## 5. Hooks
 
-Two hooks are wired in [`.claude/settings.json`](../.claude/settings.json). A non-zero blocking result is returned directly to the coding agent.
+Three hooks are wired in [`.claude/settings.json`](../.claude/settings.json). A blocking result is returned directly to the coding agent with its reason.
 
-- `PostToolUse` for file-editing tools runs [`swiftlint-changed-file.sh`](../.claude/hooks/swiftlint-changed-file.sh). Swift files are autocorrected and then checked with strict SwiftLint.
+- `PreToolUse` for Bash runs [`guard-bash.py`](../.claude/hooks/guard-bash.py). It reads the whole command line and refuses commits, pushes, history rewrites, skipped Git hooks, network clients and network one-liners, secret and signing-material reads, GitHub writes, and `sudo`, wherever they appear in a chain or behind a wrapper such as `bash -c`, `env`, or `git -C`.
+- `PostToolUse` for file-editing tools runs [`swiftlint-changed-file.sh`](../.claude/hooks/swiftlint-changed-file.sh). Swift files are autocorrected and then checked with strict SwiftLint; when SwiftLint is missing, the hook tells the agent so instead of passing silently.
 - `Stop` runs [`check-invariants-on-stop.sh`](../.claude/hooks/check-invariants-on-stop.sh), which invokes the cross-file architecture guard before a task can finish. The hook detects an already-active stop hook to prevent a feedback loop.
 
-Per-file linting catches local issues quickly; the stop hook catches relationships that only become visible across files.
+Per-file linting catches local issues quickly; the stop hook catches relationships that only become visible across files; the command guard runs before anything happens at all.
+
+[`Scripts/test-hooks.sh`](../Scripts/test-hooks.sh) proves all three by sending each the payload Claude Code would send, in a scratch tree whose outcome is known. `guard-bash.py --self-test` adds 36 commands it must refuse and 22 it must allow, and fails if any rule has no refused example. `Scripts/verify.sh` runs the hook test first, so a hook that stopped guarding fails verification rather than a session.
 
 ## 6. Permissions
 
 The shared settings deny:
 
 - `git commit`, `git push`, and history-rewriting or destructive Git commands;
-- privilege escalation and direct network-fetch commands;
-- reads of `.env`, SSH, and AWS credential paths.
+- privilege escalation and the common network clients;
+- the `WebFetch` and `WebSearch` tools, because the project works offline under decision D11;
+- reads of `.env`, SSH, AWS, GnuPG, and `.netrc` credentials, and of signing material.
 
 Potentially destructive file or Git restoration commands require confirmation. Verification, builds, tests, linting, staging, and read-only Git inspection are explicitly allowed. Permission bypass is disabled.
 
-The important distinction is that “do not commit” is both a written rule and an enforced permission.
+Permission rules match the start of a command, so they are paired with the `PreToolUse` guard, which matches anywhere in it.
+Together they are defence in depth for a cooperative agent, not a sandbox: a program determined to reach the network can always find a spelling neither recognizes, and the documentation does not claim otherwise.
+
+The important distinction is that “do not commit” is a written rule, an enforced permission, a hook, and a test of that hook.
 
 ## 7. Deterministic scripts
 
@@ -78,11 +89,11 @@ It emits `file:line: error: [INV-n] message`, supports a visible `invariant:allo
 [`Scripts/check-structure.sh`](../Scripts/check-structure.sh) is the fast import-boundary subset of that guard.
 It searches with `grep`, fails loudly when the search tool or an expected source directory is missing rather than reporting success, and accepts a `STRUCTURE_ROOT` override so it can be pointed at a temporary tree.
 
-[`Scripts/verify.sh`](../Scripts/verify.sh) runs the guard self-test, checks the real repository, runs strict SwiftLint and every package test, runs the UIKit adapter tests against a simulator, and builds the app for an iOS simulator.
+[`Scripts/verify.sh`](../Scripts/verify.sh) runs the hook self-test and the guard self-test, checks the real repository, runs strict SwiftLint and every package test, runs the UIKit adapter tests against a simulator, and builds the app for an iOS simulator.
 
 Device selection for anything that needs a real simulator lives in [`Scripts/simulator.sh`](../Scripts/simulator.sh), which both `Scripts/test.sh --uikit` and `Scripts/uitest.sh` source so one implementation resolves a device to a UDID.
 
-[`Scripts/uitest.sh`](../Scripts/uitest.sh) stays outside that pipeline and drives the real flow on a simulator. It is a release gate rather than a per-change one, because booting a simulator and driving the flow costs about two minutes where the package tests cost milliseconds.
+[`Scripts/uitest.sh`](../Scripts/uitest.sh) stays outside that pipeline and drives the real flow on a simulator. It is a release gate rather than a per-change one, because booting a simulator and driving the flow costs about five minutes where the package tests cost milliseconds.
 
 ```bash
 Scripts/verify.sh

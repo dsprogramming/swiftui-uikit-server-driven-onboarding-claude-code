@@ -1,6 +1,6 @@
 # Review follow-up tasks
 
-This backlog records the findings of the full project review of 2026-08-26. It exists so the findings survive the conversation that produced them.
+This backlog records the findings of the full project review of 2026-08-26 (R1–R16) and of the release-readiness review of 2026-12-17 (R17–R25). It exists so the findings survive the conversation that produced them.
 
 Each task is independently shippable. Run one with `/fix-review R3`, run `/fix-review` with no argument to take the first open task in this table, or run `/fix-review all` to work through the highest remaining severity group in one pass.
 
@@ -29,6 +29,15 @@ Every one of those line numbers has moved since the findings were closed, so the
 | R14 | Align the choice checkmark tint with the equipment screen | Polish | Done |
 | R15 | Fix the README dependency graph and the empty directory | Polish | Done |
 | R16 | Extract the duplicated equipment fixture in tests | Polish | Done |
+| R17 | Give Finish setup a destination instead of a dead screen | Correctness | Done |
+| R18 | Close the chained and wrapped forms the permission rules miss | Correctness | Done |
+| R19 | Make the "hooks are self-tested" checkbox true | DoD | Done |
+| R20 | Stop the lint hook from passing silently without SwiftLint | Correctness | Done |
+| R21 | Assert results, not presence, and cover every step's rule end to end | DoD | Done |
+| R22 | Prove configuration rules on screen, not only in unit tests | Correctness | Done |
+| R23 | Give end-to-end tests their own skill and writer agent | Polish | Done |
+| R24 | Describe the reviewer with Bash honestly, and align the commit formats | Polish | Done |
+| R25 | Map every product behavior to the tests that prove it | Polish | Done |
 
 ---
 
@@ -287,3 +296,93 @@ Then:
 **Acceptance.** One fixture helper serves both suites, lives beside the tests it supports, and stays internal to the test target.
 
 **Verification.** `Scripts/test.sh CourierOnboarding`.
+
+---
+
+## R17 — Give Finish setup a destination instead of a dead screen
+
+**Problem.** Finish setup on the summary reached `RootCoordinator`, which only logged a line. The coordinator had already deactivated the summary, so Start over stopped responding as well and the courier was left on a screen with two inert buttons. No test pressed Finish setup.
+
+**Resolution.** Decision [D16](PLAN.md#d16--completion-screen): a completion screen replaces the stack, states the estimate, and offers Plan another week, which restarts the loaded flow with no answers. Six coordinator tests and three scenarios pin it, and a mutation that removes the screen fails `testFinishingSetupShowsTheCompletedPlan`.
+
+**Verification.** `Scripts/test.sh CourierOnboarding`, `Scripts/uitest.sh`.
+
+---
+
+## R18 — Close the chained and wrapped forms the permission rules miss
+
+**Problem.** The deny list matched the start of a command, so `git status && git commit`, `bash -c 'git push'`, `git -C . commit`, and `cat .env` all passed it, while the README said commits, network fetches, and secret reads were denied. `WebFetch` was not denied at all.
+
+**Resolution.** Decision [D18](PLAN.md#d18--agent-guardrails-are-programs-with-tests): `guard-bash.py` on `PreToolUse` refuses nine classes of command anywhere in a chain, `WebFetch` and `WebSearch` are denied, and the documentation now calls the result defence in depth rather than a sandbox.
+
+**Verification.** `python3 -I .claude/hooks/guard-bash.py --self-test`.
+
+---
+
+## R19 — Make the "hooks are self-tested" checkbox true
+
+**Problem.** Block 6 of the Definition of Done checked "hook scripts and invariant scripts are executable and self-tested", but only the invariant script had a self-test.
+
+**Resolution.** `Scripts/test-hooks.sh` drives every hook with the payload Claude Code sends and runs first in `Scripts/verify.sh`.
+
+**Verification.** `Scripts/test-hooks.sh`, and a mutation of any blocking exit makes it fail.
+
+---
+
+## R20 — Stop the lint hook from passing silently without SwiftLint
+
+**Problem.** `swiftlint-changed-file.sh` exited 0 when SwiftLint was missing, so the per-edit gate vanished without a word on a machine without it.
+
+**Resolution.** The hook now tells the agent that the file was not linted and how to install SwiftLint, without blocking the edit.
+
+**Verification.** `Scripts/test-hooks.sh`, which runs the hook with SwiftLint removed from `PATH`.
+
+---
+
+## R21 — Assert results, not presence, and cover every step's rule end to end
+
+**Problem.** The end-to-end suite checked that an estimate was non-empty rather than what it was, never pressed Finish setup, never checked that the service-area step withholds Continue, and tested the weekly-hours lower bound only.
+
+**Resolution.** Fifteen scenarios assert exact estimates with their arithmetic, cover Finish setup and Plan another week, the service-area rule, the upper bound with a fractional value, and the difference between Start over and Plan another week. The large-text walkthrough reaches the completion screen.
+
+**Verification.** `Scripts/uitest.sh`.
+
+---
+
+## R22 — Prove configuration rules on screen, not only in unit tests
+
+**Problem.** Reordering, fallback, and configured bounds were proved only below the user interface, because the app had no way to receive another configuration in a test run.
+
+**Resolution.** Decision [D17](PLAN.md#d17--configuration-override-for-automation): a debug-only `EnvironmentOverrideResourceLoader`, JSON fixtures in `RouteReadyUITests/Fixtures`, and three scenarios. The fallback scenario pairs a broken flow with a valid narrow configuration, so passing proves the valid section was discarded too rather than that the fixture was ignored.
+
+**Verification.** `Scripts/test.sh`, `Scripts/uitest.sh`.
+
+---
+
+## R23 — Give end-to-end tests their own skill and writer agent
+
+**Problem.** The layering rules for `RouteReadyUITests` lived in the `spm-scaffold` skill, which is loaded for package manifests, and `swift-test-writer` covered both frameworks.
+
+**Resolution.** The `ui-testing` skill and the `ui-test-writer` agent; `spm-scaffold` keeps only the target facts, and `swift-test-writer` writes package tests only.
+
+**Verification.** Read `.claude/skills/ui-testing/SKILL.md` against `RouteReadyUITests`.
+
+---
+
+## R24 — Describe the reviewer with Bash honestly, and align the commit formats
+
+**Problem.** `architecture-guard` was described as read-only while holding Bash, and `/finish-block` printed a subject-only commit command while `/fix-review` printed the ANSI-C form with a body.
+
+**Resolution.** The agent and `AI-WORKFLOW.md` say what its Bash is for and that the limit is instructional; both commands print one `-m` with an ANSI-C string.
+
+**Verification.** Read `.claude/agents/architecture-guard.md` and `.claude/commands/finish-block.md`.
+
+---
+
+## R25 — Map every product behavior to the tests that prove it
+
+**Problem.** The test strategy listed risks, but no document said which test proved which behavior, so a gap could only be found by reading every suite.
+
+**Resolution.** [TESTING.md](TESTING.md) gives every product behavior an ID, B1 to B18, and names its package tests and end-to-end scenarios. A port of the app to another platform adds its own column.
+
+**Verification.** Read [TESTING.md](TESTING.md#2-behavior-coverage) against the suites.

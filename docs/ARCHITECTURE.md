@@ -29,6 +29,8 @@ Production files normally declare one primary type. Small private helpers and ne
 
 `AppComposition` creates concrete loaders, use cases, the screen factory, and the root coordinator. The iOS application target imports this module and UIKit only.
 
+In debug builds it wraps the bundled loader in `EnvironmentOverrideResourceLoader`, which lets end-to-end tests supply a configuration section through the launch environment. Release builds compile that path out, as decision D17 records.
+
 ## Dependency direction
 
 ```text
@@ -61,6 +63,13 @@ Atomic replacement prevents a valid flow from being paired with invalid or unrel
 UIKit owns the navigation stack while SwiftUI owns screen content. When an interactive Back gesture reveals an earlier controller, the navigation adapter reports its stack index and the domain cursor rewinds to match it.
 
 Screens never push or pop themselves. A screen that offers backward movement calls back with an `OnboardingNavigationRequest`, and the coordinator turns it into `pop()` or `popToRoot()` on the router. Both land on the same stack-index report as a system Back, so a requested move and a gesture rewind the domain cursor through one path. A request from a screen the user has already left is rejected exactly like a stale completion.
+
+## Completion
+
+When the summary finishes, the coordinator installs a completion screen as the new root rather than pushing it, and only then reports the finished session to its owner through `onFinish`.
+The step stack is emptied at the same time, so the root index the router reports for the new screen cannot rewind the flow, and the replaced summary is as inert as any other screen the user has left.
+Plan another week calls `OnboardingFlow.restart()`, which returns the cursor to Welcome and discards the session, and installs Welcome as the root.
+The completion screen is not a configurable step: configuration cannot move or remove it, and the flow contract does not mention it.
 
 ## Domain model
 

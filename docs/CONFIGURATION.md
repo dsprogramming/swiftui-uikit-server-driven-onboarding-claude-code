@@ -65,6 +65,13 @@ Unknown transport and service-area identifiers are ignored, so completeness stay
 An unknown equipment identifier is instead a mapping failure, because ignoring it would drop a requirement the courier is supposed to confirm.
 Two identifiers that translate to the same domain value are a mapping failure and therefore produce the built-in fallback rather than a silently overwritten entry.
 
+## Overrides for automation
+
+A debug build accepts either section from the launch environment, under `ROUTEREADY_RESOURCE_FLOW` and `ROUTEREADY_RESOURCE_CONFIG`.
+The text replaces the bundled file's bytes and nothing else: it is decoded, mapped, and validated like the file, and any failure produces the same atomic fallback.
+End-to-end tests use this to prove configuration rules on screen; the fixtures live in `RouteReadyUITests/Fixtures` and are listed in [TESTING.md](TESTING.md#configuration-fixtures).
+Release builds do not compile the override, so a launch setting can never change what a courier sees.
+
 ## Remote source extension
 
 To load live configuration, expose one revisioned server document containing `flow` and `config`, map both sections into one `OnboardingDefinition`, and inject the provider at the composition root. HTTP details, caching, authentication, and retries remain outside the domain and UI targets.

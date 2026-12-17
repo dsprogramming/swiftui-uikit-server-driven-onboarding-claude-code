@@ -4,7 +4,7 @@
 input=$(cat)
 
 active=$(printf '%s' "$input" |
-	python3 -c 'import json,sys; print(json.load(sys.stdin).get("stop_hook_active", False))' 2>/dev/null)
+	python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("stop_hook_active", False))' 2>/dev/null)
 
 [[ "$active" == "True" || "$active" == "true" ]] && exit 0
 

@@ -2,15 +2,15 @@
 
 # 🧭 RouteReady
 
-**A six-screen, configuration-driven iOS onboarding flow, built as a worked example of AI-assisted development infrastructure, documentation, and testing.**
+**A six-step, configuration-driven iOS onboarding flow with a completion screen, built as a worked example of AI-assisted development infrastructure, documentation, and testing.**
 
 [![Swift](https://img.shields.io/badge/Swift-6-orange?logo=swift&logoColor=white)](https://www.swift.org)
 [![iOS](https://img.shields.io/badge/iOS-18%2B-lightgrey?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![UI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20UIKit%20navigation-1575F9)](#-architecture)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agent%20config%20in%20git-D97757)](#-ai-assisted-development-infrastructure)
-[![Tests](https://img.shields.io/badge/Swift%20Testing-57%20tests-green)](#tests-where-the-risk-is)
+[![Tests](https://img.shields.io/badge/Swift%20Testing-70%20tests-green)](#tests-where-the-risk-is)
 [![Invariants](https://img.shields.io/badge/invariants-11%20self--tested-success)](#executable-architecture-rules)
-[![Decisions](https://img.shields.io/badge/recorded%20decisions-15-7B5EA7)](docs/PLAN.md#1-decisions)
+[![Decisions](https://img.shields.io/badge/recorded%20decisions-18-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Config contract](https://img.shields.io/badge/config%20contract-v1-blue)](docs/CONFIGURATION.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-application-and-stack)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
@@ -60,19 +60,20 @@ Everything an agent needs in order to work here is a tracked file. [CLAUDE.md](C
 | Layer | Count | What it does |
 |---|---|---|
 | Project instructions | 1 file | `CLAUDE.md`: the fixed technical frame, eleven constitution rules, seven process rules |
-| [Skills](.claude/skills) | 3 | Loaded by task type: `architecture-rules`, `spm-scaffold`, `swift-testing-style` |
-| [Agents](.claude/agents) | 3 | `architecture-guard` and `decision-auditor` are read-only; `swift-test-writer` writes tests |
-| [Commands](.claude/commands) | 7 | `/status`, `/next-block`, `/start-block`, `/check-dod`, `/check-invariants`, `/finish-block`, `/fix-review` |
-| Hooks | 2 | `PostToolUse` lints an edited Swift file; `Stop` runs the cross-file invariant guard |
-| [Permissions](.claude/settings.json) | 1 file | Commits, pushes, destructive Git, privilege escalation, network fetches, and secret reads are denied |
+| [Skills](.claude/skills) | 4 | Loaded by task type: `architecture-rules`, `spm-scaffold`, `swift-testing-style`, `ui-testing` |
+| [Agents](.claude/agents) | 4 | `architecture-guard` and `decision-auditor` report without editing; `swift-test-writer` and `ui-test-writer` write tests |
+| [Commands](.claude/commands) | 8 | `/status`, `/next-block`, `/start-block`, `/check-dod`, `/check-invariants`, `/finish-block`, `/fix-review`, `/release-check` |
+| Hooks | 3 | `PreToolUse` refuses forbidden commands anywhere in a chain; `PostToolUse` lints an edited Swift file; `Stop` runs the cross-file invariant guard |
+| Hook tests | 1 script | [`Scripts/test-hooks.sh`](Scripts/test-hooks.sh) proves every hook, and runs first in `Scripts/verify.sh` |
+| [Permissions](.claude/settings.json) | 1 file | Commits, pushes, destructive Git, privilege escalation, network clients, web fetches and searches, and secret reads are denied |
 
 ### Why this shape
 
 **Instructions live in Git, not in a conversation.** A rule stated in a chat is gone when the session ends, and the next session reinvents it. A rule in `CLAUDE.md` is reviewable, diffable, and arrives with the repository.
 
-**Skills are split by task rather than concatenated.** The alternative is one instruction file that covers everything; a file long enough to cover everything is a file that gets skimmed. Three narrow skills load only where they apply, and the process rules say when: before moving a type, before touching `Package.swift`, before writing a test.
+**Skills are split by task rather than concatenated.** The alternative is one instruction file that covers everything; a file long enough to cover everything is a file that gets skimmed. Four narrow skills load only where they apply, and the process rules say when: before moving a type, before touching `Package.swift`, before writing a package test, before touching the end-to-end suite.
 
-**The review agents cannot write.** `architecture-guard` and `decision-auditor` report and stop. A reviewer that can also apply its own fixes hides what it found, and the finding is the valuable half.
+**The review agents do not write.** `architecture-guard` and `decision-auditor` report and stop. A reviewer that can also apply its own fixes hides what it found, and the finding is the valuable half. `decision-auditor` has read and search tools only; `architecture-guard` also has Bash, to run the guard scripts, so for it the limit is an instruction rather than a missing tool, and the documentation says so.
 
 **The lint hook runs on `PostToolUse`, not `PreToolUse`.** By then the edit is already on disk, so the linter has a real file to read and autocorrection has something to correct. A pre-edit hook could only guess at the text that is about to be written.
 
@@ -80,21 +81,27 @@ Everything an agent needs in order to work here is a tracked file. [CLAUDE.md](C
 
 **Permissions deny publication, not inspection.** The agent may read, build, test, and stage. It may not commit, push, fetch over the network, or read secrets, and it prints a ready-to-paste command instead. This is decision [D14](docs/PLAN.md#d14--git-control), and it is enforced by [`.claude/settings.json`](.claude/settings.json) rather than by good intentions.
 
+**A permission rule sees the start of a command; the guard sees all of it.** `git status && git commit`, `bash -c 'git push'`, and `git -C . commit` all begin with something allowed. [`guard-bash.py`](.claude/hooks/guard-bash.py) reads the whole line on `PreToolUse` and refuses the forbidden part wherever it sits. It is defence in depth for a cooperative agent, as decision [D18](docs/PLAN.md#d18--agent-guardrails-are-programs-with-tests) says, not a sandbox.
+
+**Every hook has a test.** A hook that silently stops blocking is worse than none, because people keep trusting it. `Scripts/test-hooks.sh` sends each hook the payload Claude Code would send and checks the verdict, and the Bash guard proves 36 refusals and 22 allowed commands in its own `--self-test`.
+
 **Instructions are advisory; scripts are not.** This is why the next section exists: every rule the constitution states is also an executable check, because a rule nobody can run is a rule that drifts.
 
 ## ✅ Verification that runs
 
 ### Tests where the risk is
 
-**57 tests in 13 suites**, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
+**70 tests in 15 suites**, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
 
-The packages also declare macOS, so **51 of them run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, and the navigation seam.
+The packages also declare macOS, so **64 of them run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, and the navigation seam.
 
 The remaining **six run on a simulator** through `Scripts/test.sh --uikit`, because `UIKitNavigationRouter` and its navigation observer exist only where UIKit does and compile away on the host. Testing the seam with a fake proves the protocol; it cannot prove that the adapter installs its delegate, holds it against a weak reference, or reports the index of the screen now on top.
 
-Above the unit tests sit **8 end-to-end scenarios** in [RouteReadyUITests](RouteReadyUITests), the one place where XCTest is still required, because Swift Testing does not cover UI automation. They address elements by accessibility identity rather than by screen copy, so wording changes cannot break them, and they are written in a step vocabulary so a scenario states what a courier does rather than which element is tapped.
+Above the unit tests sit **15 end-to-end scenarios** in [RouteReadyUITests](RouteReadyUITests), the one place where XCTest is still required, because Swift Testing does not cover UI automation. They address elements by accessibility identity rather than by screen copy, so wording changes cannot break them, and they are written in a step vocabulary so a scenario states what a courier does rather than which element is tapped.
 
-Coverage percentage is not a target and is not measured. The priorities are recorded in [the test strategy](docs/PLAN.md#3-test-strategy): flow validation, transport-change invalidation, parsing boundaries, atomic fallback, a single round-down, and coordinator staleness.
+They assert results rather than presence: an estimate is checked as a number, with its arithmetic beside it, and every disabled action is followed by the input that enables it. Three of them launch the app with a JSON configuration fixture, through a debug-only override ([D17](docs/PLAN.md#d17--configuration-override-for-automation)), to prove on screen that configuration can reorder steps, that a broken flow discards the whole configuration, and that configured bounds apply.
+
+Coverage percentage is not a target and is not measured. Instead, [TESTING.md](docs/TESTING.md#2-behavior-coverage) gives every product behavior an ID, B1 to B18, and names the tests that prove it, so a gap shows up as an empty cell.
 
 ### Executable architecture rules
 
@@ -106,9 +113,9 @@ An exception has to be visible: a suppression requires an `invariant:allow` mark
 
 ### The release gate
 
-[`Scripts/verify.sh`](Scripts/verify.sh) is the gate before any work is called done. It runs the guard self-test, checks the real repository, runs strict SwiftLint, runs every package test, runs the UIKit adapter tests against a simulator, and builds the app for an iOS simulator.
+[`Scripts/verify.sh`](Scripts/verify.sh) is the gate before any work is called done. It runs the hook self-test and the guard self-test, checks the real repository, runs strict SwiftLint, runs every package test, runs the UIKit adapter tests against a simulator, and builds the app for an iOS simulator.
 
-[`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about two minutes, because booting a simulator and driving six screens costs that where the package tests cost milliseconds. Both scripts resolve a device through [`Scripts/simulator.sh`](Scripts/simulator.sh), which returns a UDID: a bare device name leaves the runtime to `xcodebuild`, which picks the newest installed iOS and then finds nothing when the named iPhone exists only on an older one.
+[`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about five minutes, because booting a simulator and driving the flow fifteen times costs that where the package tests cost milliseconds. Both scripts resolve a device through [`Scripts/simulator.sh`](Scripts/simulator.sh), which returns a UDID: a bare device name leaves the runtime to `xcodebuild`, which picks the newest installed iOS and then finds nothing when the named iPhone exists only on an older one.
 
 ### What is missing
 
@@ -120,7 +127,7 @@ A README that puts its strengths first invites the check, so here is what a revi
 | No test plans (`.xctestplan`) | No locale, appearance, or Dynamic Type configurations, and no automatic retry of a flaky scenario | Add a plan alongside [TD3](docs/PLAN.md#5-deferred-work), where a second locale makes configurations necessary |
 | Coverage is never measured | No percentage in this README is omitted by modesty; there is simply no number to quote | Wire `--enable-code-coverage` into `Scripts/test.sh` if a number is ever required |
 | `DesignSystem` has no tests | Five SwiftUI primitives are exercised only through the end-to-end suite | Snapshot testing would add a third-party dependency that [D13](docs/PLAN.md#d13--dependencies) excludes; revisit if that decision changes |
-| 8 scenarios over 6 screens | Breadth, not depth: no deep links, no backgrounding, no rotation | Extend once a scenario exists that the unit tests cannot express |
+| No deep links, backgrounding, or rotation scenarios | The 15 scenarios cover every step's rule, completion, and configuration, but not the app's life outside the flow | Extend once the app has behavior there worth asserting |
 | A simulator install flake was observed | One full run had a scenario fail to install the app and pass on rerun; nothing retries automatically | A test plan with a retry policy, as above |
 | `RootCoordinator` has no unit test | The window-and-navigation-controller glue is covered only by the app build and the end-to-end suite | Cover it when it carries logic worth asserting; today it wires three objects together |
 | Citations in [REVIEW-TODO.md](docs/REVIEW-TODO.md) are not pinned to a commit | The document states that a line number is the line as it stood at the review, but a reader still cannot jump to the code as it was | Pin each citation to the reviewed commit, which needs an absolute GitHub URL and therefore a decision about hardcoding the remote |
@@ -166,6 +173,7 @@ Validation is a client contract, not a formality: configuration may reorder the 
 ## 📦 Application and stack
 
 A courier answers four questions — transport, required equipment, service area, and weekly availability — and receives an estimate in whole weekly stops. The result is a planning figure, not a promise of orders or earnings.
+Finishing the plan leads to a completion screen that restates the estimate, and Plan another week starts again with empty answers; nothing is stored between plans.
 
 | Item | Choice |
 |---|---|
@@ -174,7 +182,7 @@ A courier answers four questions — transport, required equipment, service area
 | Screen layout | SwiftUI |
 | Navigation | UIKit, `UINavigationController` with hosted SwiftUI screens |
 | Composition | Manual dependency injection; no service locator, no DI framework |
-| Packages | 3 local SwiftPM packages, 6 production targets, 83 production Swift files |
+| Packages | 3 local SwiftPM packages, 6 production targets, 85 production Swift files |
 | Quantities | `Decimal` for domain quantities and coefficients, rounded down once at the end |
 | Unit tests | Swift Testing |
 | UI automation | XCTest, in `RouteReadyUITests` only |
@@ -215,13 +223,19 @@ Lint strictly, or add `--fix` to autocorrect:
 Scripts/lint.sh
 ```
 
-Run the whole gate — self-test, invariants, lint, package tests, adapter tests, iOS build:
+Run the whole gate — hook and guard self-tests, invariants, lint, package tests, adapter tests, iOS build:
 
 ```bash
 Scripts/verify.sh
 ```
 
-Drive the six-screen flow end to end on a simulator, about two minutes:
+Prove every Claude Code hook blocks and passes what it should:
+
+```bash
+Scripts/test-hooks.sh
+```
+
+Drive the flow end to end on a simulator, about five minutes:
 
 ```bash
 Scripts/uitest.sh
@@ -244,14 +258,14 @@ RouteReady/
 ├── LICENSE                 MIT
 ├── RouteReady/             app target: lifecycle only, 2 Swift files
 ├── RouteReady.xcodeproj    the shared RouteReady scheme lives here
-├── RouteReadyUITests/      8 end-to-end scenarios, split into Base, Pages, Steps, Tests
+├── RouteReadyUITests/      15 end-to-end scenarios, split into Base, Pages, Steps, Tests, Fixtures
 ├── LocalPackages/
 │   ├── AppToolkit/         AppNavigation and DesignSystem
 │   ├── CourierOnboarding/  CourierDomain, CourierData, CourierUI
 │   └── AppComposition/     the only concrete assembly point
-├── Scripts/                lint, test, check-structure, check-invariants, verify, uitest, simulator
-├── docs/                   8 documents, indexed in docs/README.md
-└── .claude/                7 commands, 3 agents, 3 skills, 2 hooks, permissions
+├── Scripts/                lint, test, test-hooks, check-structure, check-invariants, verify, uitest, simulator
+├── docs/                   9 documents, indexed in docs/README.md
+└── .claude/                8 commands, 4 agents, 4 skills, 3 hooks, permissions
 ```
 
 ## 📚 Documentation
@@ -259,10 +273,11 @@ RouteReady/
 The README is a pointer. Every claim above is proved by one of these.
 
 - **[docs/README.md](docs/README.md)** — the index: where to start, and what each document answers
-- **[PLAN.md](docs/PLAN.md)** — [decisions D1–D15](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
+- **[PLAN.md](docs/PLAN.md)** — [decisions D1–D18](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
 - **[ARCHITECTURE.md](docs/ARCHITECTURE.md)** — package boundaries, runtime flow, and the engineering constitution
 - **[CONFIGURATION.md](docs/CONFIGURATION.md)** — the flow and product configuration contracts
 - **[TYPE-GRAPH.md](docs/TYPE-GRAPH.md)** — type ownership by target, and the abstractions left out on purpose
+- **[TESTING.md](docs/TESTING.md)** — test layers, every product behavior mapped to the tests that prove it, fixtures, and how to run each suite
 - **[DEFINITION-OF-DONE.md](docs/DEFINITION-OF-DONE.md)** — global criteria and a checklist per work block
 - **[AI-WORKFLOW.md](docs/AI-WORKFLOW.md)** — how instructions, skills, agents, commands, hooks, permissions, and scripts fit together
 - **[REVIEW-TODO.md](docs/REVIEW-TODO.md)** — the review backlog, with acceptance criteria per finding
@@ -271,9 +286,10 @@ The README is a pointer. Every claim above is proved by one of these.
 
 | Area | State |
 |---|---|
-| [Work blocks](docs/PLAN.md#4-work-blocks) | 7 of 7 implemented |
-| [Review backlog](docs/REVIEW-TODO.md) | 16 of 16 findings closed |
-| Tests | 57 in 13 suites, plus 8 end-to-end scenarios; all passing |
+| [Work blocks](docs/PLAN.md#4-work-blocks) | 8 of 8 implemented |
+| [Review backlog](docs/REVIEW-TODO.md) | 25 of 25 findings closed |
+| Tests | 70 in 15 suites, plus 15 end-to-end scenarios; all passing |
+| Hooks | 3, each proved by `Scripts/test-hooks.sh` |
 | Invariants | 11, each proved detectable by `--self-test` |
 | [Deferred work](docs/PLAN.md#5-deferred-work) | 5 items open, each with a recorded revisit trigger |
 | [Product assumptions](docs/PLAN.md#6-product-assumptions) | 5 recorded |

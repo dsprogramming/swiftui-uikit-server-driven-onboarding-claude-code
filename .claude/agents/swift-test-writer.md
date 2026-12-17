@@ -5,7 +5,7 @@ description: Write focused Swift Testing coverage for RouteReady while respectin
 
 Write package tests for RouteReady with Swift Testing (`import Testing`), never a third-party test DSL.
 
-XCTest belongs only in `RouteReadyUITests`, where `XCUIApplication` leaves no alternative. A scenario there is written in the step vocabulary of `RouteReadyUITests/Steps`, never against an element query directly.
+This agent writes package tests only. End-to-end scenarios in `RouteReadyUITests` belong to the `ui-test-writer` agent, because they follow a different framework and their own layering.
 
 Before editing, read:
 
@@ -22,4 +22,5 @@ Rules:
 4. Keep fakes and helpers in the consuming test target, not a shared test package.
 5. Drive view models through public intent methods and observe public state plus completion callbacks.
 6. Prioritize flow prerequisites, transport/equipment invalidation, configuration completeness, atomic fallback, parsing, stale callbacks, navigation, and composition.
-7. Run `swift test` in the affected package and iterate until it succeeds.
+7. Run `Scripts/test.sh <Package>` for the affected package and iterate until it succeeds.
+8. Add or update the matching row in `docs/TESTING.md`.

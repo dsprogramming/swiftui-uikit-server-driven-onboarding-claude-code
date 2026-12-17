@@ -41,7 +41,7 @@ A file owns one primary type unless supporting declarations are private, nested,
 | Availability | `WeeklyHoursBounds`, `WeeklyHours`, `WeeklyHoursParser`, and `WeeklyHoursError` validate user input |
 | Capacity | `CapacityConfiguration`, `CapacityInput`, `DeliveryCapacity`, and `CalculateDeliveryCapacityUseCase` calculate a whole-stop estimate |
 | Flow contract | `OnboardingStepID`, `OnboardingStep`, `SessionKey`, `StepOutput`, `FlowWarning`, `FlowValidationError`, `ValidatedFlow`, and `OnboardingFlowValidator` define and validate the graph |
-| Runtime state | `OnboardingSession` and `OnboardingFlow` own answers and cursor progression |
+| Runtime state | `OnboardingSession` and `OnboardingFlow` own answers and cursor progression; `rewind(to:)` keeps answers, `restart()` discards them |
 | Loading port | `OnboardingDefinition`, `OnboardingDefinitionProviding`, and `LoadOnboardingUseCase` expose a complete definition without transport details |
 
 ## `CourierData`
@@ -51,6 +51,7 @@ A file owns one primary type unless supporting declarations are private, nested,
 | `OnboardingResource` | Names the two local resource sections |
 | `OnboardingResourceLoading` | Abstract byte-loading seam |
 | `BundledOnboardingResourceLoader` | Reads processed package resources |
+| `EnvironmentOverrideResourceLoader` | Serves a section from the launch environment when present, for end-to-end automation in debug builds, and owns the variable names |
 | DTOs and mappers | Decode versioned JSON and translate wire IDs into domain values |
 | `OnboardingDefinitionRepository` | Loads both resources concurrently, validates them, and applies atomic fallback |
 | `BuiltInDefinition` | Compiled fallback that cannot fail because a resource is missing |
@@ -60,11 +61,11 @@ A file owns one primary type unless supporting declarations are private, nested,
 | Group | Types and responsibility |
 |---|---|
 | View models | `ChoiceViewModel`, `EquipmentReadinessViewModel`, and `WeeklyHoursViewModel` own screen state and completion callbacks |
-| Views | `WelcomeView`, `TransportModeView`, `EquipmentReadinessView`, `ServiceAreaView`, `WeeklyHoursView`, `CapacitySummaryView`, and `OnboardingLoadingView` own presentation copy |
+| Views | `WelcomeView`, `TransportModeView`, `EquipmentReadinessView`, `ServiceAreaView`, `WeeklyHoursView`, `CapacitySummaryView`, `SetupCompleteView`, and `OnboardingLoadingView` own presentation copy |
 | Shared layout | `OnboardingScaffold` and `ChoiceView` are reusable and receive their copy from the owning screen view |
 | Automation identity | `AccessibilityID` declares the structural identifiers the screens expose and `RouteReadyUITests` addresses, so neither side guesses a string |
-| Assembly | `OnboardingDependencies` and `OnboardingStepFactory` connect domain steps to screens |
-| Coordination | `OnboardingCoordinator` owns flow state, screen identities, and feature navigation; `OnboardingNavigationRequest` is how a screen asks for backward movement without touching the router |
+| Assembly | `OnboardingDependencies` and `OnboardingStepFactory` connect domain steps, and the completion that follows them, to screens |
+| Coordination | `OnboardingCoordinator` owns flow state, screen identities, feature navigation, and the completion screen; `OnboardingNavigationRequest` is how a screen asks for backward movement without touching the router |
 
 ## `AppComposition`
 

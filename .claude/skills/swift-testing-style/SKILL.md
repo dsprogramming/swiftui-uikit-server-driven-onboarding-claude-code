@@ -7,7 +7,7 @@ description: Load before writing or changing RouteReady tests. Defines Swift Tes
 
 Use Swift Testing (`import Testing`) for every package test. Do not introduce Quick/Nimble, Gherkin keywords, or a custom BDD layer.
 
-XCTest is allowed in exactly one place: `RouteReadyUITests`, because Swift Testing does not cover UI automation and `XCUIApplication` is XCTest-only. That target follows the layering in `.claude/skills/spm-scaffold/SKILL.md` and runs through `Scripts/uitest.sh`. Anywhere else, XCTest means the test is in the wrong target.
+XCTest is allowed in exactly one place: `RouteReadyUITests`, because Swift Testing does not cover UI automation and `XCUIApplication` is XCTest-only. That target has its own skill, `.claude/skills/ui-testing/SKILL.md`, and runs through `Scripts/uitest.sh`. Anywhere else, XCTest means the test is in the wrong target.
 
 ## Test shape
 
@@ -51,7 +51,7 @@ Rules:
 3. Weekly-hours parsing and bounds.
 4. Configuration version, unknown IDs, incomplete maps, and atomic fallback.
 5. Capacity calculation and single round-down behavior.
-6. Coordinator cancellation and stale callbacks.
+6. Coordinator cancellation, stale callbacks, and the completion screen that replaces the stack.
 7. Navigation-router behavior.
 8. View-model completion paths.
 9. Concrete composition.
