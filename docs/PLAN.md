@@ -135,6 +135,7 @@ Rejected alternatives: two full copies would drift; a symbolic link from `CLAUDE
 
 `Scripts/verify.sh` runs first, and `Scripts/uitest.sh` runs only after it passes, because the end-to-end suite costs ten times as long.
 Both run as steps of one job on one runner rather than as two jobs: the first run waited for a second macOS runner until GitHub gave up with "The job was not acquired by Runner", because hosted macOS capacity is scarce, and one job asks for a runner once.
+The same shortage cancelled a rerun, so a manual run can choose `macos-26`, `macos-15`, or `macos-15-intel` instead of `macos-latest`; each image has its own queue, while pushes and pull requests stay on `macos-latest` so their results stay comparable.
 Both run on every push to `main`, every pull request, and every version tag, and either can be started by hand with an optional simulator name.
 The repository is public, so the macOS minutes cost nothing, and running the end-to-end suite on every pull request is affordable.
 

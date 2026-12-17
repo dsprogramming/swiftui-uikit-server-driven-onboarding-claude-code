@@ -123,7 +123,7 @@ A mutation run, replacing a hook's blocking exit with success, makes the script 
 
 ### In continuous integration
 
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs `Scripts/verify.sh` and then `Scripts/uitest.sh` on a macOS runner for every push to `main`, every pull request, every version tag, and on demand from **Actions → CI → Run workflow**.
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs `Scripts/verify.sh` and then `Scripts/uitest.sh` on a macOS runner for every push to `main`, every pull request, every version tag, and on demand from **Actions → CI → Run workflow**, where another macOS runner image can be chosen when the default one has no free machine.
 The end-to-end job keeps its `.xcresult` bundle as an artifact, with screenshots of any failure, and retries a failed scenario once; the bundle shows each retry.
 The workflow uses the same scripts as a person, so a green run means the same thing in both places, as decision [D20](PLAN.md#d20--continuous-integration-and-releases) records.
 

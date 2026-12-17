@@ -126,7 +126,8 @@ An exception has to be visible: a suppression requires an `invariant:allow` mark
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs both scripts on a GitHub-hosted macOS runner, on every push to `main` and every pull request: `Scripts/verify.sh` first, then `Scripts/uitest.sh`, whose result bundle is kept as the `ui-test-results` artifact for two weeks.
 A failed scenario is retried once there, and the result bundle records the retry, so a flake is visible rather than hidden.
 
-Anyone with write access can run it by hand: **Actions → CI → Run workflow**, optionally naming a simulator.
+Anyone with write access can run it by hand: **Actions → CI → Run workflow**, optionally choosing another macOS runner image and naming a simulator.
+Hosted macOS capacity is sometimes short, and a job that waits too long is cancelled before it starts; another image has its own queue.
 Pushing a version tag runs the same gates and, only if both pass, publishes a GitHub release whose notes are that version's section of [CHANGELOG.md](CHANGELOG.md), as decision [D20](docs/PLAN.md#d20--continuous-integration-and-releases) records.
 
 ### What is missing

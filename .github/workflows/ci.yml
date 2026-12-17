@@ -9,6 +9,15 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      runner:
+        description: "macOS runner; pick another image when the default one waits in the queue"
+        type: choice
+        default: macos-latest
+        options:
+          - macos-latest
+          - macos-26
+          - macos-15
+          - macos-15-intel
       device:
         description: "Simulator for the end-to-end suite, by name; empty picks the first available iPhone"
         required: false
@@ -27,9 +36,10 @@ env:
 jobs:
   # One job on one macOS runner: hosted macOS capacity is scarce, and a second job would wait in the queue a second time.
   # The steps still run in order, so the end-to-end suite starts only after Scripts/verify.sh passes.
+  # A push or a pull request always uses macos-latest; a manual run may pick another image, which has its own queue.
   gate:
-    name: Verify and run the end-to-end UI tests
-    runs-on: macos-latest
+    name: Verify and run the end-to-end UI tests on ${{ inputs.runner || 'macos-latest' }}
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
