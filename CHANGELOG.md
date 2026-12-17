@@ -8,11 +8,13 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Added
 
+- The README links [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright), the browser port built from this app's v0.0.1 specification, from its header, its introduction, and its status table.
 - A GitHub Actions workflow runs `Scripts/verify.sh` and the end-to-end suite on every push to `main`, every pull request, and on demand with a choice of macOS runner image, keeps the UI test result bundle as an artifact, and publishes a GitHub release for a version tag only after both pass, as decision D20 records.
 - `AGENTS.md` holds the rules for any coding agent, and `CLAUDE.md` imports it and adds only the Claude Code workspace, as decision D19 records.
 
 ### Fixed
 
+- The README no longer says the repository has no git tag and no `MARKETING_VERSION`; it now names the `v0.0.1` tag and the version in the Xcode project.
 - The UIKit adapter tests compile with Xcode 16 again: their screen factories are isolated to the main actor, which the iOS 18 SDK requires for `UIViewController()` and the iOS 26 SDK no longer enforces.
 - At accessibility text sizes, the scroll view no longer clips the badge of the Welcome screen's account icon: the screen margin now sits inside the scroll view, which also moves the scroll indicator to the screen edge.
 

@@ -16,6 +16,9 @@
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-application-and-stack)
 [![Version](https://img.shields.io/badge/version-0.0.1-blue)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
+[![Web port](https://img.shields.io/badge/web%20port-Playwright-2EAD33?logo=playwright&logoColor=white)](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright)
+
+🌐 **Also on the web:** [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright), a port of this app built later from the same documented specification.
 
 </div>
 
@@ -47,9 +50,14 @@
 
 **What this is:** a learning repository. It is a sample, a reference, a piece of example code. It is not a product, not a library, and not something to ship. It exists to show four things in one place: how to build development infrastructure for working with an AI agent, how to structure documentation, how to decide where tests belong, and what a `LocalPackages` architecture with a server-driven flow looks like.
 
-The repository declares no release version. There is no git tag and no `MARKETING_VERSION`; the only versioned contract is the bundled configuration, at `version: 1`, described in [CONFIGURATION.md](docs/CONFIGURATION.md).
+The app is versioned: release [`v0.0.1`](CHANGELOG.md) is a git tag, and the same version lives in `MARKETING_VERSION` in the Xcode project.
+The bundled configuration has its own contract version, `version: 1`, described in [CONFIGURATION.md](docs/CONFIGURATION.md).
 
 **What is deliberately absent:** authentication, live networking, persistence, mapping, background location, analytics, and production forecasting. None of it is missing by accident. Each omission is recorded with the condition that would bring it back, in [Deferred work](docs/PLAN.md#5-deferred-work) and [Deliberately out of scope](#deliberately-out-of-scope).
+
+**The original client.** This iOS app came first, and its release `v0.0.1` is the specification for later ports.
+[RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) ports it to the browser in TypeScript: the same 18 documented behaviors, copy, configuration files, and test identifiers, with every behavior traced to the Playwright tests that prove it in Chromium, Firefox, WebKit, and a phone viewport.
+Each place where the browser genuinely differs is recorded there as a decision, so the two clients stay one product.
 
 > A small scope is not permission for a low standard. Size and quality are two different axes, and this repository shortens the first one on purpose while holding the second.
 
@@ -310,7 +318,7 @@ The README is a pointer. Every claim above is proved by one of these.
 | Invariants | 11, each proved detectable by `--self-test` |
 | [Deferred work](docs/PLAN.md#5-deferred-work) | 5 items open, each with a recorded revisit trigger |
 | [Product assumptions](docs/PLAN.md#6-product-assumptions) | 5 recorded |
-| Release | [v0.0.1](CHANGELOG.md), the baseline for later ports of the app |
+| Release | [v0.0.1](CHANGELOG.md), the baseline for later ports of the app, such as [the web port](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) |
 | Known gaps | Listed in [What is missing](#what-is-missing), not hidden |
 
 ### Deliberately out of scope
