@@ -35,6 +35,9 @@ private extension AccessibilityAuditTests {
     func audit(_ screen: AccessibilityID.Screen, file: StaticString = #filePath, line: UInt = #line) throws {
         ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
         try app.performAccessibilityAudit { issue in
+            // The audit's own failure names only the issue type, so the element is written to the log, which makes a CI failure traceable to a control.
+            let element = issue.element.map { "\($0.elementType) \"\($0.label)\" enabled=\($0.isEnabled)" } ?? "no element"
+            print("Accessibility audit on \(screen): \(issue.compactDescription) — \(element)")
             // Continue is deliberately disabled until the step has a valid selection. WCAG 1.4.3
             // has no contrast requirement for inactive controls, so its muted label is a false positive.
             return issue.auditType == .contrast && issue.element?.isEnabled == false
