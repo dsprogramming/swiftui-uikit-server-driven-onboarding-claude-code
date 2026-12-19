@@ -139,6 +139,7 @@ A failed scenario is retried once there, and the result bundle records the retry
 Anyone with write access can run it by hand: **Actions → CI → Run workflow**, optionally choosing another macOS runner image and naming a simulator.
 Hosted macOS capacity is sometimes short, and a job that waits too long is cancelled before it starts; another image has its own queue.
 Pushing a version tag runs the same gates and, only if both pass, publishes a GitHub release whose notes are that version's section of [CHANGELOG.md](CHANGELOG.md), as decision [D20](docs/PLAN.md#d20--continuous-integration-and-releases) records.
+The [DELIVERY.md](docs/DELIVERY.md) runbook covers the CI triggers, choosing another runner, the release steps, and opening a failed UI test's result bundle.
 
 ### What is missing
 
@@ -290,7 +291,7 @@ RouteReady/
 │   ├── CourierOnboarding/  CourierDomain, CourierData, CourierUI
 │   └── AppComposition/     the only concrete assembly point
 ├── Scripts/                lint, test, test-hooks, check-structure, check-invariants, verify, uitest, simulator
-├── docs/                   9 documents, indexed in docs/README.md
+├── docs/                   10 documents, indexed in docs/README.md
 ├── .github/workflows/      CI: verify, end-to-end tests, and releases from version tags
 └── .claude/                8 commands, 4 agents, 4 skills, 3 hooks, permissions
 ```
@@ -307,6 +308,7 @@ The README is a pointer. Every claim above is proved by one of these.
 - **[TESTING.md](docs/TESTING.md)** — test layers, every product behavior mapped to the tests that prove it, fixtures, and how to run each suite
 - **[DEFINITION-OF-DONE.md](docs/DEFINITION-OF-DONE.md)** — global criteria and a checklist per work block
 - **[AI-WORKFLOW.md](docs/AI-WORKFLOW.md)** — how instructions, skills, agents, commands, hooks, permissions, and scripts fit together
+- **[DELIVERY.md](docs/DELIVERY.md)** — CI, choosing a runner, releases, and what to do when CI fails
 - **[REVIEW-TODO.md](docs/REVIEW-TODO.md)** — the review backlog, with acceptance criteria per finding
 
 ## 📊 Status

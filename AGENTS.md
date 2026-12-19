@@ -25,6 +25,7 @@ All code, comments, identifiers, documentation, and commit messages are written 
 | [docs/DEFINITION-OF-DONE.md](docs/DEFINITION-OF-DONE.md) | Global and per-block acceptance criteria |
 | [docs/REVIEW-TODO.md](docs/REVIEW-TODO.md) | Review findings with acceptance criteria |
 | [docs/AI-WORKFLOW.md](docs/AI-WORKFLOW.md) | How instructions, guides, hooks, permissions, and scripts fit together |
+| [docs/DELIVERY.md](docs/DELIVERY.md) | CI triggers, runner choice, releases, and the UI test result bundle |
 
 ## Product constraints
 

@@ -1,0 +1,180 @@
+# Delivery
+
+This document is the runbook for CI, the macOS runner choice, releases, and the end-to-end result bundle.
+The design behind it is decision [D20](PLAN.md#d20--continuous-integration-and-releases); this page says how to operate it.
+
+## 1. The pipeline at a glance
+
+```mermaid
+flowchart LR
+    push["Push to main<br/>or pull request"] --> gate["gate (macOS)<br/>verify.sh, then uitest.sh"]
+    manual["Manual dispatch<br/>runner and device inputs"] --> gate
+    tag["Tag v*"] --> gate
+    gate --> artifact["ui-test-results artifact<br/>UITests.xcresult"]
+    gate --> release["release (Ubuntu)<br/>tag only, after the gate"]
+    release --> notes["GitHub release<br/>notes from CHANGELOG.md"]
+```
+
+| Trigger | What runs | What it publishes |
+|---|---|---|
+| Push to `main` | `gate`: `Scripts/verify.sh`, then `Scripts/uitest.sh` | The `ui-test-results` artifact |
+| Pull request | `gate` against the pull request head | The `ui-test-results` artifact |
+| Manual dispatch | `gate`, with optional runner and simulator inputs | The `ui-test-results` artifact |
+| `v*` tag | `gate`, then `release` if the gate passes | The `ui-test-results` artifact and the GitHub release |
+
+The whole gate is one job on one macOS runner, so it acquires a macOS runner once (D20).
+In order, the `gate` job:
+
+1. checks out the repository;
+2. prints the toolchain in **Show the toolchain**: `xcodebuild -version`, `swift --version`, and the first available iPhone simulators;
+3. installs SwiftLint 0.59.1 if the runner has another version, from the release's portable zip;
+4. runs `Scripts/verify.sh`;
+5. runs `Scripts/uitest.sh -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" -retry-tests-on-failure -test-iterations 2`, with `UITEST_DEVICE` set from the optional `device` input;
+6. uploads the result bundle as the `ui-test-results` artifact.
+
+### Permissions, concurrency, and artifacts
+
+- The workflow sets `permissions: contents: read`; only the `release` job raises it to `contents: write` so it can create the GitHub release.
+- The gate's `timeout-minutes` is 90.
+- The concurrency group is `ci-${{ github.ref }}`, and `cancel-in-progress` is true only for pull requests.
+- The upload step runs whenever the workflow is not cancelled (`if: ${{ !cancelled() }}`), so a failed run keeps its bundle.
+- `ui-test-results` is the `.xcresult` bundle at `$RUNNER_TEMP/UITests.xcresult`, kept for 14 days; `if-no-files-found: ignore` skips the upload without failing the job when no bundle exists.
+- CI retries a failed scenario once with `-retry-tests-on-failure -test-iterations 2`; the bundle records the retry, so a flake is visible rather than hidden.
+- The release job runs on `ubuntu-latest`, needs `gate`, and only runs for a ref that starts with `refs/tags/v`.
+
+### Choosing a runner when `macos-latest` waits
+
+A push or pull request always uses `macos-latest`, so their results stay comparable, as D20 records.
+Hosted macOS capacity is scarce and a job can wait in the queue; each runner image has its own queue.
+To use another image, cancel the queued run and start the workflow by hand, or use **Actions → CI → Run workflow** and pick the image:
+
+```bash
+gh run cancel <run-id>
+```
+
+```bash
+gh workflow run ci.yml --ref main -f runner=macos-15
+```
+
+The manual run's `runner` input offers `macos-latest` (the default), `macos-26`, `macos-15`, and `macos-15-intel`.
+The chosen image is part of the gate job's name (`Verify and run the end-to-end UI tests on macos-15`), and **Show the toolchain** prints the Xcode and Swift versions that image provides.
+
+The `device` input names the simulator for the end-to-end suite.
+Leave it empty to pick the first available iPhone, or pass a simulator name or UDID:
+
+```bash
+gh workflow run ci.yml --ref main -f runner=macos-15 -f device='iPhone 16 Pro'
+```
+
+List and watch runs:
+
+```bash
+gh run list --workflow ci.yml --limit 5
+```
+
+```bash
+gh run watch <run-id>
+```
+
+## 2. Results and reports
+
+| Where | Artifact or path | How to open it |
+|---|---|---|
+| CI logs | Actions run | `gh run view <run-id> --log-failed` |
+| CI result bundle | `ui-test-results` artifact, kept 14 days | Download it and open the `.xcresult` in Xcode, as below |
+| Screenshots and other attachments | Inside the `.xcresult` | Xcode's result viewer, on the failed test |
+| Local UI run | No file unless asked for | `Scripts/uitest.sh -resultBundlePath build/UITests.xcresult`, then open the bundle |
+| Local verification | Standard output of `Scripts/verify.sh` | Its four `Test run with ...` lines and the README count check |
+
+Find the run that failed:
+
+```bash
+gh run list --workflow ci.yml --limit 3
+```
+
+The artifact stores the contents of the `.xcresult` directory without the directory itself, so give the download a directory whose name ends in `.xcresult`:
+
+```bash
+mkdir -p ui-test-results/UITests.xcresult
+```
+
+```bash
+gh run download <run-id> -n ui-test-results -D ui-test-results/UITests.xcresult
+```
+
+```bash
+open ui-test-results/UITests.xcresult
+```
+
+From the browser, download `ui-test-results` from **Artifacts** on the run page, unzip it, rename the extracted folder to `UITests.xcresult`, and open it.
+For a summary without Xcode:
+
+```bash
+xcrun xcresulttool get test-results summary --path ui-test-results/UITests.xcresult
+```
+
+A failed CI run gives you the failing step and test, the result bundle with screenshots and the recorded retry, and a local reproduction.
+Run the same gates locally with `Scripts/verify.sh`, then `Scripts/uitest.sh`; any argument to the latter is passed to `xcodebuild test` unchanged, so one scenario can be run on its own:
+
+```bash
+UITEST_DEVICE='iPhone 17 Pro' Scripts/uitest.sh -only-testing:RouteReadyUITests/<TestClass>/<testMethod>
+```
+
+## 3. Release
+
+**Current release:** [`v0.0.1`](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.1), published on 2026-12-17; its notes are the `0.0.1` section of [CHANGELOG.md](../CHANGELOG.md).
+
+### Checklist
+
+1. [CHANGELOG.md](../CHANGELOG.md) has a `## [x.y.z]` section for the release: move the `[Unreleased]` entries under it, add the date, and open a fresh empty `[Unreleased]` section.
+2. `MARKETING_VERSION` is `x.y.z` in both the Debug and Release build configurations of `RouteReady.xcodeproj/project.pbxproj`; the tag is `vx.y.z` and the app's `Info.plist` reads its version from this setting.
+3. `Scripts/verify.sh` and `Scripts/uitest.sh` pass locally.
+4. CI is green on the exact commit to be tagged.
+5. The [release-readiness check](DEFINITION-OF-DONE.md#release-readiness-check) passes, and the final diff is reviewed.
+
+The `/release-check x.y.z` command walks this checklist and prints the tag command without running it.
+
+### Create a release
+
+Merge the changelog and version changes through a pull request after CI is green, then create a signed tag on the merged commit:
+
+```bash
+git tag -s v0.0.2 -m "RouteReady 0.0.2"
+```
+
+```bash
+git push origin v0.0.2
+```
+
+The tag starts the same `gate` job.
+When both scripts pass, the `release` job extracts the `x.y.z` section from `CHANGELOG.md` up to the next `## [` heading, rewrites relative Markdown links in it to point at the tag, and runs `gh release create --verify-tag --title "RouteReady x.y.z" --notes-file ...`.
+It fails before creating anything when that section is missing or empty.
+The `release` job needs `gate`, so a tag cannot publish a release while the gate is red.
+
+A signed tag uses the Git signing key configured on your machine (for SSH signing, `gpg.format=ssh` and `user.signingkey`); `git tag -v v0.0.2` should report a good signature.
+
+Watch the tag run and check its release:
+
+```bash
+gh run list --workflow ci.yml --limit 3
+```
+
+```bash
+gh run watch <run-id>
+```
+
+```bash
+gh release view v0.0.2 -R dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code
+```
+
+## 4. Troubleshooting
+
+| Symptom | Check or fix |
+|---|---|
+| `gate` is queued for a long time, or is cancelled before it starts | Hosted macOS capacity is short; cancel the queued run and dispatch by hand on another image |
+| `Scripts/verify.sh` fails | Run it locally; the step log names the failing step, and the README count check prints both totals when they differ |
+| `Scripts/uitest.sh` fails only in CI | Download the bundle; the failed test, its screenshots, and the retry are in it. Try the `device` input with an installed simulator's name |
+| `ui-test-results` is missing | `Scripts/uitest.sh` produced no bundle, or the run was cancelled; the upload is skipped in both cases |
+| The `release` job is skipped | The ref must be a `v*` tag and the gate must pass |
+| `CHANGELOG.md has no section for x.y.z.` | Add a `## [x.y.z]` section with notes before pushing the tag |
+| The app version on the release is wrong | Set `MARKETING_VERSION` in both build configurations before tagging |

@@ -15,7 +15,7 @@ Report `criterion | PASS/FAIL/MANUAL | evidence`.
 
 When everything passes, print the commands for the person to run, and run none of them:
 
-`git tag -a v$ARGUMENTS -m $'RouteReady $ARGUMENTS'`
+`git tag -s v$ARGUMENTS -m $'RouteReady $ARGUMENTS'`
 
 `git push origin v$ARGUMENTS`
 

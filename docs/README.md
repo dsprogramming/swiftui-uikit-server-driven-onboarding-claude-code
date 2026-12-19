@@ -1,6 +1,6 @@
 # Documentation index
 
-Nine documents, including this one. Each answers a different question, and none repeats another.
+Ten documents, including this one. Each answers a different question, and none repeats another.
 
 Start with whichever question you actually have.
 
@@ -15,6 +15,7 @@ Start with whichever question you actually have.
 | Which test proves a behavior, and how to run each suite | [TESTING.md](TESTING.md) |
 | What has to be true before work is called done | [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md) |
 | How the agent configuration in `.claude/` fits together | [AI-WORKFLOW.md](AI-WORKFLOW.md) |
+| How CI runs, how to choose a runner, and how a release is published | [DELIVERY.md](DELIVERY.md) |
 | What a review found, and whether it was closed | [REVIEW-TODO.md](REVIEW-TODO.md) |
 
 The product overview, the stack, and the commands live in the [repository README](../README.md). The rules an agent has to follow live in [AGENTS.md](../AGENTS.md), which [CLAUDE.md](../CLAUDE.md) imports for Claude Code.
@@ -56,6 +57,10 @@ The global criteria that apply to every change, followed by a checklist for each
 ### [AI-WORKFLOW.md](AI-WORKFLOW.md)
 
 How project instructions, skills, agents, commands, hooks, permissions, and verification scripts relate, and why each hook is attached to the event it is attached to.
+
+### [DELIVERY.md](DELIVERY.md)
+
+The runbook for the CI triggers, choosing another macOS runner when the default one waits, publishing a release from the changelog and the version in the Xcode project, and downloading the `ui-test-results` bundle to open a failed `.xcresult`.
 
 ### [REVIEW-TODO.md](REVIEW-TODO.md)
 
