@@ -33,9 +33,9 @@ public struct CapacitySummaryView: View {
                 VStack(alignment: .leading, spacing: Spacing.tight) {
                     Text("Estimated weekly capacity")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AccessibleColor.secondaryText)
                     Text(estimate.estimatedStops.counted(singular: "stop", plural: "stops"))
-                        .font(.system(size: 40, weight: .bold, design: .rounded))
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .accessibilityIdentifier(AccessibilityID.capacityEstimate)
                 }
                 Divider()
@@ -45,7 +45,7 @@ public struct CapacitySummaryView: View {
                 summaryRow("Availability", "\(input.weeklyHours.value.plainText) hours / week")
                 Text("This planning estimate is not a guarantee. Actual capacity varies with demand, distance, traffic, and pickup times.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AccessibleColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } footer: {
@@ -60,7 +60,7 @@ public struct CapacitySummaryView: View {
 
     private func summaryRow(_ label: String, _ value: String) -> some View {
         HStack {
-            Text(label).foregroundStyle(.secondary)
+            Text(label).foregroundStyle(AccessibleColor.secondaryText)
             Spacer()
             Text(value).fontWeight(.semibold)
         }

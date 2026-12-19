@@ -3,6 +3,8 @@
 This document says what RouteReady tests, where each test lives, and how to run it.
 Its center is the [behavior table](#2-behavior-coverage): every product rule has an ID and the tests that prove it, so a gap is visible as an empty cell rather than discovered by a courier.
 
+> **Why the UI tests use XCUITest.** Swift Testing has no UI automation API: it cannot launch the app, query its elements, or tap a control. XCUITest, the UI-testing part of XCTest, does that. `RouteReadyUITests` is therefore the repository's only XCTest target, while every package test uses Swift Testing.
+
 Coverage percentage is not a target, as decision [D12](PLAN.md#d12--testing) records.
 Behavior at architectural and product boundaries is.
 
@@ -12,7 +14,7 @@ Behavior at architectural and product boundaries is.
 |---|---|---|---|---|
 | Domain, data, and UI logic | Swift Testing | `LocalPackages/*/Tests`, host | `Scripts/test.sh`, in milliseconds | 64 tests in 14 suites |
 | UIKit navigation adapter | Swift Testing | `AppToolkit/Tests/AppNavigationTests`, behind `#if canImport(UIKit)` | `Scripts/test.sh --uikit`, on a simulator | 6 tests in 1 suite |
-| End-to-end flow | XCTest | `RouteReadyUITests` | `Scripts/uitest.sh`, on a simulator, a few minutes | 15 scenarios |
+| End-to-end flow | XCUITest (XCTest) | `RouteReadyUITests` | `Scripts/uitest.sh`, on a simulator, a few minutes | 16 scenarios |
 | Architecture and product invariants | Shell | `Scripts/check-invariants.sh` | `--self-test`, then the real tree | 11 invariants |
 | Claude Code hooks | Shell and Python | `Scripts/test-hooks.sh`, `guard-bash.py --self-test` | First step of `Scripts/verify.sh` | 13 checks, 58 guard cases |
 
@@ -46,6 +48,7 @@ A port of the app to another platform implements the same behaviors and adds its
 | B16 | Counted copy uses the singular for exactly one | Counted summary copy: parameterized test | — |
 | B17 | The UIKit adapter replaces, pushes, and pops the real stack and reports the index on top | Navigation seam: three tests; UIKit adapter: six tests on a simulator | Exercised by every scenario |
 | B18 | Only a debug build lets the launch environment replace a configuration section, and the replacement goes through the same validation | Environment override: four tests; Composition: *A debug build lets automation replace a configuration section* | Every fixture scenario |
+| B19 | Every screen passes the system accessibility audit: contrast, Dynamic Type, clipped text, element descriptions, traits, and hit regions | — | `testEveryScreenPassesTheAccessibilityAudit` |
 
 A dash means the behavior is fully decided below the user interface, so an end-to-end scenario would repeat a package test at a hundred times the cost.
 
@@ -65,12 +68,13 @@ A test that waits does so on a continuation the fake resumes, so a pass means th
 
 ## 4. End-to-end tests
 
+This is the one target that imports XCTest, because Swift Testing cannot drive a user interface.
 The suite follows [`.claude/skills/ui-testing`](../.claude/skills/ui-testing/SKILL.md).
 A scenario reads as what a courier does, steps implement that vocabulary against pages, and pages hold the element queries.
 
 ```text
 RouteReadyUITests/
-├── Tests/      15 scenarios, no element query
+├── Tests/      16 scenarios, no element query
 ├── Steps/      the courier's vocabulary and the expectations a scenario states
 ├── Pages/      one type per screen
 ├── Base/       ScreenPage, OnboardingUITestCase, ConfigurationFixture
@@ -99,6 +103,7 @@ The fixtures are plain configuration documents with no Swift in them, so another
 - The estimate's number, with the arithmetic in a comment, rather than that some estimate appeared.
 - An unavailable action, then the input that makes it available, so a broken control cannot pass as a correctly disabled one.
 - A rejected value, then an accepted one on the same step, so a field that ignores input cannot pass as one that validates it.
+- That every screen passes `try app.performAccessibilityAudit()`. The only issue ignored is contrast on a disabled control, which WCAG 1.4.3 exempts; it is dismissed in the issue handler with that reason, not by turning an audit type off.
 
 ## 5. Guards for the agent
 

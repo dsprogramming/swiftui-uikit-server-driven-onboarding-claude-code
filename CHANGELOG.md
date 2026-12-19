@@ -8,6 +8,7 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Added
 
+- A 16th end-to-end scenario runs XCUITest's accessibility audit on every screen, and the contrast-safe palette, scaling estimate font, and growable hours field fix what it found.
 - `AGENTS.md` states the data policy and the expected sandbox mode, and `.claude/settings.json` enables Claude Code's Bash sandbox with the Xcode and SwiftPM write exceptions recorded in the workflow document.
 - [docs/DELIVERY.md](docs/DELIVERY.md) is the delivery runbook for the CI triggers, macOS runner choice, releases, and the `ui-test-results` result bundle; `/release-check` now prints a signed tag command.
 - The README links [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright), the browser port built from this app's v0.0.1 specification, from its header, its introduction, and its status table.

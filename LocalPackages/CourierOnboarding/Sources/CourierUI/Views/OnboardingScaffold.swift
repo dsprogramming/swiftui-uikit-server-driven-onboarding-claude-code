@@ -37,7 +37,7 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
                         if let subtitle {
                             Text(subtitle)
                                 .font(.body)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(AccessibleColor.secondaryText)
                         }
                     }
                     content

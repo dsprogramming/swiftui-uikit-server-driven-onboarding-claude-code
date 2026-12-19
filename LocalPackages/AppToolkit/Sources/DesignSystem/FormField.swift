@@ -31,8 +31,14 @@ public struct FormField: View {
         VStack(alignment: .leading, spacing: Spacing.tight) {
             Text(title)
                 .font(.subheadline)
-            TextField(placeholder, text: text)
-                .textFieldStyle(.roundedBorder)
+            TextField(placeholder, text: text, axis: .vertical)
+                .lineLimit(1...4)
+                .textFieldStyle(.plain)
+                .font(.body)
+                .padding(.horizontal, Spacing.element)
+                .padding(.vertical, 10)
+                .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.secondary, lineWidth: 1))
                 .keyboard(keyboard)
             if let errorText {
                 Text(errorText)

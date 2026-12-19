@@ -383,6 +383,6 @@ Then:
 
 **Problem.** The test strategy listed risks, but no document said which test proved which behavior, so a gap could only be found by reading every suite.
 
-**Resolution.** [TESTING.md](TESTING.md) gives every product behavior an ID, B1 to B18, and names its package tests and end-to-end scenarios. A port of the app to another platform adds its own column.
+**Resolution.** [TESTING.md](TESTING.md) gives every product behavior an ID, B1 to B19, and names its package tests and end-to-end scenarios. A port of the app to another platform adds its own column.
 
 **Verification.** Read [TESTING.md](TESTING.md#2-behavior-coverage) against the suites.

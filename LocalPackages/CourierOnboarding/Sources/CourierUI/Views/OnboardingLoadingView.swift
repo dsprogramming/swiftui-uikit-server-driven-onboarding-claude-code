@@ -8,7 +8,7 @@ public struct OnboardingLoadingView: View {
         VStack(spacing: Spacing.element) {
             ProgressView()
             Text("Preparing your setup…")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(AccessibleColor.secondaryText)
         }
     }
 }

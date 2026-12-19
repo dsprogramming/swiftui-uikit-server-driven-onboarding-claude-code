@@ -47,7 +47,7 @@ Type ownership target by target, and the abstractions that were considered and d
 
 ### [TESTING.md](TESTING.md)
 
-The test layers, a table that maps every product behavior B1 to B18 to the package tests and end-to-end scenarios that prove it, the configuration fixtures, the hook tests, and the commands that run each suite.
+The test layers, a table that maps every product behavior B1 to B19 to the package tests and end-to-end scenarios that prove it, the configuration fixtures, the hook tests, and the commands that run each suite.
 It is the table a port of the app to another platform extends with its own column.
 
 ### [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md)

@@ -15,6 +15,7 @@ public struct PrimaryButton: View {
         Button(title, action: action)
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
+            .tint(AccessibleColor.accent)
             .disabled(!isEnabled)
     }
 }

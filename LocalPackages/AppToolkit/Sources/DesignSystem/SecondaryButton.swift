@@ -15,6 +15,7 @@ public struct SecondaryButton: View {
         Button(title, action: action)
             .buttonStyle(.bordered)
             .controlSize(.large)
+            .tint(.primary)
             .disabled(!isEnabled)
     }
 }

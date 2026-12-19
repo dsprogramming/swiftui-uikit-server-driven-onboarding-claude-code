@@ -30,9 +30,9 @@ public struct SetupCompleteView: View {
                 VStack(alignment: .leading, spacing: Spacing.tight) {
                     Text("Your weekly target")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AccessibleColor.secondaryText)
                     Text(estimate.estimatedStops.counted(singular: "stop", plural: "stops"))
-                        .font(.system(size: 40, weight: .bold, design: .rounded))
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .accessibilityIdentifier(AccessibilityID.capacityEstimate)
                     Text("\(input.transportMode.title) · \(input.serviceArea.title) · \(input.weeklyHours.value.plainText) hours / week")
                         .font(.headline)
@@ -40,7 +40,7 @@ public struct SetupCompleteView: View {
                 }
                 Text("Nothing is stored on this device. Planning another week starts again with empty answers.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(AccessibleColor.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } footer: {

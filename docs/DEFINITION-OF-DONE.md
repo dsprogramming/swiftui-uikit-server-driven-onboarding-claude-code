@@ -5,6 +5,7 @@
 - [ ] Code, comments, identifiers, documentation, and commit messages are in English.
 - [ ] `Scripts/verify.sh` exits successfully.
 - [ ] README test counts match `verify.sh`.
+- [ ] The accessibility audit passes on every screen.
 - [ ] Architecture invariants and product-flow dependencies hold.
 - [ ] Changed behavior has tests at the narrowest useful boundary.
 - [ ] Documentation reflects changed contracts, decisions, and deferred work.
@@ -78,8 +79,8 @@
 ## Release-readiness check
 
 - [ ] The CI workflow is green on the commit to be tagged, and `CHANGELOG.md` has a section for the version.
-- [ ] `Scripts/uitest.sh` passes, covering all six steps and the completion screen, Back navigation, Start over, Plan another week, changing transport, rejected availability in both directions, configuration fixtures, exact estimates, and an accessibility text-size walkthrough.
-- [ ] Visually confirm no label is truncated at large Dynamic Type sizes, which automation cannot see because an accessibility label reports the full string either way.
+- [ ] `Scripts/uitest.sh` passes, covering all six steps and the completion screen, Back navigation, Start over, Plan another week, changing transport, rejected availability in both directions, configuration fixtures, exact estimates, an accessibility text-size walkthrough, and the accessibility audit.
+- [ ] Visually confirm no label is truncated at large Dynamic Type sizes; the audit flags clipped text and missing Dynamic Type support, but a label can still be drawn truncated.
 - [ ] Confirm the summary explains that the capacity value is an estimate, and the completion screen that nothing is stored.
 - [ ] Confirm the test and scenario counts in `README.md` and `docs/TESTING.md` match the last runs.
 - [ ] Run a case-insensitive repository audit for obsolete names and unrelated product concepts.
