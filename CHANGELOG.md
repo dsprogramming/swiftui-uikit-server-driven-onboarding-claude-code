@@ -15,6 +15,7 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Fixed
 
+- CI actions are pinned to their release commit SHAs, Dependabot checks the `github-actions` ecosystem weekly, and the downloaded SwiftLint zip is verified by SHA-256 before it is used.
 - The CI gate job has the constant display name `Gate` on every runner, so a branch ruleset can require it; the chosen runner appears in the run name and the **Show the toolchain** step.
 - The README test counts match what `Scripts/verify.sh` reports, and the script now fails when the counts in the README drift from the test runs.
 - The README no longer says the repository has no git tag and no `MARKETING_VERSION`; it now names the `v0.0.1` tag and the version in the Xcode project.

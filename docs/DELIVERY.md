@@ -43,6 +43,13 @@ In order, the `gate` job:
 - CI retries a failed scenario once with `-retry-tests-on-failure -test-iterations 2`; the bundle records the retry, so a flake is visible rather than hidden.
 - The release job runs on `ubuntu-latest`, needs `gate`, and only runs for a ref that starts with `refs/tags/v`.
 
+### Supply chain
+
+- Every action is pinned to the full commit SHA of its release, with the version in a comment: `actions/checkout@<sha> # v7` and `actions/upload-artifact@<sha> # v7`.
+  Resolve a tag again with `gh api repos/actions/checkout/commits/v7 --jq .sha`.
+- `.github/dependabot.yml` asks Dependabot to check the `github-actions` ecosystem weekly.
+- When the runner's SwiftLint is not 0.59.1, the workflow downloads the portable zip and checks it against `SWIFTLINT_SHA256` with `shasum -a 256` before unpacking it; a mismatch fails the step.
+
 ### Choosing a runner when `macos-latest` waits
 
 A push or pull request always uses `macos-latest`, so their results stay comparable, as D20 records.
