@@ -23,6 +23,7 @@ flowchart LR
 | `v*` tag | `gate`, then `release` if the gate passes | The `ui-test-results` artifact and the GitHub release |
 
 The whole gate is one job on one macOS runner, so it acquires a macOS runner once (D20).
+Its job id is `gate`; its display name, which is also the status-check name a ruleset requires, is always **Gate**, whatever runner is chosen.
 In order, the `gate` job:
 
 1. checks out the repository;
@@ -57,7 +58,8 @@ gh workflow run ci.yml --ref main -f runner=macos-15
 ```
 
 The manual run's `runner` input offers `macos-latest` (the default), `macos-26`, `macos-15`, and `macos-15-intel`.
-The chosen image is part of the gate job's name (`Verify and run the end-to-end UI tests on macos-15`), and **Show the toolchain** prints the Xcode and Swift versions that image provides.
+The chosen image is in the run's title (`CI on macos-15`) and is printed by **Show the toolchain**, which also prints the Xcode and Swift versions that image provides.
+The status check is named **Gate** on every runner, so a ruleset never has to name the image.
 
 The `device` input names the simulator for the end-to-end suite.
 Leave it empty to pick the first available iPhone, or pass a simulator name or UDID:

@@ -1,6 +1,7 @@
 # Runs the same gates a person runs locally, on every change, and publishes a GitHub release for a version tag only after both pass.
 # Decision D20 in docs/PLAN.md records the design.
 name: CI
+run-name: CI on ${{ inputs.runner || 'macos-latest' }}
 
 on:
   push:
@@ -38,7 +39,7 @@ jobs:
   # The steps still run in order, so the end-to-end suite starts only after Scripts/verify.sh passes.
   # A push or a pull request always uses macos-latest; a manual run may pick another image, which has its own queue.
   gate:
-    name: Verify and run the end-to-end UI tests on ${{ inputs.runner || 'macos-latest' }}
+    name: Gate
     runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 90
     steps:
@@ -46,6 +47,7 @@ jobs:
 
       - name: Show the toolchain
         run: |
+          echo "Runner: ${{ inputs.runner || 'macos-latest' }}"
           xcodebuild -version
           swift --version
           xcrun simctl list devices available | grep iPhone | head -5
