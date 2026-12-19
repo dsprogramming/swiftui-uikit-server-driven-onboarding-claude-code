@@ -14,7 +14,7 @@ Behavior at architectural and product boundaries is.
 | UIKit navigation adapter | Swift Testing | `AppToolkit/Tests/AppNavigationTests`, behind `#if canImport(UIKit)` | `Scripts/test.sh --uikit`, on a simulator | 6 tests in 1 suite |
 | End-to-end flow | XCTest | `RouteReadyUITests` | `Scripts/uitest.sh`, on a simulator, a few minutes | 15 scenarios |
 | Architecture and product invariants | Shell | `Scripts/check-invariants.sh` | `--self-test`, then the real tree | 11 invariants |
-| Claude Code hooks | Shell and Python | `Scripts/test-hooks.sh`, `guard-bash.py --self-test` | First step of `Scripts/verify.sh` | 12 checks, 58 guard cases |
+| Claude Code hooks | Shell and Python | `Scripts/test-hooks.sh`, `guard-bash.py --self-test` | First step of `Scripts/verify.sh` | 13 checks, 58 guard cases |
 
 `Scripts/verify.sh` runs every layer except the end-to-end suite, which is a release gate because it costs minutes rather than seconds.
 It is also required after any change to a screen, an accessibility identifier, the coordinator, or a configuration fixture.
@@ -107,6 +107,7 @@ The fixtures are plain configuration documents with no Swift in them, so another
 - the Bash guard refuses a chained commit and ignores other tools, after its own self-test proves 36 refusals and 22 allowed commands across all nine rules;
 - the lint hook returns a violating Swift file to the agent, passes a clean one, ignores other files, and reports a missing SwiftLint instead of passing silently;
 - the stop hook blocks on a violated invariant and names it, lets holding invariants through, and does not block a stop that is already continuing.
+- the shared settings file still carries the sandbox switches, the empty network allow list, the three write exceptions, the CoreSimulator lookup, the three excluded wrappers, and the `rsync`, `*.pem`, and `*.key` deny entries.
 
 A mutation run, replacing a hook's blocking exit with success, makes the script fail, which is the proof that it checks something.
 

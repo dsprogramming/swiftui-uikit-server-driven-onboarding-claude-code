@@ -19,13 +19,16 @@
       "Bash(nc:*)",
       "Bash(ssh:*)",
       "Bash(scp:*)",
+      "Bash(rsync:*)",
       "WebFetch",
       "WebSearch",
       "Read(~/.gnupg/**)",
       "Read(~/.netrc)",
       "Read(./**/*.p8)",
       "Read(./**/*.p12)",
-      "Read(./**/*.mobileprovision)"
+      "Read(./**/*.mobileprovision)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)"
     ],
     "ask": [
       "Bash(rm:*)",
@@ -58,6 +61,28 @@
       "Bash(git branch --show-current)"
     ],
     "disableBypassPermissionsMode": "disable"
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "network": {
+      "allowedDomains": [],
+      "strictAllowlist": true,
+      "allowMachLookup": ["com.apple.CoreSimulator.*"]
+    },
+    "filesystem": {
+      "allowWrite": [
+        "~/Library/Developer",
+        "~/Library/Caches/org.swift.swiftpm",
+        "~/Library/org.swift.swiftpm"
+      ]
+    },
+    "excludedCommands": [
+      "Scripts/verify.sh *",
+      "Scripts/uitest.sh *",
+      "Scripts/test.sh *"
+    ]
   },
   "hooks": {
     "PreToolUse": [

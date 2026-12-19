@@ -48,6 +48,44 @@ expect_contains "the guard answers a chained commit with a deny decision" '"perm
 guard_output=$(printf '{"tool_name":"Read","tool_input":{"file_path":"CLAUDE.md"}}' | python3 -I "$HOOKS/guard-bash.py")
 expect "the guard ignores tools other than Bash" "" "$guard_output"
 
+# --- Settings: the policy that the hooks and the sandbox rely on is in the shared file, not only in prose.
+settings_problems=$(python3 -I - "$ROOT/.claude/settings.json" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as file:
+    settings = json.load(file)
+
+sandbox = settings.get("sandbox", {})
+deny = settings.get("permissions", {}).get("deny", [])
+allow_write = sandbox.get("filesystem", {}).get("allowWrite", [])
+required = {
+    "sandbox.enabled is true": sandbox.get("enabled") is True,
+    "sandbox.allowUnsandboxedCommands is false": sandbox.get("allowUnsandboxedCommands") is False,
+    "sandbox.failIfUnavailable is true": sandbox.get("failIfUnavailable") is True,
+    "the sandbox network allow list is empty": sandbox.get("network", {}).get("allowedDomains") == [],
+    "sandbox.network.strictAllowlist is true": sandbox.get("network", {}).get("strictAllowlist") is True,
+    "Bash(rsync:*) is denied": "Bash(rsync:*)" in deny,
+    "Read(./**/*.pem) is denied": "Read(./**/*.pem)" in deny,
+    "Read(./**/*.key) is denied": "Read(./**/*.key)" in deny,
+    "CoreSimulator XPC is allowed": "com.apple.CoreSimulator.*" in sandbox.get("network", {}).get("allowMachLookup", []),
+    "the simulator-test wrappers are the only excluded commands": set(sandbox.get("excludedCommands", []))
+    == {"Scripts/verify.sh *", "Scripts/uitest.sh *", "Scripts/test.sh *"},
+}
+for path in [
+    "~/Library/Developer",
+    "~/Library/Caches/org.swift.swiftpm",
+    "~/Library/org.swift.swiftpm",
+]:
+    required[f"{path} is writable in the sandbox"] = path in allow_write
+
+for name, ok in required.items():
+    if not ok:
+        print(name)
+PY
+)
+expect "the shared settings carry the sandbox and secret-read policy" "" "$settings_problems"
+
 # --- PostToolUse: the SwiftLint hook, in a scratch project that carries the real configuration.
 lint_root="$SCRATCH/lint"
 mkdir -p "$lint_root"

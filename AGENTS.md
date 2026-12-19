@@ -10,6 +10,21 @@ It creates an operating estimate from transport, required equipment, service are
 
 All code, comments, identifiers, documentation, and commit messages are written in English.
 
+## Data
+
+Everything the agent reads goes to the model provider, so the data boundary is what the agent may read.
+
+- Forbidden: secrets, keys, tokens, personal data of citizens, production data, database dumps and logs with personal data.
+- Test data is synthetic and lives in the repository.
+- A project with sensitive data uses only a plan or contract that does not store the data and does not train on it, and records that decision in [`docs/PLAN.md`](docs/PLAN.md).
+- Reading files with secrets is blocked in `permissions.deny` (`.env`, `*.pem`, `*.key`, `*.p8`, `*.p12`, `~/.ssh`, `~/.aws`), not only forbidden in the text.
+- If you find a secret, stop, tell the person, and treat the secret as compromised and rotated.
+
+## Sandbox
+
+Bash runs in a sandbox; the expected Codex mode is `sandbox_mode = "workspace-write"` with the network disabled.
+The shared Claude Code policy is the `sandbox` block in `.claude/settings.json`.
+
 ## Document map
 
 | Document | Purpose |
@@ -120,6 +135,7 @@ The scripts are the same for every agent: a change that breaks a boundary, an in
 
 The hooks and permissions in `.claude/settings.json` run only inside Claude Code.
 There they refuse commits, pushes, network clients, and secret reads, lint each edited Swift file, and run the invariant guard before a task ends.
+There Bash also runs in the sandbox: the permissions are the second line, and the sandbox covers what an allowed command such as `xcodebuild` would execute.
 Under any other agent those protections are absent, so process rules 4, 6, and 8 rest on the agent and on the sandbox its tool provides.
 Run `Scripts/verify.sh` yourself before reporting work as done, rather than assuming a hook did.
 

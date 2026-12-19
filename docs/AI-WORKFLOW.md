@@ -66,25 +66,76 @@ Three hooks are wired in [`.claude/settings.json`](../.claude/settings.json). A 
 
 Per-file linting catches local issues quickly; the stop hook catches relationships that only become visible across files; the command guard runs before anything happens at all.
 
-[`Scripts/test-hooks.sh`](../Scripts/test-hooks.sh) proves all three by sending each the payload Claude Code would send, in a scratch tree whose outcome is known. `guard-bash.py --self-test` adds 36 commands it must refuse and 22 it must allow, and fails if any rule has no refused example. `Scripts/verify.sh` runs the hook test first, so a hook that stopped guarding fails verification rather than a session.
+[`Scripts/test-hooks.sh`](../Scripts/test-hooks.sh) proves all three by sending each the payload Claude Code would send, in a scratch tree whose outcome is known. `guard-bash.py --self-test` adds 36 commands it must refuse and 22 it must allow, and fails if any rule has no refused example. It also reads `.claude/settings.json` and fails when the sandbox switches, the empty network allow list, the three write exceptions, or the `rsync`, `*.pem`, and `*.key` deny entries disappear. `Scripts/verify.sh` runs the hook test first, so a hook that stopped guarding fails verification rather than a session.
 
 ## 6. Permissions
 
 The shared settings deny:
 
 - `git commit`, `git push`, and history-rewriting or destructive Git commands;
-- privilege escalation and the common network clients;
+- privilege escalation, `rsync`, and the common network clients;
 - the `WebFetch` and `WebSearch` tools, because the project works offline under decision D11;
 - reads of `.env`, SSH, AWS, GnuPG, and `.netrc` credentials, and of signing material.
 
 Potentially destructive file or Git restoration commands require confirmation. Verification, builds, tests, linting, staging, and read-only Git inspection are explicitly allowed. Permission bypass is disabled.
 
 Permission rules match the start of a command, so they are paired with the `PreToolUse` guard, which matches anywhere in it.
-Together they are defence in depth for a cooperative agent, not a sandbox: a program determined to reach the network can always find a spelling neither recognizes, and the documentation does not claim otherwise.
+Together they are defence in depth for a cooperative agent: a program determined to reach the network can always find a spelling neither recognizes, so the permission lists and the guard are the second line behind the Bash sandbox in section 7.
 
 The important distinction is that “do not commit” is a written rule, an enforced permission, a hook, and a test of that hook.
 
-## 7. Deterministic scripts
+## 7. What is enforced, and where
+
+| Mechanism | Claude Code | Codex | A person without an agent | CI |
+|---|---|---|---|---|
+| `permissions` and Claude hooks | ✅ | ❌ | ❌ | ❌ |
+| `.codex/rules` and Codex hooks | ❌ | ✅ | ❌ | ❌ |
+| Bash sandbox | ✅, except the excluded simulator-test wrappers | ✅, from the developer's configuration | ❌ | ❌ |
+| Scripts (`verify.sh`, `uitest.sh`) | ✅ | ✅ | ✅ | ✅ |
+
+The shared gate is the scripts and CI; hooks only return an error to the agent earlier.
+
+An allow list of commands is not an isolation boundary.
+Allowed commands such as `xcodebuild` and `swift test` execute code the agent can edit itself: a build phase in the Xcode project or a test.
+The Bash sandbox is therefore the main isolation and the permission lists are the second line.
+The committed `.claude/settings.json` sets `sandbox.enabled` to `true`, `sandbox.allowUnsandboxedCommands` to `false`, and `sandbox.failIfUnavailable` to `true`, and leaves `sandbox.network.allowedDomains` empty.
+A Claude Code session in this repository refuses Bash commands when the sandbox cannot run, instead of running them unsandboxed.
+
+The committed file also names `sandbox.network.strictAllowlist: true`, but the setting's documented scope is user or managed: the repository cannot turn it on.
+A developer who wants a host outside the empty allow list refused rather than prompted sets it in `~/.claude/settings.json`.
+Without it, the default permission mode asks before a command reaches a host outside the list.
+
+The sandbox is not a security boundary.
+Read, Edit and Write, hooks, and MCP servers run outside it, and environment variables and the Keychain are not isolated.
+The `permissions.deny` rules for secret reads stay mandatory, and a real boundary is a virtual machine or container without access to the person's keys.
+The `/sandbox` command saves a choice in `.claude/settings.local.json` for one developer; the committed `.claude/settings.json` is the shared policy.
+For Codex, the developer sets `sandbox_mode = "workspace-write"` with the network disabled in their own configuration, and `AGENTS.md` states that expected mode.
+
+### Sandbox exceptions
+
+The sandbox lets Bash write inside the working directory and `$TMPDIR` by default.
+`Scripts/verify.sh` and `Scripts/uitest.sh` need three more paths, each listed in `sandbox.filesystem.allowWrite` with its reason:
+
+| Path | Why |
+|---|---|
+| `~/Library/Developer` | Xcode's DerivedData and the CoreSimulator device state that `xcodebuild` and `xcrun simctl` write |
+| `~/Library/Caches/org.swift.swiftpm` | SwiftPM's package cache, written by `swift test` |
+| `~/Library/org.swift.swiftpm` | SwiftPM's manifest configuration and security cache |
+
+The simulator tests also need the CoreSimulator XPC services, so `sandbox.network.allowMachLookup` lists `com.apple.CoreSimulator.*`.
+
+Three commands are listed in `sandbox.excludedCommands` because their `xcodebuild test` step needs a pseudo-terminal, which the macOS sandbox in Claude Code does not allow (the sandbox runtime has an `allowPty` option; Claude Code does not expose it):
+
+| Excluded command | Why |
+|---|---|
+| `Scripts/verify.sh *` | its UIKit adapter step runs `xcodebuild test` on a simulator |
+| `Scripts/uitest.sh *` | runs `xcodebuild test` on a simulator |
+| `Scripts/test.sh *` | the same xcodebuild steps when it is called with arguments |
+
+The excluded commands still go through the permission rules and the `PreToolUse` guard, but their build phases run with the developer's access, which is why the list is kept to these three wrappers.
+For every command the sandbox covers, an allowed `xcodebuild` and the build phase it runs stay inside the sandbox.
+
+## 8. Deterministic scripts
 
 [`Scripts/check-invariants.sh`](../Scripts/check-invariants.sh) checks target imports, domain purity, UI/data isolation, app-target thinness, view-model ownership, flow purity, wire-ID containment, domain numeric types, public `Sendable` declarations, product-flow guarantees, and package dependencies.
 

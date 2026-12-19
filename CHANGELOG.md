@@ -8,6 +8,7 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Added
 
+- `AGENTS.md` states the data policy and the expected sandbox mode, and `.claude/settings.json` enables Claude Code's Bash sandbox with the Xcode and SwiftPM write exceptions recorded in the workflow document.
 - [docs/DELIVERY.md](docs/DELIVERY.md) is the delivery runbook for the CI triggers, macOS runner choice, releases, and the `ui-test-results` result bundle; `/release-check` now prints a signed tag command.
 - The README links [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright), the browser port built from this app's v0.0.1 specification, from its header, its introduction, and its status table.
 - A GitHub Actions workflow runs `Scripts/verify.sh` and the end-to-end suite on every push to `main`, every pull request, and on demand with a choice of macOS runner image, keeps the UI test result bundle as an artifact, and publishes a GitHub release for a version tag only after both pass, as decision D20 records.
