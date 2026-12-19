@@ -6,6 +6,8 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ## [Unreleased]
 
+## [0.0.2] — 2026-12-19
+
 ### Added
 
 - Recorded decision D21: Ukrainian localization stays deferred as TD3 until the first government or Ukrainian customer.
@@ -49,5 +51,6 @@ The first tagged version: a complete, tested reference implementation of the cou
 - Nothing is persisted between plans, and no configuration is fetched over the network.
 - The remaining gaps are listed in the README under [What is missing](README.md#what-is-missing).
 
-[Unreleased]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/compare/v0.0.1...HEAD
+[Unreleased]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/compare/v0.0.2...HEAD
+[0.0.2]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.2
 [0.0.1]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.1
