@@ -4,6 +4,7 @@
 
 - [ ] Code, comments, identifiers, documentation, and commit messages are in English.
 - [ ] `Scripts/verify.sh` exits successfully.
+- [ ] README test counts match `verify.sh`.
 - [ ] Architecture invariants and product-flow dependencies hold.
 - [ ] Changed behavior has tests at the narrowest useful boundary.
 - [ ] Documentation reflects changed contracts, decisions, and deferred work.

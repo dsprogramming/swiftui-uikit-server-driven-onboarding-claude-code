@@ -18,6 +18,8 @@ Behavior at architectural and product boundaries is.
 
 `Scripts/verify.sh` runs every layer except the end-to-end suite, which is a release gate because it costs minutes rather than seconds.
 It is also required after any change to a screen, an accessibility identifier, the coordinator, or a configuration fixture.
+The last step of `Scripts/verify.sh` sums the `Test run with N tests in M suites` lines from `Scripts/test.sh --uikit --app` and fails when the total differs from the counts in `README.md`.
+The simulator run executes the three-test navigation-seam suite again, so the sum is 73 tests in 16 suites while the distinct set is 70 tests across 15 suites.
 
 ## 2. Behavior coverage
 

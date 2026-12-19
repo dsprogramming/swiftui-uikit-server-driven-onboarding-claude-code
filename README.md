@@ -9,7 +9,7 @@
 [![iOS](https://img.shields.io/badge/iOS-18%2B-lightgrey?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![UI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20UIKit%20navigation-1575F9)](#-architecture)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agent%20config%20in%20git-D97757)](#-ai-assisted-development-infrastructure)
-[![Tests](https://img.shields.io/badge/Swift%20Testing-70%20tests-green)](#tests-where-the-risk-is)
+[![Tests](https://img.shields.io/badge/Swift%20Testing-73%20tests-green)](#tests-where-the-risk-is)
 [![Invariants](https://img.shields.io/badge/invariants-11%20self--tested-success)](#executable-architecture-rules)
 [![Decisions](https://img.shields.io/badge/recorded%20decisions-20-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Config contract](https://img.shields.io/badge/config%20contract-v1-blue)](docs/CONFIGURATION.md)
@@ -103,11 +103,12 @@ Everything an agent needs in order to work here is a tracked file. [AGENTS.md](A
 
 ### Tests where the risk is
 
-**70 tests in 15 suites**, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
+**73 tests in 16 suites** are reported by `Scripts/verify.sh`, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
+The simulator run repeats the three-test navigation-seam suite, so the distinct set is 70 tests across 15 suites.
 
-The packages also declare macOS, so **64 of them run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, and the navigation seam.
+The packages also declare macOS, so **64 of the 70 distinct tests run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, and the navigation seam.
 
-The remaining **six run on a simulator** through `Scripts/test.sh --uikit`, because `UIKitNavigationRouter` and its navigation observer exist only where UIKit does and compile away on the host. Testing the seam with a fake proves the protocol; it cannot prove that the adapter installs its delegate, holds it against a weak reference, or reports the index of the screen now on top.
+The remaining **six are UIKit adapter tests** that run on a simulator through `Scripts/test.sh --uikit`, because `UIKitNavigationRouter` and its navigation observer exist only where UIKit does and compile away on the host. Testing the seam with a fake proves the protocol; it cannot prove that the adapter installs its delegate, holds it against a weak reference, or reports the index of the screen now on top.
 
 Above the unit tests sit **15 end-to-end scenarios** in [RouteReadyUITests](RouteReadyUITests), the one place where XCTest is still required, because Swift Testing does not cover UI automation. They address elements by accessibility identity rather than by screen copy, so wording changes cannot break them, and they are written in a step vocabulary so a scenario states what a courier does rather than which element is tapped.
 
@@ -126,6 +127,7 @@ An exception has to be visible: a suppression requires an `invariant:allow` mark
 ### The release gate
 
 [`Scripts/verify.sh`](Scripts/verify.sh) is the gate before any work is called done. It runs the hook self-test and the guard self-test, checks the real repository, runs strict SwiftLint, runs every package test, runs the UIKit adapter tests against a simulator, and builds the app for an iOS simulator.
+Its last step sums the `Test run with N tests in M suites` lines from the test runs and fails when the total differs from the counts stated in this README.
 
 [`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about five minutes, because booting a simulator and driving the flow fifteen times costs that where the package tests cost milliseconds. Both scripts resolve a device through [`Scripts/simulator.sh`](Scripts/simulator.sh), which returns a UDID: a bare device name leaves the runtime to `xcodebuild`, which picks the newest installed iOS and then finds nothing when the named iPhone exists only on an older one.
 
@@ -313,7 +315,7 @@ The README is a pointer. Every claim above is proved by one of these.
 |---|---|
 | [Work blocks](docs/PLAN.md#4-work-blocks) | 8 of 8 implemented |
 | [Review backlog](docs/REVIEW-TODO.md) | 25 of 25 findings closed |
-| Tests | 70 in 15 suites, plus 15 end-to-end scenarios; all passing |
+| Tests | 73 tests in 16 suites, plus 15 end-to-end scenarios; all passing |
 | Hooks | 3, each proved by `Scripts/test-hooks.sh` |
 | Invariants | 11, each proved detectable by `--self-test` |
 | [Deferred work](docs/PLAN.md#5-deferred-work) | 5 items open, each with a recorded revisit trigger |

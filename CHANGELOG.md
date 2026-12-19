@@ -14,6 +14,7 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Fixed
 
+- The README test counts match what `Scripts/verify.sh` reports, and the script now fails when the counts in the README drift from the test runs.
 - The README no longer says the repository has no git tag and no `MARKETING_VERSION`; it now names the `v0.0.1` tag and the version in the Xcode project.
 - The UIKit adapter tests compile with Xcode 16 again: their screen factories are isolated to the main actor, which the iOS 18 SDK requires for `UIViewController()` and the iOS 26 SDK no longer enforces.
 - At accessibility text sizes, the scroll view no longer clips the badge of the Welcome screen's account icon: the screen margin now sits inside the scroll view, which also moves the scroll indicator to the screen edge.
