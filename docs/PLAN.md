@@ -147,6 +147,13 @@ A person still creates and pushes the tag, which keeps decision D14 intact: no a
 
 Rejected alternatives: Xcode Cloud ties the pipeline to an Apple account a reviewer cannot see; restating each step in YAML would let CI and the scripts disagree; running only `Scripts/verify.sh` in CI would leave the most expensive gate to memory.
 
+### D21 — Ukrainian localization stays deferred
+
+Ukrainian localization stays deferred as TD3. Its trigger is now the first government or Ukrainian customer: that is the point at which a second supported locale and an owner for the translated copy exist, and neither does today, so the app and its configuration copy remain English-only.
+When the trigger fires, the work is a String Catalog with `en` and `uk` and configuration copy keyed by language; the structural accessibility identifiers already keep the UI suite independent of copy.
+
+Rejected alternative: starting localization now, without a second locale or a translation owner to validate the copy.
+
 ## 2. Configuration contract
 
 The current local source uses `flow.json` and `config.json`. A production source should expose both sections under one revision so the repository cannot pair unrelated versions. Details live in `docs/CONFIGURATION.md`.
@@ -192,7 +199,7 @@ The status command verifies implementation from the filesystem and checks rather
 |---|---|---|
 | TD1 | HTTP configuration source | A versioned server endpoint and ownership policy exist |
 | TD2 | Caching and offline expiry | Remote configuration is introduced |
-| TD3 | String Catalog localization | A second supported locale or copy-management workflow exists |
+| TD3 | String Catalog localization | The first government or Ukrainian customer exists (D21) |
 | TD4 | Analytics | Events, consent, and data-retention requirements are defined |
 | TD6 | Production forecasting | Historical operational data and an accuracy target exist |
 

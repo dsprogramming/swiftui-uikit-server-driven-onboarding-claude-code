@@ -11,7 +11,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agent%20config%20in%20git-D97757)](#-ai-assisted-development-infrastructure)
 [![Tests](https://img.shields.io/badge/Swift%20Testing-73%20tests-green)](#tests-where-the-risk-is)
 [![Invariants](https://img.shields.io/badge/invariants-11%20self--tested-success)](#executable-architecture-rules)
-[![Decisions](https://img.shields.io/badge/recorded%20decisions-20-7B5EA7)](docs/PLAN.md#1-decisions)
+[![Decisions](https://img.shields.io/badge/recorded%20decisions-21-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Config contract](https://img.shields.io/badge/config%20contract-v1-blue)](docs/CONFIGURATION.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-application-and-stack)
 [![Version](https://img.shields.io/badge/version-0.0.1-blue)](CHANGELOG.md)
@@ -148,6 +148,7 @@ A README that puts its strengths first invites the check, so here is what a revi
 
 | Gap | Consequence | Discharge |
 |---|---|---|
+| No Ukrainian localization | The app and its configuration copy are English-only, so a Ukrainian-language service would need translated copy first | [D21](docs/PLAN.md#d21--ukrainian-localization-stays-deferred) keeps [TD3](docs/PLAN.md#5-deferred-work) deferred until the first government or Ukrainian customer |
 | No test plans (`.xctestplan`) | No locale, appearance, or Dynamic Type configurations; the retry exists only in CI, as an `xcodebuild` flag | Add a plan alongside [TD3](docs/PLAN.md#5-deferred-work), where a second locale makes configurations necessary |
 | Coverage is never measured | No percentage in this README is omitted by modesty; there is simply no number to quote | Wire `--enable-code-coverage` into `Scripts/test.sh` if a number is ever required |
 | `DesignSystem` has no tests | Five SwiftUI primitives are exercised only through the end-to-end suite | Snapshot testing would add a third-party dependency that [D13](docs/PLAN.md#d13--dependencies) excludes; revisit if that decision changes |
@@ -302,7 +303,7 @@ RouteReady/
 The README is a pointer. Every claim above is proved by one of these.
 
 - **[docs/README.md](docs/README.md)** — the index: where to start, and what each document answers
-- **[PLAN.md](docs/PLAN.md)** — [decisions D1–D20](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
+- **[PLAN.md](docs/PLAN.md)** — [decisions D1–D21](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
 - **[ARCHITECTURE.md](docs/ARCHITECTURE.md)** — package boundaries, runtime flow, and the engineering constitution
 - **[CONFIGURATION.md](docs/CONFIGURATION.md)** — the flow and product configuration contracts
 - **[TYPE-GRAPH.md](docs/TYPE-GRAPH.md)** — type ownership by target, and the abstractions left out on purpose
@@ -329,6 +330,7 @@ The README is a pointer. Every claim above is proved by one of these.
 ### Deliberately out of scope
 
 Authentication, live networking, caching, persistence, mapping, background location, analytics, localization, and production forecasting. Each has a revisit trigger in [Deferred work](docs/PLAN.md#5-deferred-work); none is waiting on effort alone.
+Ukrainian localization has its own recorded decision, [D21](docs/PLAN.md#d21--ukrainian-localization-stays-deferred).
 
 ## 📄 License
 

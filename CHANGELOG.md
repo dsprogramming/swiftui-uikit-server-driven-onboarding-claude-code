@@ -8,6 +8,7 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Added
 
+- Recorded decision D21: Ukrainian localization stays deferred as TD3 until the first government or Ukrainian customer.
 - A 16th end-to-end scenario runs XCUITest's accessibility audit on every screen, and the contrast-safe palette, scaling estimate font, and growable hours field fix what it found.
 - `AGENTS.md` states the data policy and the expected sandbox mode, and `.claude/settings.json` enables Claude Code's Bash sandbox with the Xcode and SwiftPM write exceptions recorded in the workflow document.
 - [docs/DELIVERY.md](docs/DELIVERY.md) is the delivery runbook for the CI triggers, macOS runner choice, releases, and the `ui-test-results` result bundle; `/release-check` now prints a signed tag command.
