@@ -135,7 +135,8 @@ The scripts are the same for every agent: a change that breaks a boundary, an in
 
 The hooks and permissions in `.claude/settings.json` run only inside Claude Code.
 There they refuse commits, pushes, network clients, and secret reads, lint each edited Swift file, and run the invariant guard before a task ends.
-There Bash also runs in the sandbox: the permissions are the second line, and the sandbox covers what an allowed command such as `xcodebuild` would execute.
+There Bash also runs in the sandbox, and the permissions are the second line.
+The exception is `Scripts/verify.sh`, `Scripts/uitest.sh`, and `Scripts/test.sh`: their `xcodebuild test` step needs a pseudo-terminal the sandbox does not allow, so they run outside it, together with any test or build phase they execute ([why](docs/AI-WORKFLOW.md)).
 Under any other agent those protections are absent, so process rules 4, 6, and 8 rest on the agent and on the sandbox its tool provides.
 Run `Scripts/verify.sh` yourself before reporting work as done, rather than assuming a hook did.
 

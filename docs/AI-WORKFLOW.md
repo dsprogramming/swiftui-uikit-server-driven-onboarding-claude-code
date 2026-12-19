@@ -133,6 +133,8 @@ Three commands are listed in `sandbox.excludedCommands` because their `xcodebuil
 | `Scripts/test.sh *` | the same xcodebuild steps when it is called with arguments |
 
 The excluded commands still go through the permission rules and the `PreToolUse` guard, but their build phases run with the developer's access, which is why the list is kept to these three wrappers.
+This is a remaining risk, not a closed one: a test or build phase the agent changed runs unsandboxed when one of these scripts runs.
+What still stands between such a change and the repository is a person reviewing the diff before committing it, and CI running the same scripts on a clean GitHub runner.
 For every command the sandbox covers, an allowed `xcodebuild` and the build phase it runs stay inside the sandbox.
 
 ## 8. Deterministic scripts
