@@ -18,8 +18,8 @@ A file owns one primary type unless supporting declarations are private, nested,
 | Type | Responsibility |
 |---|---|
 | `Spacing` | Shared spacing values |
-| `PrimaryButton` | Reusable primary action style |
-| `SecondaryButton` | Reusable secondary action style for an action offered next to the primary one |
+| `PrimaryButton` | Reusable full-width primary action style |
+| `SecondaryButton` | Reusable full-width secondary action style for an action offered next to the primary one |
 | `FormField` | Reusable labelled input presentation, including the keyboard variant a caller requests |
 | `SelectionMark` | The one selected/unselected indicator shared by every screen that expresses a choice |
 | `AccessibleColor` | Contrast-safe accent and secondary-text colours shared by the controls and screen copy |

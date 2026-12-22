@@ -6,6 +6,10 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ## [Unreleased]
 
+### Changed
+
+- Every primary and secondary action spans the screen between equal margins, so stacked buttons have the same width whatever their titles say.
+
 ## [0.0.2] — 2026-12-19
 
 ### Added

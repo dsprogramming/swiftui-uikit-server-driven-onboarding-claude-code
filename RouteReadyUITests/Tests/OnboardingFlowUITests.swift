@@ -12,11 +12,17 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
 
     func testBuildsAPlanFromWelcomeToSummary() {
         launchTheApp()
+        expectActionsSpanTheWidth(on: .welcome)
         startPlanning()
+        expectActionsSpanTheWidth(on: .transportMode)
         chooseTransport(at: BundledOption.bicycle)
+        expectActionsSpanTheWidth(on: .equipmentReadiness)
         confirmEveryEquipmentItem()
+        expectActionsSpanTheWidth(on: .serviceArea)
         chooseServiceArea(at: BundledOption.cityCenter)
+        expectActionsSpanTheWidth(on: .weeklyHours)
         enterWeeklyHours("20")
+        expectActionsSpanTheWidth(on: .capacitySummary)
 
         // 20 hours × 2.4 stops per hour × 0.85 for a bicycle × 1.2 in the city center = 48.96, rounded down once.
         expectEstimatedStops(48, on: .capacitySummary)

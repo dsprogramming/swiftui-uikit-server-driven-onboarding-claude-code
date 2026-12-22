@@ -203,6 +203,27 @@ extension OnboardingSteps {
         )
     }
 
+    /// Every action spans the step between equal margins, so its width never depends on the length of its title.
+    func expectActionsSpanTheWidth(
+        on screen: AccessibilityID.Screen,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
+        let expectedWidth = app.frame.width - 2 * ScreenPage.horizontalMargin
+        XCTAssertFalse(page.actionFrames.isEmpty, "The \(screen.rawValue) step offers no action", file: file, line: line)
+        for frame in page.actionFrames {
+            XCTAssertEqual(
+                frame.width,
+                expectedWidth,
+                accuracy: 1,
+                "An action on the \(screen.rawValue) step does not span the width",
+                file: file,
+                line: line
+            )
+        }
+    }
+
     func expectADeliveryEstimate(file: StaticString = #filePath, line: UInt = #line) {
         let page = plan.awaitAppearance(file: file, line: line)
         XCTAssertNotNil(page.estimatedStops, "The plan should state an estimate in whole stops", file: file, line: line)

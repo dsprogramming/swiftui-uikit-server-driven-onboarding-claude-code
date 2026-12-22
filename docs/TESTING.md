@@ -105,6 +105,8 @@ The fixtures are plain configuration documents with no Swift in them, so another
 - A rejected value, then an accepted one on the same step, so a field that ignores input cannot pass as one that validates it.
 - That every screen passes `try app.performAccessibilityAudit()`. The only issue ignored is contrast on a disabled control, which WCAG 1.4.3 exempts; it is dismissed in the issue handler with that reason, not by turning an audit type off.
 
+The whole-flow scenario also checks the layout: on every step up to the summary, each action spans the width between equal margins.
+
 ## 5. Guards for the agent
 
 `Scripts/test-hooks.sh` drives each Claude Code hook with the JSON payload Claude Code sends:

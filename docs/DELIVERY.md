@@ -131,7 +131,7 @@ UITEST_DEVICE='iPhone 17 Pro' Scripts/uitest.sh -only-testing:RouteReadyUITests/
 
 ## 3. Release
 
-**Current release:** [`v0.0.1`](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.1), published on 2026-12-17; its notes are the `0.0.1` section of [CHANGELOG.md](../CHANGELOG.md).
+**Current release:** [`v0.0.2`](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.2), published on 2026-12-19; its notes are the `0.0.2` section of [CHANGELOG.md](../CHANGELOG.md).
 
 ### Checklist
 

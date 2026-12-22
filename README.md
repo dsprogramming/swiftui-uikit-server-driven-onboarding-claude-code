@@ -4,6 +4,12 @@
 
 **A six-step, configuration-driven iOS onboarding flow with a completion screen, built as a worked example of AI-assisted development infrastructure, documentation, and testing.**
 
+**[Run it](#-running-it)** ·
+**[Architecture](#-architecture)** ·
+**[Behavior → test map](docs/TESTING.md#2-behavior-coverage)** ·
+**[AI workflow](#-ai-assisted-development-infrastructure)** ·
+**[What is missing](#what-is-missing)**
+
 [![CI](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/actions/workflows/ci.yml/badge.svg)](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/actions/workflows/ci.yml)
 [![Swift](https://img.shields.io/badge/Swift-6-orange?logo=swift&logoColor=white)](https://www.swift.org)
 [![iOS](https://img.shields.io/badge/iOS-18%2B-lightgrey?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
@@ -18,9 +24,13 @@
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![Web port](https://img.shields.io/badge/web%20port-Playwright-2EAD33?logo=playwright&logoColor=white)](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright)
 
-🌐 **Also on the web:** [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright), a port of this app built later from the same documented specification.
+🌐 **Ports of the same specification:** [web, with Playwright](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) · [Android, with Jetpack Compose and Maestro](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro)
 
 </div>
+
+| Transport | Equipment | Weekly hours | The plan |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/transport.png" width="190" alt="Transport step with Bicycle selected"> | <img src="docs/images/equipment.png" width="190" alt="Equipment step with all four bicycle items confirmed"> | <img src="docs/images/weekly-hours.png" width="190" alt="Weekly availability step with 20 hours entered"> | <img src="docs/images/summary.png" width="190" alt="Delivery plan showing an estimate of 48 stops for a bicycle in the city center"> |
 
 <!-- TOC -->
 ## 📑 Contents
@@ -48,16 +58,22 @@
 
 ## ⚠️ What this is and what it is not
 
-**What this is:** a learning repository. It is a sample, a reference, a piece of example code. It is not a product, not a library, and not something to ship. It exists to show four things in one place: how to build development infrastructure for working with an AI agent, how to structure documentation, how to decide where tests belong, and what a `LocalPackages` architecture with a server-driven flow looks like.
+**What this is:** a learning repository.
+It is a sample, a reference, a piece of example code.
+It is not a product, not a library, and not something to ship.
+It exists to show four things in one place: how to build development infrastructure for working with an AI agent, how to structure documentation, how to decide where tests belong, and what a `LocalPackages` architecture with a server-driven flow looks like.
 
 The app is versioned: the latest release [`v0.0.2`](CHANGELOG.md) is a git tag, and the same version lives in `MARKETING_VERSION` in the Xcode project.
 The bundled configuration has its own contract version, `version: 1`, described in [CONFIGURATION.md](docs/CONFIGURATION.md).
 
-**What is deliberately absent:** authentication, live networking, persistence, mapping, background location, analytics, and production forecasting. None of it is missing by accident. Each omission is recorded with the condition that would bring it back, in [Deferred work](docs/PLAN.md#5-deferred-work) and [Deliberately out of scope](#deliberately-out-of-scope).
+**What is deliberately absent:** authentication, live networking, persistence, mapping, background location, analytics, and production forecasting.
+None of it is missing by accident.
+Each omission is recorded with the condition that would bring it back, in [Deferred work](docs/PLAN.md#5-deferred-work) and [Deliberately out of scope](#deliberately-out-of-scope).
 
-**The original client.** This iOS app came first, and its release `v0.0.1` is the specification for later ports.
-[RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) ports it to the browser in TypeScript: the same 18 documented behaviors, copy, configuration files, and test identifiers, with every behavior traced to the Playwright tests that prove it in Chromium, Firefox, WebKit, and a phone viewport.
-Each place where the browser genuinely differs is recorded there as a decision, so the two clients stay one product.
+**The original client.** This iOS app came first, and its release `v0.0.2` is the specification for its ports.
+[RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) ports it to the browser in TypeScript: the same documented behaviors, copy, configuration files, and test identifiers, with every behavior traced to the Playwright tests that prove it in Chromium, Firefox, WebKit, and a phone viewport.
+[RouteReady for Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) ports it to Kotlin and Jetpack Compose, with JVM, Compose, and Maestro tests.
+Each place where a platform genuinely differs is recorded there as a decision, so the three clients stay one product.
 
 > A small scope is not permission for a low standard. Size and quality are two different axes, and this repository shortens the first one on purpose while holding the second.
 
@@ -65,7 +81,10 @@ Each place where the browser genuinely differs is recorded there as a decision, 
 
 This is the part worth reading first, because it is the part most repositories leave in a chat window.
 
-Everything an agent needs in order to work here is a tracked file. [AGENTS.md](AGENTS.md) holds the product constraints, the engineering constitution, and the process rules for any agent, Codex and other tools included. [CLAUDE.md](CLAUDE.md) imports it and adds the Claude Code workspace. [docs/AI-WORKFLOW.md](docs/AI-WORKFLOW.md) explains how the pieces fit together.
+Everything an agent needs in order to work here is a tracked file.
+[AGENTS.md](AGENTS.md) holds the product constraints, the engineering constitution, and the process rules for any agent, Codex and other tools included.
+[CLAUDE.md](CLAUDE.md) imports it and adds the Claude Code workspace.
+[docs/AI-WORKFLOW.md](docs/AI-WORKFLOW.md) explains how the pieces fit together.
 
 | Layer | Count | What it does |
 |---|---|---|
@@ -79,23 +98,35 @@ Everything an agent needs in order to work here is a tracked file. [AGENTS.md](A
 
 ### Why this shape
 
-**Instructions live in Git, not in a conversation.** A rule stated in a chat is gone when the session ends, and the next session reinvents it. A rule in `AGENTS.md` is reviewable, diffable, and arrives with the repository.
+**Instructions live in Git, not in a conversation.** A rule stated in a chat is gone when the session ends, and the next session reinvents it.
+A rule in `AGENTS.md` is reviewable, diffable, and arrives with the repository.
 
-**One rulebook, whichever agent reads it.** `AGENTS.md` is the convention other coding agents read, and `CLAUDE.md` imports it rather than repeating it, so the two cannot drift. The enforcement is honest about its reach: hooks and permissions exist only in Claude Code, while `Scripts/verify.sh` fails a bad change no matter which agent made it ([D19](docs/PLAN.md#d19--one-instruction-file-for-every-agent)).
+**One rulebook, whichever agent reads it.** `AGENTS.md` is the convention other coding agents read, and `CLAUDE.md` imports it rather than repeating it, so the two cannot drift.
+The enforcement is honest about its reach: hooks and permissions exist only in Claude Code, while `Scripts/verify.sh` fails a bad change no matter which agent made it ([D19](docs/PLAN.md#d19--one-instruction-file-for-every-agent)).
 
-**Skills are split by task rather than concatenated.** The alternative is one instruction file that covers everything; a file long enough to cover everything is a file that gets skimmed. Four narrow skills load only where they apply, and the process rules say when: before moving a type, before touching `Package.swift`, before writing a package test, before touching the end-to-end suite.
+**Skills are split by task rather than concatenated.** The alternative is one instruction file that covers everything; a file long enough to cover everything is a file that gets skimmed.
+Four narrow skills load only where they apply, and the process rules say when: before moving a type, before touching `Package.swift`, before writing a package test, before touching the end-to-end suite.
 
-**The review agents do not write.** `architecture-guard` and `decision-auditor` report and stop. A reviewer that can also apply its own fixes hides what it found, and the finding is the valuable half. `decision-auditor` has read and search tools only; `architecture-guard` also has Bash, to run the guard scripts, so for it the limit is an instruction rather than a missing tool, and the documentation says so.
+**The review agents do not write.** `architecture-guard` and `decision-auditor` report and stop.
+A reviewer that can also apply its own fixes hides what it found, and the finding is the valuable half.
+`decision-auditor` has read and search tools only; `architecture-guard` also has Bash, to run the guard scripts, so for it the limit is an instruction rather than a missing tool, and the documentation says so.
 
-**The lint hook runs on `PostToolUse`, not `PreToolUse`.** By then the edit is already on disk, so the linter has a real file to read and autocorrection has something to correct. A pre-edit hook could only guess at the text that is about to be written.
+**The lint hook runs on `PostToolUse`, not `PreToolUse`.** By then the edit is already on disk, so the linter has a real file to read and autocorrection has something to correct.
+A pre-edit hook could only guess at the text that is about to be written.
 
-**The invariant guard runs on `Stop`, not per file.** Import direction, dependency cycles, and a view model that quietly acquires a repository are cross-file properties. A per-file hook cannot see them, so the expensive check runs once, when the work claims to be finished.
+**The invariant guard runs on `Stop`, not per file.** Import direction, dependency cycles, and a view model that quietly acquires a repository are cross-file properties.
+A per-file hook cannot see them, so the expensive check runs once, when the work claims to be finished.
 
-**Permissions deny publication, not inspection.** The agent may read, build, test, and stage. It may not commit, push, fetch over the network, or read secrets, and it prints a ready-to-paste command instead. This is decision [D14](docs/PLAN.md#d14--git-control), and it is enforced by [`.claude/settings.json`](.claude/settings.json) rather than by good intentions.
+**Permissions deny publication, not inspection.** The agent may read, build, test, and stage.
+It may not commit, push, fetch over the network, or read secrets, and it prints a ready-to-paste command instead.
+This is decision [D14](docs/PLAN.md#d14--git-control), and it is enforced by [`.claude/settings.json`](.claude/settings.json) rather than by good intentions.
 
-**A permission rule sees the start of a command; the guard sees all of it.** `git status && git commit`, `bash -c 'git push'`, and `git -C . commit` all begin with something allowed. [`guard-bash.py`](.claude/hooks/guard-bash.py) reads the whole line on `PreToolUse` and refuses the forbidden part wherever it sits. It is defence in depth for a cooperative agent, as decision [D18](docs/PLAN.md#d18--agent-guardrails-are-programs-with-tests) says, not a sandbox.
+**A permission rule sees the start of a command; the guard sees all of it.** `git status && git commit`, `bash -c 'git push'`, and `git -C . commit` all begin with something allowed.
+[`guard-bash.py`](.claude/hooks/guard-bash.py) reads the whole line on `PreToolUse` and refuses the forbidden part wherever it sits.
+It is defence in depth for a cooperative agent, as decision [D18](docs/PLAN.md#d18--agent-guardrails-are-programs-with-tests) says, not a sandbox.
 
-**Every hook has a test.** A hook that silently stops blocking is worse than none, because people keep trusting it. `Scripts/test-hooks.sh` sends each hook the payload Claude Code would send and checks the verdict, and the Bash guard proves 36 refusals and 22 allowed commands in its own `--self-test`.
+**Every hook has a test.** A hook that silently stops blocking is worse than none, because people keep trusting it.
+`Scripts/test-hooks.sh` sends each hook the payload Claude Code would send and checks the verdict, and the Bash guard proves 36 refusals and 22 allowed commands in its own `--self-test`.
 
 **Instructions are advisory; scripts are not.** This is why the next section exists: every rule the constitution states is also an executable check, because a rule nobody can run is a rule that drifts.
 
@@ -108,29 +139,36 @@ The simulator run repeats the three-test navigation-seam suite, so the distinct 
 
 The packages also declare macOS, so **64 of the 70 distinct tests run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, and the navigation seam.
 
-The remaining **six are UIKit adapter tests** that run on a simulator through `Scripts/test.sh --uikit`, because `UIKitNavigationRouter` and its navigation observer exist only where UIKit does and compile away on the host. Testing the seam with a fake proves the protocol; it cannot prove that the adapter installs its delegate, holds it against a weak reference, or reports the index of the screen now on top.
+The remaining **six are UIKit adapter tests** that run on a simulator through `Scripts/test.sh --uikit`, because `UIKitNavigationRouter` and its navigation observer exist only where UIKit does and compile away on the host.
+Testing the seam with a fake proves the protocol; it cannot prove that the adapter installs its delegate, holds it against a weak reference, or reports the index of the screen now on top.
 
-Above the unit tests sit **16 end-to-end scenarios** in [RouteReadyUITests](RouteReadyUITests), the one place where XCTest is still required, because Swift Testing does not cover UI automation. They address elements by accessibility identity rather than by screen copy, so wording changes cannot break them, and they are written in a step vocabulary so a scenario states what a courier does rather than which element is tapped.
+Above the unit tests sit **16 end-to-end scenarios** in [RouteReadyUITests](RouteReadyUITests), the one place where XCTest is still required, because Swift Testing does not cover UI automation.
+They address elements by accessibility identity rather than by screen copy, so wording changes cannot break them, and they are written in a step vocabulary so a scenario states what a courier does rather than which element is tapped.
 A sixteenth runs XCUITest's accessibility audit on every screen of the flow; its only ignored issue is contrast on disabled controls, which WCAG 1.4.3 exempts.
 
-They assert results rather than presence: an estimate is checked as a number, with its arithmetic beside it, and every disabled action is followed by the input that enables it. Three of them launch the app with a JSON configuration fixture, through a debug-only override ([D17](docs/PLAN.md#d17--configuration-override-for-automation)), to prove on screen that configuration can reorder steps, that a broken flow discards the whole configuration, and that configured bounds apply.
+They assert results rather than presence: an estimate is checked as a number, with its arithmetic beside it, and every disabled action is followed by the input that enables it.
+Three of them launch the app with a JSON configuration fixture, through a debug-only override ([D17](docs/PLAN.md#d17--configuration-override-for-automation)), to prove on screen that configuration can reorder steps, that a broken flow discards the whole configuration, and that configured bounds apply.
 
-Coverage percentage is not a target and is not measured. Instead, [TESTING.md](docs/TESTING.md#2-behavior-coverage) gives every product behavior an ID, B1 to B19, and names the tests that prove it, so a gap shows up as an empty cell.
+Coverage percentage is not a target and is not measured.
+Instead, [TESTING.md](docs/TESTING.md#2-behavior-coverage) gives every product behavior an ID, B1 to B19, and names the tests that prove it, so a gap shows up as an empty cell.
 
 ### Executable architecture rules
 
 [`Scripts/check-invariants.sh`](Scripts/check-invariants.sh) turns **11 invariants** into executable rules: import direction, a platform-free domain, view models that never own navigation or a repository, wire strings that stay inside the data layer, `Decimal` for fractional quantities, and the product prerequisites of the flow.
 
-It ships with `--self-test`, which builds a deliberately broken tree and asserts that **every one of the eleven rules actually fires**, then that a clean tree produces no findings. A guard nobody has tested is a green light that means nothing.
+It ships with `--self-test`, which builds a deliberately broken tree and asserts that **every one of the eleven rules actually fires**, then that a clean tree produces no findings.
+A guard nobody has tested is a green light that means nothing.
 
 An exception has to be visible: a suppression requires an `invariant:allow` marker on the exact line and a documented reason.
 
 ### The release gate
 
-[`Scripts/verify.sh`](Scripts/verify.sh) is the gate before any work is called done. It runs the hook self-test and the guard self-test, checks the real repository, runs strict SwiftLint, runs every package test, runs the UIKit adapter tests against a simulator, and builds the app for an iOS simulator.
+[`Scripts/verify.sh`](Scripts/verify.sh) is the gate before any work is called done.
+It runs the hook self-test and the guard self-test, checks the real repository, runs strict SwiftLint, runs every package test, runs the UIKit adapter tests against a simulator, and builds the app for an iOS simulator.
 Its last step sums the `Test run with N tests in M suites` lines from the test runs and fails when the total differs from the counts stated in this README.
 
-[`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about five minutes, because booting a simulator and driving the flow sixteen times costs that where the package tests cost milliseconds. Both scripts resolve a device through [`Scripts/simulator.sh`](Scripts/simulator.sh), which returns a UDID: a bare device name leaves the runtime to `xcodebuild`, which picks the newest installed iOS and then finds nothing when the named iPhone exists only on an older one.
+[`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about five minutes, because booting a simulator and driving the flow sixteen times costs that where the package tests cost milliseconds.
+Both scripts resolve a device through [`Scripts/simulator.sh`](Scripts/simulator.sh), which returns a UDID: a bare device name leaves the runtime to `xcodebuild`, which picks the newest installed iOS and then finds nothing when the named iPhone exists only on an older one.
 
 ### In continuous integration
 
@@ -181,23 +219,30 @@ Three local SwiftPM packages hold **six production targets**, so ownership and i
       └──▶ CourierDomain         no UI framework, no networking, no project target
 ```
 
-The direction is `CourierUI -> CourierDomain <- CourierData`, and `CourierUI` never imports `CourierData` or `AppComposition`. The full rule set is the [engineering constitution](docs/ARCHITECTURE.md), and all eleven rules are machine-checked.
+The direction is `CourierUI -> CourierDomain <- CourierData`, and `CourierUI` never imports `CourierData` or `AppComposition`.
+The full rule set is the [engineering constitution](docs/ARCHITECTURE.md), and all eleven rules are machine-checked.
 
 ### Runtime flow
 
-SwiftUI owns screen layout; UIKit owns navigation through `UINavigationController` and hosted SwiftUI screens. Screens never push or pop themselves: they report an outcome or a navigation request through a closure, and `OnboardingCoordinator` decides what happens, holding the whole stack vocabulary of `setRoot`, `push`, `pop`, and `popToRoot`.
+SwiftUI owns screen layout; UIKit owns navigation through `UINavigationController` and hosted SwiftUI screens.
+Screens never push or pop themselves: they report an outcome or a navigation request through a closure, and `OnboardingCoordinator` decides what happens, holding the whole stack vocabulary of `setRoot`, `push`, `pop`, and `popToRoot`.
 
-The coordinator guards every asynchronous load and every screen callback with a local identity, so a cancelled load or a callback from a screen the courier already left cannot replace the current state. A requested pop and a system Back converge on one path, because the coordinator rewinds its domain cursor from the visible stack index that UIKit reports rather than from the fact that a pop was requested.
+The coordinator guards every asynchronous load and every screen callback with a local identity, so a cancelled load or a callback from a screen the courier already left cannot replace the current state.
+A requested pop and a system Back converge on one path, because the coordinator rewinds its domain cursor from the visible stack index that UIKit reports rather than from the fact that a pop was requested.
 
 ### Server-driven configuration
 
-Two bundled JSON resources — a flow and a product configuration — are loaded concurrently, mapped, validated, and published as one `OnboardingDefinition`. The resources carry identifiers and numbers only, never display copy.
+Two bundled JSON resources — a flow and a product configuration — are loaded concurrently, mapped, validated, and published as one `OnboardingDefinition`.
+The resources carry identifiers and numbers only, never display copy.
 
-Validation is a client contract, not a formality: configuration may reorder the middle steps, but welcome stays first, the capacity summary stays last, equipment readiness cannot precede transport selection, and every supported step kind must appear exactly once. On any failure of any kind, both sections are replaced by one compiled-in fallback, so the app never runs on half a configuration. Details live in [CONFIGURATION.md](docs/CONFIGURATION.md) and the reasoning in [D5](docs/PLAN.md#d5--configuration-driven-flow) through [D7](docs/PLAN.md#d7--typed-option-identity).
+Validation is a client contract, not a formality: configuration may reorder the middle steps, but welcome stays first, the capacity summary stays last, equipment readiness cannot precede transport selection, and every supported step kind must appear exactly once.
+On any failure of any kind, both sections are replaced by one compiled-in fallback, so the app never runs on half a configuration.
+Details live in [CONFIGURATION.md](docs/CONFIGURATION.md) and the reasoning in [D5](docs/PLAN.md#d5--configuration-driven-flow) through [D7](docs/PLAN.md#d7--typed-option-identity).
 
 ## 📦 Application and stack
 
-A courier answers four questions — transport, required equipment, service area, and weekly availability — and receives an estimate in whole weekly stops. The result is a planning figure, not a promise of orders or earnings.
+A courier answers four questions — transport, required equipment, service area, and weekly availability — and receives an estimate in whole weekly stops.
+The result is a planning figure, not a promise of orders or earnings.
 Finishing the plan leads to a completion screen that restates the estimate, and Plan another week starts again with empty answers; nothing is stored between plans.
 
 | Item | Choice |
@@ -216,7 +261,18 @@ Finishing the plan leads to a completion screen that restates the estimate, and 
 
 ## 🚀 Running it
 
-Open `RouteReady.xcodeproj` and run the `RouteReady` scheme on an iOS 18 simulator, or use the scripts. Each block below is one command.
+You need a Mac with Xcode 16 or later and an iPhone simulator with iOS 18 or later; there are no packages to install.
+
+```bash
+git clone https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code.git
+```
+
+```bash
+open swiftui-uikit-server-driven-onboarding-claude-code/RouteReady.xcodeproj
+```
+
+Choose the `RouteReady` scheme and a simulator, then press Run.
+The scripts below run from the repository root, and each block is one command.
 
 Run every package test on the host, in milliseconds:
 
@@ -300,7 +356,8 @@ RouteReady/
 
 ## 📚 Documentation
 
-The README is a pointer. Every claim above is proved by one of these.
+The README is a pointer.
+Every claim above is proved by one of these.
 
 - **[docs/README.md](docs/README.md)** — the index: where to start, and what each document answers
 - **[PLAN.md](docs/PLAN.md)** — [decisions D1–D21](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
@@ -324,12 +381,13 @@ The README is a pointer. Every claim above is proved by one of these.
 | Invariants | 11, each proved detectable by `--self-test` |
 | [Deferred work](docs/PLAN.md#5-deferred-work) | 5 items open, each with a recorded revisit trigger |
 | [Product assumptions](docs/PLAN.md#6-product-assumptions) | 5 recorded |
-| Release | [v0.0.2](CHANGELOG.md); v0.0.1 stays the baseline for later ports of the app, such as [the web port](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) |
+| Release | [v0.0.2](CHANGELOG.md); it is the specification for [the web port](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) and [the Android port](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) |
 | Known gaps | Listed in [What is missing](#what-is-missing), not hidden |
 
 ### Deliberately out of scope
 
-Authentication, live networking, caching, persistence, mapping, background location, analytics, localization, and production forecasting. Each has a revisit trigger in [Deferred work](docs/PLAN.md#5-deferred-work); none is waiting on effort alone.
+Authentication, live networking, caching, persistence, mapping, background location, analytics, localization, and production forecasting.
+Each has a revisit trigger in [Deferred work](docs/PLAN.md#5-deferred-work); none is waiting on effort alone.
 Ukrainian localization has its own recorded decision, [D21](docs/PLAN.md#d21--ukrainian-localization-stays-deferred).
 
 ## 📄 License

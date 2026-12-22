@@ -7,6 +7,9 @@ import XCTest
 /// Screen-specific vocabulary belongs in a subclass, and the courier's wording belongs in `OnboardingSteps`.
 @MainActor
 class ScreenPage {
+    /// The margin `OnboardingScaffold` keeps on each side, restated because this target does not link `DesignSystem`.
+    static let horizontalMargin: CGFloat = 20
+
     let app: XCUIApplication
 
     private let screen: AccessibilityID.Screen
@@ -54,6 +57,11 @@ class ScreenPage {
     /// pushed off screen by large text is not.
     var isContinueReachable: Bool {
         primaryAction.isHittable
+    }
+
+    /// The actions this step offers, from top to bottom.
+    var actionFrames: [CGRect] {
+        [primaryAction, secondaryAction].filter(\.exists).map(\.frame)
     }
 
     /// Whether the step can scroll content that does not fit.
