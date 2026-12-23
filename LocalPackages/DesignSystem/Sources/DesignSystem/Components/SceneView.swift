@@ -126,7 +126,7 @@ public struct SceneView: View {
         .frame(height: 0)
     }
 
-    static func bubbleAngle(index: Int, count: Int) -> CGFloat {
+    nonisolated static func bubbleAngle(index: Int, count: Int) -> CGFloat {
         guard count > 1 else { return .pi / 2 }
         let edge = CGFloat.pi / 18
         return edge + CGFloat(index) * (.pi - 2 * edge) / CGFloat(count - 1)

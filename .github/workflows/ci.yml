@@ -46,6 +46,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # Both macos-15 images default to Xcode 16.4, whose test output has no suite counts for Scripts/verify.sh to compare with the README.
+      - name: Select Xcode 26.3 on macOS 15
+        if: ${{ startsWith(inputs.runner, 'macos-15') }}
+        run: echo "DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer" >> "$GITHUB_ENV"
+
       - name: Show the toolchain
         run: |
           echo "Runner: ${{ inputs.runner || 'macos-latest' }}"

@@ -27,11 +27,12 @@ Its job id is `gate`; its display name, which is also the status-check name a ru
 In order, the `gate` job:
 
 1. checks out the repository;
-2. prints the toolchain in **Show the toolchain**: `xcodebuild -version`, `swift --version`, and the first available iPhone simulators;
-3. installs SwiftLint 0.59.1 if the runner has another version, from the release's portable zip;
-4. runs `Scripts/verify.sh`;
-5. runs `Scripts/uitest.sh -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" -retry-tests-on-failure -test-iterations 2`, with `UITEST_DEVICE` set from the optional `device` input;
-6. uploads the result bundle as the `ui-test-results` artifact.
+2. on `macos-15` and `macos-15-intel` only, selects Xcode 26.3 instead of the image's default 16.4;
+3. prints the toolchain in **Show the toolchain**: `xcodebuild -version`, `swift --version`, and the first available iPhone simulators;
+4. installs SwiftLint 0.59.1 if the runner has another version, from the release's portable zip;
+5. runs `Scripts/verify.sh`;
+6. runs `Scripts/uitest.sh -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" -retry-tests-on-failure -test-iterations 2`, with `UITEST_DEVICE` set from the optional `device` input;
+7. uploads the result bundle as the `ui-test-results` artifact.
 
 ### Permissions, concurrency, and artifacts
 
@@ -66,6 +67,9 @@ gh workflow run ci.yml --ref main -f runner=macos-15
 
 The manual run's `runner` input offers `macos-latest` (the default), `macos-26`, `macos-15`, and `macos-15-intel`.
 The chosen image is in the run's title (`CI on macos-15`) and is printed by **Show the toolchain**, which also prints the Xcode and Swift versions that image provides.
+`macos-latest` and `macos-26` are the same image while GitHub points `macos-latest` at macOS 26, so only the macOS 15 images help when it is busy.
+On both of them the workflow selects Xcode 26.3, because the test output of the default Xcode 16.4 has no suite counts and the README check in `Scripts/verify.sh` cannot pass.
+Manual runs on one branch go one at a time: a second one stays `pending` until the first ends, so cancel the first to switch images.
 The status check is named **Gate** on every runner, so a ruleset never has to name the image.
 
 The `device` input names the simulator for the end-to-end suite.
