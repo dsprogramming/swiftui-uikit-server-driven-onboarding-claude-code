@@ -31,13 +31,13 @@ In order, the `gate` job:
 3. prints the toolchain in **Show the toolchain**: `xcodebuild -version`, `swift --version`, and the first available iPhone simulators;
 4. installs SwiftLint 0.59.1 if the runner has another version, from the release's portable zip;
 5. runs `Scripts/verify.sh`;
-6. runs `Scripts/uitest.sh -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" -retry-tests-on-failure -test-iterations 2`, with `UITEST_DEVICE` set from the optional `device` input;
+6. runs `Scripts/uitest.sh -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" -retry-tests-on-failure -test-iterations 2`, with `UITEST_DEVICE` set from the optional `device` input, or to iPhone 17 Pro on the macOS 15 images;
 7. uploads the result bundle as the `ui-test-results` artifact.
 
 ### Permissions, concurrency, and artifacts
 
 - The workflow sets `permissions: contents: read`; only the `release` job raises it to `contents: write` so it can create the GitHub release.
-- The gate's `timeout-minutes` is 90.
+- The gate's `timeout-minutes` is 120, because the whole gate takes about 66 minutes on `macos-15-intel`.
 - The concurrency group is `ci-${{ github.ref }}`, and `cancel-in-progress` is true only for pull requests.
 - The upload step runs whenever the workflow is not cancelled (`if: ${{ !cancelled() }}`), so a failed run keeps its bundle.
 - `ui-test-results` is the `.xcresult` bundle at `$RUNNER_TEMP/UITests.xcresult`, kept for 14 days; `if-no-files-found: ignore` skips the upload without failing the job when no bundle exists.
@@ -51,9 +51,10 @@ In order, the `gate` job:
 - `.github/dependabot.yml` asks Dependabot to check the `github-actions` ecosystem weekly.
 - When the runner's SwiftLint is not 0.59.1, the workflow downloads the portable zip and checks it against `SWIFTLINT_SHA256` with `shasum -a 256` before unpacking it; a mismatch fails the step.
 
-### Choosing a runner when `macos-latest` waits
+### Choosing a runner
 
-A push or pull request always uses `macos-latest`, so their results stay comparable, as D20 records.
+A push or pull request uses `macos-15-intel`, as D20 records.
+It is slower, about 66 minutes against 27 on `macos-latest`, but `macos-latest` often gives no machine within 15 minutes, and GitHub then cancels the run.
 Hosted macOS capacity is scarce and a job can wait in the queue; each runner image has its own queue.
 To use another image, cancel the queued run and start the workflow by hand, or use **Actions → CI → Run workflow** and pick the image:
 
@@ -62,18 +63,18 @@ gh run cancel <run-id>
 ```
 
 ```bash
-gh workflow run ci.yml --ref main -f runner=macos-15
+gh workflow run ci.yml --ref main -f runner=macos-latest
 ```
 
-The manual run's `runner` input offers `macos-latest` (the default), `macos-26`, `macos-15`, and `macos-15-intel`.
+The manual run's `runner` input offers `macos-15-intel` (the default), `macos-15`, `macos-26`, and `macos-latest`.
 The chosen image is in the run's title (`CI on macos-15`) and is printed by **Show the toolchain**, which also prints the Xcode and Swift versions that image provides.
-`macos-latest` and `macos-26` are the same image while GitHub points `macos-latest` at macOS 26, so only the macOS 15 images help when it is busy.
-On both of them the workflow selects Xcode 26.3, because the test output of the default Xcode 16.4 has no suite counts and the README check in `Scripts/verify.sh` cannot pass.
+`macos-latest` and `macos-26` are the same image while GitHub points `macos-latest` at macOS 26, so one does not help when the other is busy.
+On the macOS 15 images the workflow selects Xcode 26.3, because the test output of the default Xcode 16.4 has no suite counts and the README check in `Scripts/verify.sh` cannot pass.
 Manual runs on one branch go one at a time: a second one stays `pending` until the first ends, so cancel the first to switch images.
 The status check is named **Gate** on every runner, so a ruleset never has to name the image.
 
 The `device` input names the simulator for the end-to-end suite.
-Leave it empty to pick the first available iPhone, or pass a simulator name or UDID:
+Leave it empty for iPhone 17 Pro on the macOS 15 images and the first available iPhone on the others, or pass a simulator name or UDID:
 
 ```bash
 gh workflow run ci.yml --ref main -f runner=macos-15 -f device='iPhone 16 Pro'

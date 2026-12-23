@@ -97,6 +97,8 @@ They need macOS with Xcode; `Scripts/lint.sh` and `Scripts/verify.sh` also need 
 - The scripts in `Scripts/handbook` come from the Mobile Team Handbook: do not edit them here, take a newer version with `python3 Scripts/handbook/handbook.py update`.
 - Before a new branch run `python3 Scripts/handbook/git/chain.py`: the branch starts from the tip, and its PR targets the tip.
 - Inside a chain write `Related: #N`, not `Closes #N`; the chain is merged from the bottom with merge commits.
+- `python3 Scripts/handbook/git/chain.py --merge` merges the chain and asks a person before every change; an agent runs it only when the person asks for the merge.
+- `python3 Scripts/handbook/ci/runs.py` shows what CI is doing, `--watch` waits for it after a push, and `--report` explains a failure.
 
 ## Engineering constitution
 

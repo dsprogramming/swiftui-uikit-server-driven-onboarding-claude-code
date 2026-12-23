@@ -25,6 +25,8 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Changed
 
+- CI runs on `macos-15-intel` with Xcode 26.3 by default, because `macos-latest` often gives no machine; a manual run can still choose another image.
+- The handbook scripts are updated to 0.6.0: `Scripts/handbook/hb merge` merges the chain of pull requests with a question before every change, and `Scripts/handbook/hb ci` shows, waits for, and explains CI runs.
 - Every screen is restyled to design 5.0; copy, navigation, validation, and accessibility identifiers stay the same.
 - Return ends the input of weekly hours instead of adding a line.
 - In a window lower than 700 points two buttons share a line.

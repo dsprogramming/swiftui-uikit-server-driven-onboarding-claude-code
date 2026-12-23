@@ -2,7 +2,7 @@
 
 [handbook]
 # The folders to install; after changing the list run `handbook.py update`.
-modules = ["git"]
+modules = ["git", "ci"]
 folder = "Scripts/handbook"
 
 [project]

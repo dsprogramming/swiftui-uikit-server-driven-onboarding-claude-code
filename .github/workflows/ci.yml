@@ -1,7 +1,7 @@
 # Runs the same gates a person runs locally, on every change, and publishes a GitHub release for a version tag only after both pass.
 # Decision D20 in docs/PLAN.md records the design.
 name: CI
-run-name: CI on ${{ inputs.runner || 'macos-latest' }}
+run-name: CI on ${{ inputs.runner || 'macos-15-intel' }}
 
 on:
   push:
@@ -13,14 +13,14 @@ on:
       runner:
         description: "macOS runner; pick another image when the default one waits in the queue"
         type: choice
-        default: macos-latest
+        default: macos-15-intel
         options:
-          - macos-latest
-          - macos-26
-          - macos-15
           - macos-15-intel
+          - macos-15
+          - macos-26
+          - macos-latest
       device:
-        description: "Simulator for the end-to-end suite, by name; empty picks the first available iPhone"
+        description: "Simulator for the end-to-end suite, by name; empty picks iPhone 17 Pro on macOS 15 and the first available iPhone elsewhere"
         required: false
         default: ""
 
@@ -32,28 +32,29 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
+  RUNNER_IMAGE: ${{ inputs.runner || 'macos-15-intel' }}
   SWIFTLINT_VERSION: "0.59.1"
   SWIFTLINT_SHA256: "58f9be8a4677900c945e2c618168223f4dd620a0cc65c9ccc5ea0f70433e89c1"
 
 jobs:
   # One job on one macOS runner: hosted macOS capacity is scarce, and a second job would wait in the queue a second time.
   # The steps still run in order, so the end-to-end suite starts only after Scripts/verify.sh passes.
-  # A push or a pull request always uses macos-latest; a manual run may pick another image, which has its own queue.
+  # A push or a pull request uses macos-15-intel, because macos-latest often gives no machine at all; a manual run may pick another image, which has its own queue.
   gate:
     name: Gate
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
-    timeout-minutes: 90
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       # Both macos-15 images default to Xcode 16.4, whose test output has no suite counts for Scripts/verify.sh to compare with the README.
       - name: Select Xcode 26.3 on macOS 15
-        if: ${{ startsWith(inputs.runner, 'macos-15') }}
+        if: ${{ startsWith(env.RUNNER_IMAGE, 'macos-15') }}
         run: echo "DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer" >> "$GITHUB_ENV"
 
       - name: Show the toolchain
         run: |
-          echo "Runner: ${{ inputs.runner || 'macos-latest' }}"
+          echo "Runner: $RUNNER_IMAGE"
           xcodebuild -version
           swift --version
           xcrun simctl list devices available | grep iPhone | head -5
@@ -72,7 +73,8 @@ jobs:
 
       - name: Scripts/uitest.sh
         env:
-          UITEST_DEVICE: ${{ inputs.device }}
+          # The first iPhone on the macOS 15 images has iOS 18.5; a named one keeps the suite on iOS 26, as on macos-latest.
+          UITEST_DEVICE: ${{ inputs.device || (startsWith(env.RUNNER_IMAGE, 'macos-15') && 'iPhone 17 Pro') || '' }}
         run: |
           Scripts/uitest.sh \
             -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
