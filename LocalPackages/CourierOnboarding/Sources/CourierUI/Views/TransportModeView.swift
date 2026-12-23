@@ -1,4 +1,5 @@
 import CourierDomain
+import DesignSystem
 import SwiftUI
 
 struct TransportModeView: View {
@@ -9,8 +10,10 @@ struct TransportModeView: View {
             screen: .transportMode,
             title: "Choose your transport",
             subtitle: "Select the option you expect to use for most deliveries.",
+            scene: viewModel.selected?.scene ?? .parcel(with: []),
             viewModel: viewModel,
-            label: \.title
+            label: \.title,
+            icon: \.icon
         )
     }
 }

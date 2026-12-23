@@ -9,7 +9,8 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../CourierOnboarding"),
-        .package(path: "../AppToolkit")
+        .package(path: "../AppToolkit"),
+        .package(path: "../DesignSystem")
     ],
     targets: [
         .target(
@@ -18,7 +19,8 @@ let package = Package(
                 .product(name: "CourierDomain", package: "CourierOnboarding"),
                 .product(name: "CourierData", package: "CourierOnboarding"),
                 .product(name: "CourierUI", package: "CourierOnboarding"),
-                .product(name: "AppNavigation", package: "AppToolkit")
+                .product(name: "AppNavigation", package: "AppToolkit"),
+                .product(name: "DesignSystem", package: "DesignSystem")
             ]
         ),
         .testTarget(

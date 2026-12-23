@@ -13,6 +13,7 @@ RouteReady/
 ├── RouteReady/
 └── LocalPackages/
     ├── AppToolkit/
+    ├── DesignSystem/
     ├── CourierOnboarding/
     └── AppComposition/
 ```
@@ -49,7 +50,7 @@ Prefer one primary production type per file. Keep private implementation helpers
 | `CourierDomain` | none |
 | `CourierData` | `CourierDomain` |
 | `CourierUI` | `CourierDomain`, `AppNavigation`, `DesignSystem` |
-| `AppComposition` | `CourierDomain`, `CourierData`, `CourierUI`, `AppNavigation` |
+| `AppComposition` | `CourierDomain`, `CourierData`, `CourierUI`, `AppNavigation`, `DesignSystem` |
 
 `CourierUI` must never gain `CourierData`; the composition target provides concrete dependencies.
 
@@ -57,17 +58,20 @@ Prefer one primary production type per file. Keep private implementation helpers
 
 `CourierData` processes `Sources/CourierData/Resources`. `flow.json` and `config.json` are accessed through `Bundle.module`. The fallback remains compiled Swift so a missing resource cannot make fallback unavailable.
 
+`DesignSystem` processes `Sources/DesignSystem/Resources`, which holds its asset catalog. The app icon, accent colour, and launch artwork stay in the app target, because the system reads them from the main bundle.
+
 ## App target
 
 - Product name and shared scheme: `RouteReady`.
 - Bundle identifier: `io.routeready.mobile`.
 - App target dependency: `AppComposition` only.
-- App files are limited to `AppDelegate`, `SceneDelegate`, `Info.plist`, and assets.
+- App files are limited to `AppDelegate`, `SceneDelegate`, `Info.plist`, `LaunchScreen.storyboard`, and assets.
 - `Info.plist` stays excluded from synchronized source compilation because it is passed through `INFOPLIST_FILE`.
 
 ## Tests
 
 - `AppNavigationTests` belongs to `AppToolkit`.
+- `DesignSystemTests` belongs to `DesignSystem`.
 - `CourierOnboardingTests` belongs to `CourierOnboarding`.
 - `AppCompositionTests` belongs to `AppComposition`.
 - Test helpers stay in the test target that consumes them.

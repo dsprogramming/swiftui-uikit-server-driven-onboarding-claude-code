@@ -12,16 +12,16 @@ Behavior at architectural and product boundaries is.
 
 | Layer | Framework | Where | How it runs | Size |
 |---|---|---|---|---|
-| Domain, data, and UI logic | Swift Testing | `LocalPackages/*/Tests`, host | `Scripts/test.sh`, in milliseconds | 64 tests in 14 suites |
+| Domain, data, UI logic, and design tokens | Swift Testing | `LocalPackages/*/Tests`, host | `Scripts/test.sh`, in milliseconds | 82 tests in 18 suites |
 | UIKit navigation adapter | Swift Testing | `AppToolkit/Tests/AppNavigationTests`, behind `#if canImport(UIKit)` | `Scripts/test.sh --uikit`, on a simulator | 6 tests in 1 suite |
-| End-to-end flow | XCUITest (XCTest) | `RouteReadyUITests` | `Scripts/uitest.sh`, on a simulator, a few minutes | 16 scenarios |
-| Architecture and product invariants | Shell | `Scripts/check-invariants.sh` | `--self-test`, then the real tree | 11 invariants |
+| End-to-end flow | XCUITest (XCTest) | `RouteReadyUITests` | `Scripts/uitest.sh`, on a simulator, a few minutes | 18 scenarios |
+| Architecture and product invariants | Shell | `Scripts/check-invariants.sh` | `--self-test`, then the real tree | 12 invariants |
 | Claude Code hooks | Shell and Python | `Scripts/test-hooks.sh`, `guard-bash.py --self-test` | First step of `Scripts/verify.sh` | 13 checks, 58 guard cases |
 
 `Scripts/verify.sh` runs every layer except the end-to-end suite, which is a release gate because it costs minutes rather than seconds.
 It is also required after any change to a screen, an accessibility identifier, the coordinator, or a configuration fixture.
 The last step of `Scripts/verify.sh` sums the `Test run with N tests in M suites` lines from `Scripts/test.sh --uikit --app` and fails when the total differs from the counts in `README.md`.
-The simulator run executes the three-test navigation-seam suite again, so the sum is 73 tests in 16 suites while the distinct set is 70 tests across 15 suites.
+The simulator run executes the three-test navigation-seam suite again, so the sum is 97 tests in 21 suites while the distinct set is 94 tests across 20 suites.
 
 ## 2. Behavior coverage
 
@@ -44,11 +44,13 @@ A port of the app to another platform implements the same behaviors and adds its
 | B12 | A repeated callback, or one from a screen the courier has left, cannot advance or navigate | Coordinator: five stale-work tests; Completion: *the summary it replaced can neither finish nor navigate* | — |
 | B13 | Finishing the summary replaces the whole stack with the completion screen, which states the estimate and offers no way back, and reports the session to the owner once | Completion: *Finishing the summary replaces the whole stack*, *The root index the router reports for the completion screen does not rewind* | `testFinishingSetupShowsTheCompletedPlan` |
 | B14 | Planning another week starts at Welcome with no answers, once per tap, and not at all after the coordinator stops | Flow: *Restarting returns to the first step and discards every answer*; Completion: three tests | `testPlanningAnotherWeekStartsWithNoAnswers` |
-| B15 | Every screen scrolls instead of compressing, and keeps its action reachable, at accessibility text sizes | — | `testEveryStepStaysUsableAtAccessibilityTextSizes` |
+| B15 | Every screen scrolls instead of compressing, and every option and the action stay within reach, at accessibility text sizes and with a long list from the configuration | — | `testEveryStepStaysUsableAtAccessibilityTextSizes`, `testALongListFromTheConfigurationScrollsUnderAPinnedContinue` |
 | B16 | Counted copy uses the singular for exactly one | Counted summary copy: parameterized test | — |
 | B17 | The UIKit adapter replaces, pushes, and pops the real stack and reports the index on top | Navigation seam: three tests; UIKit adapter: six tests on a simulator | Exercised by every scenario |
 | B18 | Only a debug build lets the launch environment replace a configuration section, and the replacement goes through the same validation | Environment override: four tests; Composition: *A debug build lets automation replace a configuration section* | Every fixture scenario |
 | B19 | Every screen passes the system accessibility audit: contrast, Dynamic Type, clipped text, element descriptions, traits, and hit regions | — | `testEveryScreenPassesTheAccessibilityAudit` |
+| B20 | Every colour, text style, icon, and illustration matches the design specification in both appearances, and every text pair keeps a 4.5:1 contrast | Colour tokens: four tests; Typography and sizes: four tests; Icons and illustrations: three tests | Contrast through B19 |
+| B21 | The window decides the arrangement of a screen, whether its picture fits, and whether its buttons stay fixed, and a window that changes size keeps the step and the answers | Screen layout: eleven tests; Screen artwork: two tests | `testTurningTheDeviceKeepsTheStepAndItsAnswer`, on an iPad; on an upright iPhone it proves only that nothing is lost |
 
 A dash means the behavior is fully decided below the user interface, so an end-to-end scenario would repeat a package test at a hundred times the cost.
 
@@ -74,7 +76,7 @@ A scenario reads as what a courier does, steps implement that vocabulary against
 
 ```text
 RouteReadyUITests/
-├── Tests/      16 scenarios, no element query
+├── Tests/      18 scenarios, no element query
 ├── Steps/      the courier's vocabulary and the expectations a scenario states
 ├── Pages/      one type per screen
 ├── Base/       ScreenPage, OnboardingUITestCase, ConfigurationFixture
@@ -90,6 +92,7 @@ A scenario that needs a different configuration launches with one of the files i
 | `flow-area-first.json` | flow | Service area before transport | B2 |
 | `flow-unsupported-version.json` | flow | Contract version 2, which the client rejects | B4, together with `config-narrow-hours.json`, to prove the valid section is discarded too |
 | `config-narrow-hours.json` | config | At most 10 hours, one equipment item each, every coefficient 1 | B9, B10 |
+| `config-long-list.json` | config | Every equipment item the app knows for a bicycle, every coefficient 1 | B15 |
 
 The scenario places the file's text in the launch environment under `ROUTEREADY_RESOURCE_FLOW` or `ROUTEREADY_RESOURCE_CONFIG`.
 `AppComposition` installs `EnvironmentOverrideResourceLoader` in debug builds only, so a release build cannot be steered by a launch setting.
@@ -104,6 +107,13 @@ The fixtures are plain configuration documents with no Swift in them, so another
 - An unavailable action, then the input that makes it available, so a broken control cannot pass as a correctly disabled one.
 - A rejected value, then an accepted one on the same step, so a field that ignores input cannot pass as one that validates it.
 - That every screen passes `try app.performAccessibilityAudit()`. The only issue ignored is contrast on a disabled control, which WCAG 1.4.3 exempts; it is dismissed in the issue handler with that reason, not by turning an audit type off.
+- That text cut by the edge of the scrolling content passes too: the audit judges a picture of the screen and misreads half a row, so the scenario scrolls the text into view and audits it whole.
+
+### Rows that are off the screen
+
+A row stays in the element hierarchy while it is off the screen, so a query finds it whether or not a courier can see it.
+`ScreenPage.reveal` scrolls until the whole row is visible, and the pages call it before they tap a row.
+The content is a plain stack, so this works for every row; a lazy list would create a row only near the screen, and `reveal` would then have to scroll before it can find one.
 
 The whole-flow scenario also checks the layout: on every step up to the summary, each action spans the width between equal margins.
 

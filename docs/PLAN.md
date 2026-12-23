@@ -6,11 +6,11 @@ This document records the current design so future changes do not silently repla
 
 ### D1 — Platform and language
 
-Use Swift 6 and target iOS 18+. Package manifests also declare macOS 15 so platform-independent targets can run through `swift test` on the host.
+Use Swift 6 and target iOS 18+ on iPhone and iPad. Package manifests also declare macOS 15 so platform-independent targets can run through `swift test` on the host.
 
 ### D2 — Package ownership
 
-Use three local packages: `AppToolkit`, `CourierOnboarding`, and `AppComposition`. Their six production targets make ownership and import direction compiler-visible.
+Use four local packages: `AppToolkit`, `DesignSystem`, `CourierOnboarding`, and `AppComposition`. Their six production targets make ownership and import direction compiler-visible.
 
 ### D3 — Navigation
 
@@ -74,7 +74,7 @@ Drive the six-step flow through XCUITest in a `RouteReadyUITests` target, replac
 
 The suite addresses the elements by structural accessibility identity rather than by screen copy, so wording changes and TD3 localization cannot break it. Those identities live in `AccessibilityID` inside `CourierUI`, which the test target links so one declaration serves both sides.
 
-It stays out of `Scripts/verify.sh` and runs through `Scripts/uitest.sh`, because booting a simulator and driving the flow costs minutes (about five for the current sixteen scenarios) against milliseconds for the package tests. Swift Testing does not cover UI automation, so this is the one place where XCTest remains the right tool.
+It stays out of `Scripts/verify.sh` and runs through `Scripts/uitest.sh`, because booting a simulator and driving the flow costs minutes (about five for the current eighteen scenarios) against milliseconds for the package tests. Swift Testing does not cover UI automation, so this is the one place where XCTest remains the right tool.
 
 The script addresses the simulator by UDID rather than by name. A bare name leaves the runtime to `xcodebuild`, which resolves it as the newest installed iOS and then fails to find the device when the named iPhone exists only on an older one. `UITEST_DEVICE` still accepts either a name or a UDID, and a name is resolved against the available list before the destination is built.
 
@@ -153,6 +153,33 @@ Ukrainian localization stays deferred as TD3. Its trigger is now the first gover
 When the trigger fires, the work is a String Catalog with `en` and `uk` and configuration copy keyed by language; the structural accessibility identifiers already keep the UI suite independent of copy.
 
 Rejected alternative: starting localization now, without a second locale or a translation owner to validate the copy.
+
+### D22 — The design system is its own package
+
+`LocalPackages/DesignSystem` owns every colour, text style, distance, size, icon, and illustration of design 5.0, together with the components built from them.
+It was a target inside `AppToolkit`; it is now a package of its own, because it changes with the design rather than with navigation, and because ports of the app read it as the specification of the appearance.
+
+Token names are the names of the design specification, and tests pin their values, so a port can compare itself with a tagged version.
+Screens may not state a style value of their own, and INV-12 fails a change that does.
+
+Back stays the system control, styled rather than redrawn, so its gesture, menu, and accessibility keep working.
+An illustration appears only while the whole content fits beside it, so a small screen or large text loses decoration before it loses content.
+
+Rejected alternatives: keeping the target inside `AppToolkit` would tie two unrelated reasons to change; generating the tokens from JSON would add a build step for values that change once per design.
+
+### D23 — The window decides the layout
+
+RouteReady runs on iPhone, iPhone Duo, and iPad with one view per screen.
+`ScreenLayout` chooses one of four arrangements from the size class and the window, and `OnboardingScaffold` is the only place that applies it.
+The device model and the orientation are never asked about, so a resized window, an unfolded phone, and a future port to a tablet or a desktop browser follow the same rule.
+
+The content keeps its identity in every arrangement, so folding or turning the device loses neither the text being typed nor its focus.
+Pictures for wide windows are assembled from vector parts, because one drawing cannot fit every shape.
+The number keyboard is the one place that reads the device kind, because the popover of the iPad number pad depends on the device rather than on the window.
+
+The fold is read through an API of iOS 27.1 behind a compiler check, so the project still builds with an older Xcode.
+
+Rejected alternatives: separate iPad screens would duplicate every step; stretching the phone column would leave a tablet mostly empty.
 
 ## 2. Configuration contract
 

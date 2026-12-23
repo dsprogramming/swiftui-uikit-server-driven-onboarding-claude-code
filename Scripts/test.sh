@@ -55,7 +55,7 @@ run_uikit_tests() {
 
 	echo "Testing the UIKit adapter on $(describe_device "$udid") [$udid]"
 	if (cd "$ROOT/LocalPackages/AppToolkit" && xcodebuild test \
-		-scheme AppToolkit-Package \
+		-scheme AppToolkit \
 		-destination "platform=iOS Simulator,id=$udid"); then
 		echo "Passed: UIKit adapter"
 	else

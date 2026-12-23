@@ -32,15 +32,41 @@ final class AccessibilityAuditTests: OnboardingUITestCase {
 
 private extension AccessibilityAuditTests {
     /// Waits for the screen, then runs the system audit against the app's visible interface.
+    ///
+    /// The audit measures contrast on a picture of the screen, so it misjudges text cut by the edge of the scrolling content.
+    /// Such text is not excused: it is scrolled into view whole and audited again, once for each text.
     func audit(_ screen: AccessibilityID.Screen, file: StaticString = #filePath, line: UInt = #line) throws {
-        ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
+        let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
+        var auditedWhole: Set<String> = []
+        var waiting = try auditVisiblePart(of: page, screen)
+        while let label = waiting.first {
+            let text = app.staticTexts[label].firstMatch
+            let element = page.option(containing: text) ?? text
+            XCTAssertTrue(page.reveal(element), "\"\(label)\" cannot be scrolled into view", file: file, line: line)
+            // Scrolling to one text can cut another, which then waits for its own turn unless it already had one.
+            let cut = try auditVisiblePart(of: page, screen)
+            XCTAssertFalse(cut.contains(label), "\"\(label)\" was not audited whole", file: file, line: line)
+            auditedWhole.insert(label)
+            waiting = waiting.union(cut).subtracting(auditedWhole)
+        }
+    }
+
+    /// Returns the labels of the texts that were cut by the edge and still need an audit.
+    func auditVisiblePart(of page: ScreenPage, _ screen: AccessibilityID.Screen) throws -> Set<String> {
+        var cutTexts: Set<String> = []
         try app.performAccessibilityAudit { issue in
             // The audit's own failure names only the issue type, so the element is written to the log, which makes a CI failure traceable to a control.
             let element = issue.element.map { "\($0.elementType) \"\($0.label)\" enabled=\($0.isEnabled)" } ?? "no element"
             print("Accessibility audit on \(screen): \(issue.compactDescription) — \(element)")
+            guard issue.auditType == .contrast, let control = issue.element else { return false }
             // Continue is deliberately disabled until the step has a valid selection. WCAG 1.4.3
             // has no contrast requirement for inactive controls, so its muted label is a false positive.
-            return issue.auditType == .contrast && issue.element?.isEnabled == false
+            guard control.isEnabled else { return true }
+            let whole = page.option(containing: control) ?? control
+            guard control.elementType == .staticText, !page.isWhollyVisible(whole) else { return false }
+            cutTexts.insert(control.label)
+            return true
         }
+        return cutTexts
     }
 }

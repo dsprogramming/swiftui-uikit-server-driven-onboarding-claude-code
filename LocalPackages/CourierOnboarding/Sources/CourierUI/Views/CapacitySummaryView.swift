@@ -27,42 +27,39 @@ public struct CapacitySummaryView: View {
         OnboardingScaffold(
             screen: .capacitySummary,
             title: "Your delivery plan",
-            subtitle: "A simple operating estimate based on the choices in this setup."
+            subtitle: "A simple operating estimate based on the choices in this setup.",
+            scene: .parcel(with: []),
+            density: .tight
         ) {
-            VStack(alignment: .leading, spacing: Spacing.section) {
-                VStack(alignment: .leading, spacing: Spacing.tight) {
-                    Text("Estimated weekly capacity")
-                        .font(.subheadline)
-                        .foregroundStyle(AccessibleColor.secondaryText)
+            VStack(alignment: .leading, spacing: Spacing.betweenSections) {
+                HighlightCard(caption: "Estimated weekly capacity", illustration: .parcel) {
                     Text(estimate.estimatedStops.counted(singular: "stop", plural: "stops"))
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
                         .accessibilityIdentifier(AccessibilityID.capacityEstimate)
                 }
-                Divider()
-                summaryRow("Transport", input.transportMode.title)
-                summaryRow("Equipment", "\(equipmentReadiness.confirmedItems.count.counted(singular: "item", plural: "items")) ready")
-                summaryRow("Area", input.serviceArea.title)
-                summaryRow("Availability", "\(input.weeklyHours.value.plainText) hours / week")
-                Text("This planning estimate is not a guarantee. Actual capacity varies with demand, distance, traffic, and pickup times.")
-                    .font(.footnote)
-                    .foregroundStyle(AccessibleColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                InfoCard {
+                    VStack(spacing: 0) {
+                        SummaryRow(label: "Transport", value: input.transportMode.title, icon: input.transportMode.icon)
+                        SummaryRow(label: "Equipment", value: equipmentSummary, icon: .bag)
+                        SummaryRow(label: "Area", value: input.serviceArea.title, icon: input.serviceArea.icon)
+                        SummaryRow(label: "Availability", value: input.weeklyHours.summary, icon: .clock, showsDivider: false)
+                    }
+                }
+                NoteText(guaranteeNote)
             }
         } footer: {
-            VStack(spacing: Spacing.element) {
-                PrimaryButton(title: "Finish setup", action: onFinish)
-                    .accessibilityIdentifier(AccessibilityID.primaryAction)
-                SecondaryButton(title: "Start over", action: onStartOver)
-                    .accessibilityIdentifier(AccessibilityID.secondaryAction)
-            }
+            PrimaryButton(title: "Finish setup", action: onFinish)
+                .accessibilityIdentifier(AccessibilityID.primaryAction)
+            SecondaryButton(title: "Start over", action: onStartOver)
+                .accessibilityIdentifier(AccessibilityID.secondaryAction)
         }
     }
 
-    private func summaryRow(_ label: String, _ value: String) -> some View {
-        HStack {
-            Text(label).foregroundStyle(AccessibleColor.secondaryText)
-            Spacer()
-            Text(value).fontWeight(.semibold)
-        }
+    private let guaranteeNote = """
+        This planning estimate is not a guarantee. \
+        Actual capacity varies with demand, distance, traffic, and pickup times.
+        """
+
+    private var equipmentSummary: String {
+        "\(equipmentReadiness.confirmedItems.count.counted(singular: "item", plural: "items")) ready"
     }
 }

@@ -61,7 +61,7 @@ check_all() {
 	local data="$root/LocalPackages/CourierOnboarding/Sources/CourierData"
 	local ui="$root/LocalPackages/CourierOnboarding/Sources/CourierUI"
 	local navigation="$root/LocalPackages/AppToolkit/Sources/AppNavigation"
-	local design="$root/LocalPackages/AppToolkit/Sources/DesignSystem"
+	local design="$root/LocalPackages/DesignSystem/Sources/DesignSystem"
 	local composition="$root/LocalPackages/AppComposition/Sources/AppComposition"
 	local app="$root/RouteReady"
 
@@ -171,6 +171,10 @@ check_all() {
 				"URL package dependency declared; update the recorded decision before introducing one"
 		done < <(grep -rn --include='Package.swift' '\.package(url:' "$root/LocalPackages" 2>/dev/null)
 	fi
+
+	# INV-12: Screens take every colour, font, size, and image from DesignSystem.
+	scan_swift "$ui" '(Color[.(]|\.font\(|\.system\(size|systemName:|systemImage:|\.(foregroundStyle|foregroundColor|tint|background|fill|stroke)\(\.[a-z]|(cornerRadius|lineWidth|spacing|[wW]idth|[hH]eight|minLength): *-?[0-9]*[1-9]|\.(padding|offset)\([^)]*[0-9])' \
+		"INV-12" "screens must use DesignSystem tokens and components instead of their own style values"
 }
 
 self_test() {
@@ -181,7 +185,7 @@ self_test() {
 	mkdir -p "$courier/CourierDomain/Flow" "$courier/CourierDomain/Models"
 	mkdir -p "$courier/CourierData" "$courier/CourierUI"
 	mkdir -p "$tmp/LocalPackages/AppToolkit/Sources/AppNavigation"
-	mkdir -p "$tmp/LocalPackages/AppToolkit/Sources/DesignSystem"
+	mkdir -p "$tmp/LocalPackages/DesignSystem/Sources/DesignSystem"
 	mkdir -p "$tmp/LocalPackages/AppComposition/Sources/AppComposition" "$tmp/RouteReady"
 
 	cat >"$courier/CourierDomain/Bad.swift" <<-'EOF'
@@ -218,10 +222,13 @@ self_test() {
 		    let session: OnboardingSession
 		}
 	EOF
+	cat >"$courier/CourierUI/BadView.swift" <<-'EOF'
+		let title = Text("Plan").padding(20)
+	EOF
 	cat >"$tmp/LocalPackages/AppToolkit/Sources/AppNavigation/Bad.swift" <<-'EOF'
 		import CourierUI
 	EOF
-	cat >"$tmp/LocalPackages/AppToolkit/Sources/DesignSystem/Bad.swift" <<-'EOF'
+	cat >"$tmp/LocalPackages/DesignSystem/Sources/DesignSystem/Bad.swift" <<-'EOF'
 		import UIKit
 	EOF
 	cat >"$tmp/RouteReady/Bad.swift" <<-'EOF'
@@ -236,7 +243,7 @@ self_test() {
 	FINDINGS=0
 	output=$(check_all "$tmp" 2>&1)
 
-	local expected="INV-1 INV-2 INV-3 INV-4 INV-5 INV-6 INV-7 INV-8 INV-9 INV-10 INV-11"
+	local expected="INV-1 INV-2 INV-3 INV-4 INV-5 INV-6 INV-7 INV-8 INV-9 INV-10 INV-11 INV-12"
 	local failed=0
 	local invariant
 	for invariant in $expected; do

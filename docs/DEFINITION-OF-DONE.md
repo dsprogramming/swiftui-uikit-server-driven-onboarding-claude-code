@@ -6,6 +6,7 @@
 - [ ] `Scripts/verify.sh` exits successfully.
 - [ ] README test counts match `verify.sh`.
 - [ ] The accessibility audit passes on every screen.
+- [ ] A changed screen is checked in all four arrangements: a phone, an iPhone SE, an iPad in both orientations, and an iPhone Duo closed, partly folded, and open.
 - [ ] Architecture invariants and product-flow dependencies hold.
 - [ ] Changed behavior has tests at the narrowest useful boundary.
 - [ ] Documentation reflects changed contracts, decisions, and deferred work.
@@ -22,7 +23,7 @@
 
 - [ ] `AppNavigation` defines the router and coordinator seams.
 - [ ] UIKit navigation reports the visible stack index after system Back navigation.
-- [ ] `DesignSystem` contains reusable presentation primitives only.
+- [ ] `DesignSystem` is its own package, holds every style value once, and its tests pin them.
 - [ ] Navigation behavior is covered without requiring a simulator.
 - [ ] The UIKit router adapter and its navigation observer are covered on a simulator through `Scripts/test.sh --uikit`.
 

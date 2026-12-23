@@ -30,6 +30,7 @@ RouteReadyUITests/
 
 - Elements are found by `AccessibilityID` from `CourierUI`, never by display copy, so wording changes and localization cannot break the suite.
 - A new screen adds a case to `AccessibilityID.Screen` and passes it to `OnboardingScaffold`; the title carries the identifier.
+- A page calls `reveal` before it taps a row, because a row can be below the edge of the screen on a small phone, at a large text size, or in a long list.
 - Selectable rows are addressed by position, because configuration decides which options exist; scenarios name the position through `BundledOption`.
 
 ## Configuration

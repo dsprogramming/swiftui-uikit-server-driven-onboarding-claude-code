@@ -15,9 +15,9 @@
 [![iOS](https://img.shields.io/badge/iOS-18%2B-lightgrey?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![UI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20UIKit%20navigation-1575F9)](#-architecture)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agent%20config%20in%20git-D97757)](#-ai-assisted-development-infrastructure)
-[![Tests](https://img.shields.io/badge/Swift%20Testing-73%20tests-green)](#tests-where-the-risk-is)
-[![Invariants](https://img.shields.io/badge/invariants-11%20self--tested-success)](#executable-architecture-rules)
-[![Decisions](https://img.shields.io/badge/recorded%20decisions-21-7B5EA7)](docs/PLAN.md#1-decisions)
+[![Tests](https://img.shields.io/badge/Swift%20Testing-97%20tests-green)](#tests-where-the-risk-is)
+[![Invariants](https://img.shields.io/badge/invariants-12%20self--tested-success)](#executable-architecture-rules)
+[![Decisions](https://img.shields.io/badge/recorded%20decisions-23-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Config contract](https://img.shields.io/badge/config%20contract-v1-blue)](docs/CONFIGURATION.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-application-and-stack)
 [![Version](https://img.shields.io/badge/version-0.0.2-blue)](CHANGELOG.md)
@@ -31,6 +31,16 @@
 | Transport | Equipment | Weekly hours | The plan |
 |:---:|:---:|:---:|:---:|
 | <img src="docs/images/transport.png" width="190" alt="Transport step with Bicycle selected"> | <img src="docs/images/equipment.png" width="190" alt="Equipment step with all four bicycle items confirmed"> | <img src="docs/images/weekly-hours.png" width="190" alt="Weekly availability step with 20 hours entered"> | <img src="docs/images/summary.png" width="190" alt="Delivery plan showing an estimate of 48 stops for a bicycle in the city center"> |
+
+| Welcome | Service area | Ready | The plan, dark |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/images/welcome.png" width="190" alt="Welcome step with the parcel illustration"> | <img src="docs/images/service-area.png" width="190" alt="Service area step with City center selected"> | <img src="docs/images/complete.png" width="190" alt="Completion screen restating a weekly target of 48 stops"> | <img src="docs/images/summary-dark.png" width="190" alt="The delivery plan in the dark appearance"> |
+
+| iPad, landscape | iPad, portrait | iPhone Duo, open |
+|:---:|:---:|:---:|
+| <img src="docs/images/ipad-landscape.png" width="300" alt="Transport step on an iPad: the car on the left, the choices on the right"> | <img src="docs/images/ipad-portrait.png" width="170" alt="Equipment step on an upright iPad: the picture above the items"> | <img src="docs/images/duo-open.png" width="300" alt="Equipment step on an open iPhone Duo"> |
+
+The window decides the layout, as the [design section](docs/design/README.md) describes.
 
 <!-- TOC -->
 ## 📑 Contents
@@ -88,7 +98,7 @@ Everything an agent needs in order to work here is a tracked file.
 
 | Layer | Count | What it does |
 |---|---|---|
-| Project instructions | 2 files | `AGENTS.md` for every agent: the fixed technical frame, eleven constitution rules, eight process rules, task guides; `CLAUDE.md` imports it and adds the Claude Code workspace |
+| Project instructions | 2 files | `AGENTS.md` for every agent: the fixed technical frame, twelve constitution rules, eight process rules, task guides; `CLAUDE.md` imports it and adds the Claude Code workspace |
 | [Skills](.claude/skills) | 4 | Loaded by task type: `architecture-rules`, `spm-scaffold`, `swift-testing-style`, `ui-testing` |
 | [Agents](.claude/agents) | 4 | `architecture-guard` and `decision-auditor` report without editing; `swift-test-writer` and `ui-test-writer` write tests |
 | [Commands](.claude/commands) | 8 | `/status`, `/next-block`, `/start-block`, `/check-dod`, `/check-invariants`, `/finish-block`, `/fix-review`, `/release-check` |
@@ -134,29 +144,29 @@ It is defence in depth for a cooperative agent, as decision [D18](docs/PLAN.md#d
 
 ### Tests where the risk is
 
-**73 tests in 16 suites** are reported by `Scripts/verify.sh`, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
-The simulator run repeats the three-test navigation-seam suite, so the distinct set is 70 tests across 15 suites.
+**97 tests in 21 suites** are reported by `Scripts/verify.sh`, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
+The simulator run repeats the three-test navigation-seam suite, so the distinct set is 88 tests across 19 suites.
 
-The packages also declare macOS, so **64 of the 70 distinct tests run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, and the navigation seam.
+The packages also declare macOS, so **82 of the 88 distinct tests run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, the navigation seam, and the design tokens.
 
 The remaining **six are UIKit adapter tests** that run on a simulator through `Scripts/test.sh --uikit`, because `UIKitNavigationRouter` and its navigation observer exist only where UIKit does and compile away on the host.
 Testing the seam with a fake proves the protocol; it cannot prove that the adapter installs its delegate, holds it against a weak reference, or reports the index of the screen now on top.
 
-Above the unit tests sit **16 end-to-end scenarios** in [RouteReadyUITests](RouteReadyUITests), the one place where XCTest is still required, because Swift Testing does not cover UI automation.
+Above the unit tests sit **18 end-to-end scenarios** in [RouteReadyUITests](RouteReadyUITests), the one place where XCTest is still required, because Swift Testing does not cover UI automation.
 They address elements by accessibility identity rather than by screen copy, so wording changes cannot break them, and they are written in a step vocabulary so a scenario states what a courier does rather than which element is tapped.
-A sixteenth runs XCUITest's accessibility audit on every screen of the flow; its only ignored issue is contrast on disabled controls, which WCAG 1.4.3 exempts.
+One of them runs XCUITest's accessibility audit on every screen of the flow; its only ignored issue is contrast on disabled controls, which WCAG 1.4.3 exempts.
 
 They assert results rather than presence: an estimate is checked as a number, with its arithmetic beside it, and every disabled action is followed by the input that enables it.
 Three of them launch the app with a JSON configuration fixture, through a debug-only override ([D17](docs/PLAN.md#d17--configuration-override-for-automation)), to prove on screen that configuration can reorder steps, that a broken flow discards the whole configuration, and that configured bounds apply.
 
 Coverage percentage is not a target and is not measured.
-Instead, [TESTING.md](docs/TESTING.md#2-behavior-coverage) gives every product behavior an ID, B1 to B19, and names the tests that prove it, so a gap shows up as an empty cell.
+Instead, [TESTING.md](docs/TESTING.md#2-behavior-coverage) gives every product behavior an ID, B1 to B21, and names the tests that prove it, so a gap shows up as an empty cell.
 
 ### Executable architecture rules
 
-[`Scripts/check-invariants.sh`](Scripts/check-invariants.sh) turns **11 invariants** into executable rules: import direction, a platform-free domain, view models that never own navigation or a repository, wire strings that stay inside the data layer, `Decimal` for fractional quantities, and the product prerequisites of the flow.
+[`Scripts/check-invariants.sh`](Scripts/check-invariants.sh) turns **12 invariants** into executable rules: import direction, a platform-free domain, view models that never own navigation or a repository, wire strings that stay inside the data layer, `Decimal` for fractional quantities, the product prerequisites of the flow, and screens that take their style only from the design system.
 
-It ships with `--self-test`, which builds a deliberately broken tree and asserts that **every one of the eleven rules actually fires**, then that a clean tree produces no findings.
+It ships with `--self-test`, which builds a deliberately broken tree and asserts that **every one of the twelve rules actually fires**, then that a clean tree produces no findings.
 A guard nobody has tested is a green light that means nothing.
 
 An exception has to be visible: a suppression requires an `invariant:allow` marker on the exact line and a documented reason.
@@ -167,7 +177,7 @@ An exception has to be visible: a suppression requires an `invariant:allow` mark
 It runs the hook self-test and the guard self-test, checks the real repository, runs strict SwiftLint, runs every package test, runs the UIKit adapter tests against a simulator, and builds the app for an iOS simulator.
 Its last step sums the `Test run with N tests in M suites` lines from the test runs and fails when the total differs from the counts stated in this README.
 
-[`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about five minutes, because booting a simulator and driving the flow sixteen times costs that where the package tests cost milliseconds.
+[`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about five minutes, because booting a simulator and driving the flow eighteen times costs that where the package tests cost milliseconds.
 Both scripts resolve a device through [`Scripts/simulator.sh`](Scripts/simulator.sh), which returns a UDID: a bare device name leaves the runtime to `xcodebuild`, which picks the newest installed iOS and then finds nothing when the named iPhone exists only on an older one.
 
 ### In continuous integration
@@ -189,8 +199,8 @@ A README that puts its strengths first invites the check, so here is what a revi
 | No Ukrainian localization | The app and its configuration copy are English-only, so a Ukrainian-language service would need translated copy first | [D21](docs/PLAN.md#d21--ukrainian-localization-stays-deferred) keeps [TD3](docs/PLAN.md#5-deferred-work) deferred until the first government or Ukrainian customer |
 | No test plans (`.xctestplan`) | No locale, appearance, or Dynamic Type configurations; the retry exists only in CI, as an `xcodebuild` flag | Add a plan alongside [TD3](docs/PLAN.md#5-deferred-work), where a second locale makes configurations necessary |
 | Coverage is never measured | No percentage in this README is omitted by modesty; there is simply no number to quote | Wire `--enable-code-coverage` into `Scripts/test.sh` if a number is ever required |
-| `DesignSystem` has no tests | Five SwiftUI primitives are exercised only through the end-to-end suite | Snapshot testing would add a third-party dependency that [D13](docs/PLAN.md#d13--dependencies) excludes; revisit if that decision changes |
-| No deep links, backgrounding, or rotation scenarios | The 16 scenarios cover every step's rule, completion, and configuration, but not the app's life outside the flow | Extend once the app has behavior there worth asserting |
+| No visual regression tests | Tests pin every token, asset name, and contrast pair of `DesignSystem`, but not how a component looks | Snapshot testing would add a third-party dependency that [D13](docs/PLAN.md#d13--dependencies) excludes; revisit if that decision changes |
+| No deep links, backgrounding, or folding scenarios | The 18 scenarios cover every step's rule, completion, and configuration, and turning a tablet, but not the app's life outside the flow; XCTest cannot fold an iPhone Duo | Extend once the app has behavior there worth asserting |
 | A simulator install flake was observed | One full run had a scenario fail to install the app and pass on rerun; locally nothing retries, and CI retries once | A test plan with a retry policy, as above |
 | `RootCoordinator` has no unit test | The window-and-navigation-controller glue is covered only by the app build and the end-to-end suite | Cover it when it carries logic worth asserting; today it wires three objects together |
 | Citations in [REVIEW-TODO.md](docs/REVIEW-TODO.md) are not pinned to a commit | The document states that a line number is the line as it stood at the review, but a reader still cannot jump to the code as it was | Pin each citation to the reviewed commit, which needs an absolute GitHub URL and therefore a decision about hardcoding the remote |
@@ -199,7 +209,7 @@ A README that puts its strengths first invites the check, so here is what a revi
 
 ### Package graph
 
-Three local SwiftPM packages hold **six production targets**, so ownership and import direction are visible to the compiler rather than described in prose.
+Four local SwiftPM packages hold **six production targets**, so ownership and import direction are visible to the compiler rather than described in prose.
 
 ```
   RouteReady                     app target: lifecycle only, 2 Swift files
@@ -209,7 +219,7 @@ Three local SwiftPM packages hold **six production targets**, so ownership and i
   AppComposition                 the only place that knows every concrete type
       │
       ├──▶ CourierUI ────┬──▶ AppNavigation     the router and coordinator seams
-      │                  ├──▶ DesignSystem      presentation primitives only
+      │                  ├──▶ DesignSystem      tokens, artwork, components
       │                  └──▶ CourierDomain
       │
       ├──▶ CourierData ─────▶ CourierDomain
@@ -220,7 +230,7 @@ Three local SwiftPM packages hold **six production targets**, so ownership and i
 ```
 
 The direction is `CourierUI -> CourierDomain <- CourierData`, and `CourierUI` never imports `CourierData` or `AppComposition`.
-The full rule set is the [engineering constitution](docs/ARCHITECTURE.md), and all eleven rules are machine-checked.
+The full rule set is the [engineering constitution](docs/ARCHITECTURE.md), and all twelve rules are machine-checked.
 
 ### Runtime flow
 
@@ -343,13 +353,14 @@ RouteReady/
 ├── CHANGELOG.md            what each tagged version contains
 ├── RouteReady/             app target: lifecycle only, 2 Swift files
 ├── RouteReady.xcodeproj    the shared RouteReady scheme lives here
-├── RouteReadyUITests/      16 end-to-end scenarios, split into Base, Pages, Steps, Tests, Fixtures
+├── RouteReadyUITests/      18 end-to-end scenarios, split into Base, Pages, Steps, Tests, Fixtures
 ├── LocalPackages/
-│   ├── AppToolkit/         AppNavigation and DesignSystem
+│   ├── AppToolkit/         AppNavigation
+│   ├── DesignSystem/       tokens, artwork, and components
 │   ├── CourierOnboarding/  CourierDomain, CourierData, CourierUI
 │   └── AppComposition/     the only concrete assembly point
 ├── Scripts/                lint, test, test-hooks, check-structure, check-invariants, verify, uitest, simulator
-├── docs/                   10 documents, indexed in docs/README.md
+├── docs/                   13 documents, indexed in docs/README.md
 ├── .github/workflows/      CI: verify, end-to-end tests, and releases from version tags
 └── .claude/                8 commands, 4 agents, 4 skills, 3 hooks, permissions
 ```
@@ -360,9 +371,10 @@ The README is a pointer.
 Every claim above is proved by one of these.
 
 - **[docs/README.md](docs/README.md)** — the index: where to start, and what each document answers
-- **[PLAN.md](docs/PLAN.md)** — [decisions D1–D21](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
+- **[PLAN.md](docs/PLAN.md)** — [decisions D1–D23](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
 - **[ARCHITECTURE.md](docs/ARCHITECTURE.md)** — package boundaries, runtime flow, and the engineering constitution
 - **[CONFIGURATION.md](docs/CONFIGURATION.md)** — the flow and product configuration contracts
+- **[Design](docs/design/README.md)** — the design section: [design system](docs/design/DESIGN-SYSTEM.md) · [adaptive layout](docs/design/ADAPTIVE-LAYOUT.md) · the original pictures · what a port has to match
 - **[TYPE-GRAPH.md](docs/TYPE-GRAPH.md)** — type ownership by target, and the abstractions left out on purpose
 - **[TESTING.md](docs/TESTING.md)** — test layers, every product behavior mapped to the tests that prove it, fixtures, and how to run each suite
 - **[DEFINITION-OF-DONE.md](docs/DEFINITION-OF-DONE.md)** — global criteria and a checklist per work block
@@ -376,9 +388,9 @@ Every claim above is proved by one of these.
 |---|---|
 | [Work blocks](docs/PLAN.md#4-work-blocks) | 8 of 8 implemented |
 | [Review backlog](docs/REVIEW-TODO.md) | 25 of 25 findings closed |
-| Tests | 73 tests in 16 suites, plus 16 end-to-end scenarios; all passing |
+| Tests | 97 tests in 21 suites, plus 18 end-to-end scenarios; all passing |
 | Hooks | 3, each proved by `Scripts/test-hooks.sh` |
-| Invariants | 11, each proved detectable by `--self-test` |
+| Invariants | 12, each proved detectable by `--self-test` |
 | [Deferred work](docs/PLAN.md#5-deferred-work) | 5 items open, each with a recorded revisit trigger |
 | [Product assumptions](docs/PLAN.md#6-product-assumptions) | 5 recorded |
 | Release | [v0.0.2](CHANGELOG.md); it is the specification for [the web port](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) and [the Android port](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) |

@@ -1,4 +1,5 @@
 import CourierDomain
+import DesignSystem
 
 extension EquipmentItem {
     var title: String {
@@ -11,13 +12,13 @@ extension EquipmentItem {
         }
     }
 
-    var systemImage: String {
+    var icon: Icon {
         switch self {
-        case .insulatedDeliveryBag: "shippingbox"
-        case .phoneMount: "iphone"
-        case .protectiveHelmet: "helmet"
-        case .reflectiveGear: "figure.walk"
-        case .vehicleDocuments: "doc.text"
+        case .insulatedDeliveryBag: .bag
+        case .phoneMount: .phone
+        case .protectiveHelmet: .helmet
+        case .reflectiveGear: .vest
+        case .vehicleDocuments: .document
         }
     }
 }
