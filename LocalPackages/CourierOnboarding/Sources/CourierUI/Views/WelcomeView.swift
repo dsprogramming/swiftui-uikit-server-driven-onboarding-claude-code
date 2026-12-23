@@ -13,9 +13,9 @@ public struct WelcomeView: View {
             screen: .welcome,
             title: "Plan your delivery week",
             subtitle: "Choose how and where you want to work. You can adjust the plan before finishing.",
-            scene: .movingParcel,
-            artwork: ScreenArtwork(illustration: .welcome, placement: .underStatusBar),
-            density: .compact
+            picture: ScreenPicture(scene: .movingParcel, inColumn: .illustration(.welcome, .underStatusBar)),
+            density: .compact,
+            isFirstInStack: true
         ) {
             InfoCard {
                 VStack(spacing: 0) {

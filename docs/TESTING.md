@@ -21,7 +21,7 @@ Behavior at architectural and product boundaries is.
 `Scripts/verify.sh` runs every layer except the end-to-end suite, which is a release gate because it costs minutes rather than seconds.
 It is also required after any change to a screen, an accessibility identifier, the coordinator, or a configuration fixture.
 The last step of `Scripts/verify.sh` sums the `Test run with N tests in M suites` lines from `Scripts/test.sh --uikit --app` and fails when the total differs from the counts in `README.md`.
-The simulator run executes the three-test navigation-seam suite again, so the sum is 97 tests in 21 suites while the distinct set is 94 tests across 20 suites.
+The simulator run executes the three-test navigation-seam suite again, so the sum is 105 tests in 21 suites while the distinct set is 102 tests across 20 suites.
 
 ## 2. Behavior coverage
 
@@ -50,7 +50,7 @@ A port of the app to another platform implements the same behaviors and adds its
 | B18 | Only a debug build lets the launch environment replace a configuration section, and the replacement goes through the same validation | Environment override: four tests; Composition: *A debug build lets automation replace a configuration section* | Every fixture scenario |
 | B19 | Every screen passes the system accessibility audit: contrast, Dynamic Type, clipped text, element descriptions, traits, and hit regions | — | `testEveryScreenPassesTheAccessibilityAudit` |
 | B20 | Every colour, text style, icon, and illustration matches the design specification in both appearances, and every text pair keeps a 4.5:1 contrast | Colour tokens: four tests; Typography and sizes: four tests; Icons and illustrations: three tests | Contrast through B19 |
-| B21 | The window decides the arrangement of a screen, whether its picture fits, and whether its buttons stay fixed, and a window that changes size keeps the step and the answers | Screen layout: eleven tests; Screen artwork: two tests | `testTurningTheDeviceKeepsTheStepAndItsAnswer`, on an iPad; on an upright iPhone it proves only that nothing is lost |
+| B21 | The window decides the arrangement of a screen, whether its picture fits, and whether its buttons stay fixed, and a window that changes size keeps the step and the answers | Screen layout: twelve tests; Screen plan: nine tests | `testTurningTheDeviceKeepsTheStepAndItsAnswer`, on an iPad; on an upright iPhone it proves only that nothing is lost |
 
 A dash means the behavior is fully decided below the user interface, so an end-to-end scenario would repeat a package test at a hundred times the cost.
 

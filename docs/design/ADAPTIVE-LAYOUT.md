@@ -17,15 +17,16 @@ The window decides which one applies, so the same rules cover a phone, a folding
 | Arrangement | Condition | What changes |
 |---|---|---|
 | Column | Compact width, height of 700 or more | The base layout |
-| Short column | Compact width, height under 700 | Two buttons share a line, and Welcome shows a lower picture |
+| Short column | Compact width, height under 700 | Two buttons share a line up to the default text size, and Welcome shows a lower picture |
 | Split | Regular width, wider than tall | Title and picture on the leading half, controls and buttons centred on the trailing half |
 | Stacked | Regular width, taller than wide | Picture across the top, a centred column under it |
 
-`ScreenLayout` in `DesignSystem` holds this table and the sizes below, and `OnboardingScaffold` applies them to every screen.
+`ScreenLayout` in `DesignSystem` holds this table and the sizes below.
+`ScreenPlan` in `CourierUI` adds what a step shows and how much space its content needs, and decides the picture, the title, and the buttons in one place.
+`OnboardingScaffold` measures the content and draws the plan for every screen.
+A plan never depends on the previous one, so the same window and the same content always give the same screen.
 
-| Split | Stacked |
-|:---:|:---:|
-| <img src="../images/ipad-landscape.png" width="430" alt="Transport step on an iPad in landscape: the car on the left, the choices on the right"> | <img src="../images/ipad-portrait.png" width="260" alt="Equipment step on an iPad in portrait: the picture above, the items below"> |
+[SCREENS.md](SCREENS.md) shows every step in each of them.
 
 ### Outside Apple platforms
 
@@ -62,13 +63,47 @@ A wide window has room for a picture of any shape, so `SceneView` assembles one:
 | Plan | The parcel |
 | Ready | The parcel with a check mark |
 
-A column shows the finished illustrations of the phone design instead, as [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md#6-artwork) describes.
+A column shows the finished illustrations of the phone design instead, as [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md#7-artwork) describes.
 Transport and equipment have none, so in a column the scene of the step stands behind the title, with its subject at the trailing edge and a road under the last line.
-It shows only while the content fits without scrolling, and never in a short column or at accessibility text sizes.
+It shows only while the content fits without scrolling, and never in a short column or above the default text size, where the words would run into the subject.
 The subtitle stays under the road, where it is easy to read.
 Pictures are decoration, and VoiceOver skips them.
 
-## 5. A folding phone
+## 5. The decision, step by step
+
+`ScreenPlan` is a pure function, and a port can write the same one.
+
+**Input:** the window, its insets, the fold if there is one, whether the width is regular, the text size, the step, and two measured heights.
+The height of the content covers the title, the description, and the content without the space above them; beside a picture it covers the content alone.
+The height of the buttons covers the buttons alone.
+
+1. **Arrangement.** Regular width below the accessibility text sizes gives split for a window wider than tall, and stacked otherwise.
+   Everything else gives one column, which is short under a height of 700.
+2. **Needed height.** Add the title space, the content, 12, the buttons, and the space under the buttons.
+3. **Free height.** Subtract it from the safe height, which the keyboard also makes smaller.
+   Until both heights are measured nothing is free, so no picture appears and then leaves.
+4. **Picture of one column.** Each shows only within its limit:
+
+| Picture | Shows when | Height |
+|---|---|---|
+| Under the status bar | The free height plus the top inset holds all of it | Its own |
+| The scene in its place | The same space is at least 140 | That space, up to 188 |
+| Above the title | The free height holds 60% of it | The free height, up to its own |
+| Above the buttons | The free height holds it without its empty top, plus 12 and 16 | Its own, 24 above the buttons |
+| In the free space | The free height holds it plus 16 on both sides | Its own, in the middle |
+| Behind the title | The arrangement is a column, not a short one, the text is not above the default size, and nothing scrolls | Up to 14 below the title |
+
+5. **Picture of a wide window.** Split gives it the leading half.
+   Stacked gives it the free height, measured from the top of the window and kept between 22% and 39% of it; a fold across the screen replaces that height.
+6. **Buttons.** They stay at the bottom while the content scrolls above them.
+   In split they follow the content, 24 below it, and the two stand in the middle of the height; when the content, the buttons, and 48 no longer fit, they stay at the bottom too.
+   Two buttons share a line in a short column up to the default text size.
+7. **Title space.** 24, or 18 on the plan, below the Back control; 24 below a picture across the top, and 14 below one above the title.
+   In a short column the title of Ready is `screenTitleSmall`; every other title follows the table of sizes above.
+
+The title keeps its reserved width whether the scene behind it shows or not, because it would otherwise wrap differently and change the answer.
+
+## 6. A folding phone
 
 <img src="../images/duo-open.png" width="430" alt="Equipment step on an open iPhone Duo: the parcel with three items on the left, the list on the right">
 
@@ -77,12 +112,12 @@ Pictures are decoration, and VoiceOver skips them.
 - Back is a system bar item, and the system moves it to the side of the screen by itself.
 - The app declares portrait only for iPhone, and an open iPhone Duo still turns, because the system does not apply the lock to the inner screen.
 
-## 6. A tablet
+## 7. A tablet
 
 - All four orientations and every window size are supported.
 - The number pad of an iPad opens in a popover that swallows the first tap outside it, so the hours field uses the docked keyboard with numbers there.
 
-## 7. Where the app differs from the pictures
+## 8. Where the app differs from the pictures
 
 | Difference | Reason |
 |---|---|
@@ -90,10 +125,10 @@ Pictures are decoration, and VoiceOver skips them.
 | Bicycle and scooter show the parcel with their icon | The design draws only the car |
 | The controls of an open folding phone are about 355 wide instead of 347 | The real safe area differs from the estimate in the mockup |
 
-## 8. How it is checked
+## 9. How it is checked
 
 `ScreenLayoutTests` pin the arrangement, the title size, and the picture height for every window of the table, and the exact height at which the buttons beside a picture become fixed.
-`ScreenArtworkTests` pin the least free height that keeps each illustration of a one-column screen.
+`ScreenPlanTests` pin which picture shows in one column and in a wide window, the least free height that keeps each illustration, and where the title and the buttons go.
 `testTurningTheDeviceKeepsTheStepAndItsAnswer` turns a device in the middle of the flow.
 `testBuildsAPlanFromWelcomeToSummary` looks for the colour of the parcel in a screenshot of Welcome, because a picture is hidden from accessibility and could otherwise disappear unnoticed.
 `testALongListFromTheConfigurationScrollsUnderAPinnedContinue` scrolls through the longest list a configuration can hold.

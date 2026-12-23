@@ -32,21 +32,21 @@ struct ScreenLayoutTests {
 
     @Test("The window decides the arrangement and the title size", arguments: windows)
     func arrangement(_ window: Window) {
-        let layout = ScreenLayout(window: window.size, isRegularWidth: window.isRegularWidth, usesLargeText: false)
+        let layout = ScreenLayout(window: window.size, isRegularWidth: window.isRegularWidth, textSize: .large)
         #expect(layout.arrangement == window.arrangement)
         #expect(layout.titleStyle.size == window.titleSize)
     }
 
     @Test("Accessibility text sizes get one column and keep the title size of the window", arguments: windows)
     func largeText(_ window: Window) {
-        let layout = ScreenLayout(window: window.size, isRegularWidth: window.isRegularWidth, usesLargeText: true)
+        let layout = ScreenLayout(window: window.size, isRegularWidth: window.isRegularWidth, textSize: .accessibility1)
         #expect(layout.isColumn)
         #expect(layout.titleStyle.size == window.titleSize)
     }
 
     @Test("The picture takes the free height within its limits", arguments: [(100, 390), (700, 300), (950, 220)] as [(CGFloat, CGFloat)])
     func pictureHeight(controls: CGFloat, expected: CGFloat) {
-        let layout = ScreenLayout(window: CGSize(width: 800, height: 1000), isRegularWidth: true, usesLargeText: false)
+        let layout = ScreenLayout(window: CGSize(width: 800, height: 1000), isRegularWidth: true, textSize: .large)
         let geometry = ScreenGeometry(
             safeSize: CGSize(width: 800, height: 940),
             insets: EdgeInsets(top: 60, leading: 0, bottom: 0, trailing: 0)
@@ -56,7 +56,7 @@ struct ScreenLayoutTests {
 
     @Test("The picture ends at the fold")
     func pictureEndsAtTheFold() {
-        let layout = ScreenLayout(window: CGSize(width: 669, height: 951), isRegularWidth: true, usesLargeText: false)
+        let layout = ScreenLayout(window: CGSize(width: 669, height: 951), isRegularWidth: true, textSize: .large)
         let geometry = ScreenGeometry(safeSize: CGSize(width: 669, height: 951), foldTop: 460)
         #expect(layout.pictureHeight(in: geometry, controlsHeight: 800) == 460)
     }
@@ -67,27 +67,34 @@ struct ScreenLayoutTests {
         arguments: [(200, false), (420, false), (421, true), (900, true)] as [(CGFloat, Bool)]
     )
     func buttonsBesideAPicture(contentHeight: CGFloat, isPinned: Bool) {
-        let layout = ScreenLayout(window: CGSize(width: 951, height: 669), isRegularWidth: true, usesLargeText: false)
+        let layout = ScreenLayout(window: CGSize(width: 951, height: 669), isRegularWidth: true, textSize: .large)
         #expect(layout.pinsButtons(contentHeight: contentHeight, buttonsHeight: 132, safeHeight: 600) == isPinned)
     }
 
     @Test("In every other arrangement the buttons stay at the bottom", arguments: windows.filter { $0.arrangement != .split })
     func buttonsStayAtTheBottom(_ window: Window) {
-        let layout = ScreenLayout(window: window.size, isRegularWidth: window.isRegularWidth, usesLargeText: false)
+        let layout = ScreenLayout(window: window.size, isRegularWidth: window.isRegularWidth, textSize: .large)
         #expect(layout.pinsButtons(contentHeight: 100, buttonsHeight: 132, safeHeight: 600))
     }
 
-    @Test("A scene stands behind the title of a tall phone until the content has to scroll", arguments: windows)
-    func sceneBehindTitle(_ window: Window) {
-        let layout = ScreenLayout(window: window.size, isRegularWidth: window.isRegularWidth, usesLargeText: false)
-        #expect(layout.showsSceneBehindTitle(controlsHeight: 700, safeHeight: 700) == (window.arrangement == .column))
-        #expect(!layout.showsSceneBehindTitle(controlsHeight: 701, safeHeight: 700))
+    @Test("Two buttons share a line only in a short window", arguments: windows)
+    func buttonsSideBySide(_ window: Window) {
+        let layout = ScreenLayout(window: window.size, isRegularWidth: window.isRegularWidth, textSize: .large)
+        #expect(layout.putsButtonsSideBySide == (window.arrangement == .shortColumn))
     }
 
-    @Test("Accessibility text sizes leave no scene behind the title", arguments: windows)
-    func noSceneBehindLargeTitle(_ window: Window) {
-        let layout = ScreenLayout(window: window.size, isRegularWidth: window.isRegularWidth, usesLargeText: true)
-        #expect(!layout.showsSceneBehindTitle(controlsHeight: 100, safeHeight: 700))
+    @Test("A scene stands behind the title of a tall phone only", arguments: windows)
+    func sceneBehindTitle(_ window: Window) {
+        let layout = ScreenLayout(window: window.size, isRegularWidth: window.isRegularWidth, textSize: .large)
+        #expect(layout.reservesSceneBehindTitle == (window.arrangement == .column))
+    }
+
+    @Test("Text above the default size takes the room of the scene and a whole line for each button", arguments: windows)
+    func largerText(_ window: Window) {
+        let layout = ScreenLayout(window: window.size, isRegularWidth: window.isRegularWidth, textSize: .xLarge)
+        #expect(!layout.reservesSceneBehindTitle)
+        #expect(!layout.putsButtonsSideBySide)
+        #expect(layout.arrangement == window.arrangement)
     }
 
     @Test("The keyboard shrinks the safe area and leaves the window as it was")
@@ -105,7 +112,7 @@ struct ScreenLayoutTests {
 
     @Test("A bar on one side replaces the margin of that side alone")
     func oneSidedInset() {
-        let layout = ScreenLayout(window: CGSize(width: 466, height: 678), isRegularWidth: false, usesLargeText: false)
+        let layout = ScreenLayout(window: CGSize(width: 466, height: 678), isRegularWidth: false, textSize: .large)
         let margins = layout.contentMargins(insets: EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 84))
         #expect(margins.leading == 24)
         #expect(margins.trailing == 0)

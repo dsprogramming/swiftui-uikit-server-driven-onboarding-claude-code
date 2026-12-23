@@ -10,7 +10,7 @@ struct TransportModeView: View {
             screen: .transportMode,
             title: "Choose your transport",
             subtitle: "Select the option you expect to use for most deliveries.",
-            scene: viewModel.selected?.scene ?? .parcel(with: []),
+            picture: ScreenPicture(scene: viewModel.selected?.scene ?? .parcel(with: []), inColumn: .sceneBehindTitle),
             viewModel: viewModel,
             label: \.title,
             icon: \.icon

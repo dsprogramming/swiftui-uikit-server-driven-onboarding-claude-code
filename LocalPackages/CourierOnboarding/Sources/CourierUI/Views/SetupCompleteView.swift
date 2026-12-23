@@ -23,9 +23,9 @@ public struct SetupCompleteView: View {
             screen: .setupComplete,
             title: "You're ready to deliver",
             subtitle: "Your setup is complete. Use this plan as a starting point for the week ahead.",
-            scene: .ready,
-            artwork: ScreenArtwork(illustration: .ready, placement: .aboveTitle),
-            density: .compact
+            picture: ScreenPicture(scene: .ready, inColumn: .illustration(.ready, .aboveTitle)),
+            density: .compact,
+            isFirstInStack: true
         ) {
             VStack(alignment: .leading, spacing: Spacing.betweenSections) {
                 InfoCard(sidePadding: Spacing.noteInset) {

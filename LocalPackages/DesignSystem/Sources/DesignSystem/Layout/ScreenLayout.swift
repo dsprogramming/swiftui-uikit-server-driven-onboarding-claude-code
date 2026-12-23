@@ -26,14 +26,14 @@ public struct ScreenLayout: Equatable, Sendable {
 
     private let isRegularWidth: Bool
     private let isWiderThanTall: Bool
-    private let usesLargeText: Bool
+    private let textSize: DynamicTypeSize
 
-    /// - Parameter usesLargeText: At accessibility text sizes the words need the whole width, so the picture gives it up.
-    public init(window: CGSize, isRegularWidth: Bool, usesLargeText: Bool) {
+    /// - Parameter textSize: At accessibility sizes the words need the whole width, so the picture gives it up.
+    public init(window: CGSize, isRegularWidth: Bool, textSize: DynamicTypeSize) {
         self.isRegularWidth = isRegularWidth
-        self.usesLargeText = usesLargeText
+        self.textSize = textSize
         isWiderThanTall = window.width > window.height
-        if isRegularWidth, !usesLargeText {
+        if isRegularWidth, !textSize.isAccessibilitySize {
             arrangement = isWiderThanTall ? .split : .stacked
         } else {
             arrangement = window.height < Self.shortWindow ? .shortColumn : .column
@@ -93,17 +93,14 @@ public struct ScreenLayout: Equatable, Sendable {
         return contentHeight + buttonsHeight + 2 * Spacing.contentToButtonsBesidePicture > safeHeight
     }
 
-    /// Whether a title leaves room for a scene behind it.
-    ///
-    /// This does not depend on whether the scene fits, because the title would otherwise wrap differently and change the answer.
-    public var reservesSceneBehindTitle: Bool {
-        arrangement == .column && !usesLargeText
+    /// Whether two buttons share a line. Half a line is too narrow for a title in larger text.
+    public var putsButtonsSideBySide: Bool {
+        arrangement == .shortColumn && textSize <= .large
     }
 
-    /// Whether the scene behind the title shows, which is only while nothing has to scroll under it.
-    /// - Parameter controlsHeight: What the text, the controls, and the buttons need.
-    public func showsSceneBehindTitle(controlsHeight: CGFloat, safeHeight: CGFloat) -> Bool {
-        reservesSceneBehindTitle && controlsHeight <= safeHeight
+    /// Whether a title leaves room for a scene behind it. In larger text the words would run into its subject.
+    public var reservesSceneBehindTitle: Bool {
+        arrangement == .column && textSize <= .large
     }
 
     /// Height of the picture across the top of a stacked screen, measured from the top of the window.
@@ -131,10 +128,10 @@ public enum SceneMetrics {
 
     /// The width a title leaves free for the subject beside it. It is less than the subject takes, so a title keeps two lines on a narrow phone.
     public static let besideTitle: CGFloat = 112
-    public static let behindTitleRoad: CGFloat = 10
 
-    /// Between the last line of the title and the road under it.
-    public static let titleToRoad: CGFloat = 4
+    /// From the last line of the title to the lower edge of the road under it.
+    public static let belowTitle: CGFloat = 14
+    static let behindTitleRoad: CGFloat = 10
     static let behindTitleScale: CGFloat = 0.5
     static let behindTitleSubject: CGFloat = 150
     static let behindTitleTrailing: CGFloat = 8

@@ -28,7 +28,7 @@ public struct CapacitySummaryView: View {
             screen: .capacitySummary,
             title: "Your delivery plan",
             subtitle: "A simple operating estimate based on the choices in this setup.",
-            scene: .parcel(with: []),
+            picture: ScreenPicture(scene: .parcel(with: [])),
             density: .tight
         ) {
             VStack(alignment: .leading, spacing: Spacing.betweenSections) {

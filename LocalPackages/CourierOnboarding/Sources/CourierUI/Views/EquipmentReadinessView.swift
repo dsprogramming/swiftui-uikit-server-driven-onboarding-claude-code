@@ -16,8 +16,7 @@ public struct EquipmentReadinessView: View {
             screen: .equipmentReadiness,
             title: "Check your equipment",
             subtitle: "Confirm the essentials for your \(viewModel.transportMode.title.lowercased()) setup.",
-            scene: .parcel(with: viewModel.requiredItems.map(\.icon)),
-            hasSceneBehindTitle: true
+            picture: ScreenPicture(scene: .parcel(with: viewModel.requiredItems.map(\.icon)), inColumn: .sceneBehindTitle)
         ) {
             VStack(spacing: Spacing.betweenCards) {
                 ForEach(Array(viewModel.requiredItems.enumerated()), id: \.element) { index, item in

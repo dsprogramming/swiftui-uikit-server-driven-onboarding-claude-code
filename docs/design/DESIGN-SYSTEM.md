@@ -5,6 +5,7 @@ This document lists what the package holds and what a port of the app has to mat
 
 The source is design 5.0.
 When this document and a picture disagree, the numbers here win.
+The [design kit](README.md#the-design-kit) shows everything below on one sheet.
 
 ## 1. Rules
 
@@ -106,22 +107,88 @@ Larger and shorter windows are described in [ADAPTIVE-LAYOUT.md](ADAPTIVE-LAYOUT
 | `NoteText` | Small print under a card | — |
 | `SceneView` | The picture of a wide or a short window, and the scene behind a title | — |
 
-## 6. Artwork
+## 6. How each component is built
+
+Heights are minimums, sizes are in points, and "start" and "end" follow the reading direction.
+A press lowers the opacity to 0.8.
+
+| Component | Surface | Inside |
+|---|---|---|
+| `PrimaryButton` | Full width, 60 high, radius 30, `buttonPrimary`; disabled `buttonDisabled` | `button` in `buttonPrimaryText`, disabled `buttonDisabledText`; centred, padding 16 and 8; one line that may shrink to 75% |
+| `SecondaryButton` | The same with `card`; disabled the same as above | `button` in `textPrimary` |
+| `SelectionCard` | Full width, 92 high, radius 28, `card`; selected adds a 2-point `selectionBorder` drawn inside, whose space is always kept | Large icon circle, 14, `cardLabel` in `textPrimary` that takes the rest and wraps, 14, selection mark; 2 plus 16 at the start, 2 plus 18 at the end, 8 above and below |
+| Selection mark | A circle of 26 | Selected: `accent` with the `check` icon at 26 in `buttonPrimaryText`; otherwise a 2-point ring in `radioBorder` drawn inside |
+| Icon circle | 60 with a 34 icon, 44 with 26, or 34 with 21 | `icon` on `iconBackground`; selected `iconSelected` on `iconBackgroundSelected` |
+| `FormField` | The surface of a selection card, with the border while focused | Label in `rowValue` 6 above; large icon circle, selected while focused, 14, value in `inputValue` with the cursor in `accent`; placeholder in `description` and `placeholder`; message in `cardCaption` and `error`, 6 below and 4 in |
+| `InfoCard` | Full width, radius 28, `card` | Padding 16 at the sides, 8 above and below |
+| `FeatureRow` | 60 high | Medium icon circle, 14, `rowValue` in `textPrimary` |
+| `SummaryRow` | 50 high, with a 1-point `divider` under every row but the last | Small icon circle, 12, `rowLabel` in `textSecondary`, and `rowValue` in `textPrimary` at the end; the value moves under the label when both do not fit |
+| `IconTile` | An equal share of the width | Medium icon circle, 6, `smallLabel` in `textPrimary`; centred, at most two lines that may shrink to 80% |
+| `HighlightCard` | Full width, 112 high, radius 28, `highlight` | Caption in `cardCaption` and `highlightSecondary`, number in `bigNumber` and `highlightText`, padding 20 and 8; the `parcel` illustration at 124, 14 from the end, with the lowest 9% of it cut off by the card |
+| `NoteText` | None | `note` in `textSecondary`, 4 in from both sides |
+
+Text size changes three of them:
+
+- Above the default size `HighlightCard` drops its illustration.
+- At accessibility sizes `SelectionCard`, `FormField`, `FeatureRow`, and `SummaryRow` drop their icon circles.
+- At accessibility sizes buttons and tiles wrap to as many lines as they need.
+
+A selection changes its colours over 0.15 seconds, and at once when Reduce Motion is on.
+
+## 7. Artwork
 
 - `Icon` names 17 icons drawn on a 24-point grid with a 1.7 stroke, tinted by the component that shows them.
 - `Illustration` names five illustrations for a phone and six parts from which `SceneView` assembles a picture of any size, with separate light and dark artwork where they differ.
-- An illustration is decoration: VoiceOver skips it, and `OnboardingScaffold` shows it only while the whole content fits beside it without scrolling.
-- Transport and equipment have no illustration on a phone, so a low scene stands behind their title while nothing has to scroll.
-- The weekly-hours illustration also hides while the field is focused.
+- An illustration is decoration: VoiceOver skips it, and it shows only while the whole content fits beside it without scrolling.
+- The files are SVG with plain shapes, strokes, and transforms, without gradients, masks, filters, or text, in [`DesignSystem.xcassets`](../../LocalPackages/DesignSystem/Sources/DesignSystem/Resources/DesignSystem.xcassets).
+- Several scene parts have a `viewBox` that does not start at zero, so check them after a conversion to another format.
 
-## 7. Accessibility
+| Illustration | Size | Use |
+|---|---|---|
+| `welcome` | 390 × 300, scaled to the width | Top of Welcome |
+| `service-area` | 390 × 150, scaled to the width; the upper 40 are empty | Above the button of Service area |
+| `availability` | 200 × 190 | Weekly hours, and the subject `clock` of a scene |
+| `parcel` | 124 × 124 | Capacity card |
+| `ready` | 390 × 230, scaled to the width | Top of Ready |
+| `scene-parcel`, `scene-parcel-moving` | 208 × 152 and 224 × 152 | Subjects of a scene |
+| `scene-car` | 273 × 154 | Subject of a scene |
+| `scene-ready` | 390 × 204 | Subject of a scene |
+| `scene-skyline` | 390 × 116 | A strip of the town |
+| `scene-sky` | 180 × 80 | The sun and a cloud |
+
+## 8. How a scene is drawn
+
+A scene fills any area, and only its subject keeps its shape.
+Its reference area is 390 × 314, and the scale is the smaller of width / 390 and height / 314.
+Every number below is multiplied by that scale.
+
+1. Fill the area with `sceneSky`.
+2. Put `scene-sky` in the upper end corner, 36 from both edges and never under a bar; leave it out where a title is drawn over the sky.
+3. Draw the road along the lower edge, 64 high in `sceneRoad`, with a line in its middle: 4 thick, dashes of 36 and gaps of 36, round ends, `sceneRoadMarking`.
+4. Repeat `scene-skyline` along the road, starting with one strip in the middle and adding the same number on both sides; for `town` the strips are 1.35 times larger.
+5. Stand the subject on the road, in the middle.
+6. For the parcel with icons, put a circle of 64 in `sceneBubble` with a 36 icon in `icon` on an arc around the middle of the parcel's upper edge.
+   The arc reaches 118 to the sides and 62 up, and the circles are spread evenly from 10° to 170°; a single one stands at 90°.
+
+Behind a title the same scene is low, and its sizes are fixed:
+
+| Part | Value |
+|---|---|
+| Area | From the top and the sides of the window to 14 below the last line of the title |
+| Scale | 0.5, without the sun |
+| Road | 10 high, with a line 1 thick and dashes of 9 |
+| Town | Opacity 0.45, so the words stay easy to read |
+| Subject | In the middle of a strip 150 wide, 8 from the end edge |
+| Title | Keeps 112 free at its end and moves up by 14, so the content stays where it is without the scene |
+
+## 9. Accessibility
 
 - Text keeps at least 4.5:1 and graphics at least 3:1 in both appearances, which `ColorTokenTests` check from the catalog itself.
 - Disabled controls are exempt, as WCAG 1.4.3 allows.
 - Heights are minimums, so every control grows with Dynamic Type; at accessibility sizes the icon circles on cards and rows give their room to the text.
 - Selection animates only while Reduce Motion is off.
 
-## 8. Where the app differs from the pictures
+## 10. Where the app differs from the pictures
 
 | Difference | Reason |
 |---|---|
@@ -130,7 +197,7 @@ Larger and shorter windows are described in [ADAPTIVE-LAYOUT.md](ADAPTIVE-LAYOUT
 | Transport and equipment show a scene behind the title on a phone | The design leaves these two without a picture; the scene takes no height from the content |
 | Four bicycle items scroll on a 390-point phone | The pictures show the three items of a car |
 
-## 9. For a port
+## 11. For a port
 
+[PORTING.md](PORTING.md) gives the order of work and the Android names.
 The [section index](README.md#what-a-port-matches) lists what a port matches and what it keeps native.
-Name the tagged version of this repository the values were taken from.

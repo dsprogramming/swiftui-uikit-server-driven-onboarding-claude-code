@@ -10,12 +10,13 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 - `LocalPackages/DesignSystem` is a package of its own with the tokens, icons, illustrations, and components of design 5.0, described in [docs/design/DESIGN-SYSTEM.md](docs/design/DESIGN-SYSTEM.md) and recorded as decision D22.
 - Every screen has a light and a dark appearance, and the app has an icon in three variants and an illustrated launch screen.
-- INV-12 rejects a colour, font, size, or system image stated in a screen, and 24 tests pin the tokens, asset names, contrast, layouts, and when a picture or fixed buttons show.
+- INV-12 rejects a colour, font, size, or system image stated in a screen, and 32 tests pin the tokens, asset names, contrast, layouts, and when a picture or fixed buttons show.
 - The app runs on iPad in every orientation, and iPhone Duo has layouts for the closed, the open, and the partly folded screen, as decision D23 records.
-- [docs/design](docs/design/README.md) is a documentation section of its own with the design system, the adaptive layouts, the original pictures, and what a port has to match.
+- [docs/design](docs/design/README.md) is a documentation section of its own with the design system, every screen, the adaptive layouts, the original pictures, and the order of work for a port.
+- `Scripts/design-kit.sh` draws every token, component, illustration, and scene on one sheet, in light and dark, from the app's own components.
 - A 17th end-to-end scenario turns the device in the middle of the flow and checks that the step and the answer stay.
 - An 18th scenario sends the longest equipment list a configuration can hold and scrolls to every item, and the large-text scenario now scrolls to every option too.
-- On a phone, the transport and equipment steps show the town, the road, and the parcel or the car behind the title while the content fits without scrolling.
+- On a phone, the transport and equipment steps show the town, the road, and the parcel or the car behind the title while the content fits without scrolling and the text is not larger than the default.
 
 ### Fixed
 

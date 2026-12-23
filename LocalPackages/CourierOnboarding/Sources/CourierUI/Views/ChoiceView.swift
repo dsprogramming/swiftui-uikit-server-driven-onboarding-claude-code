@@ -5,8 +5,7 @@ struct ChoiceView<Option: Hashable & Sendable>: View {
     let screen: AccessibilityID.Screen
     let title: String
     let subtitle: String
-    let scene: SceneSubject
-    var artwork: ScreenArtwork?
+    let picture: ScreenPicture
     let viewModel: ChoiceViewModel<Option>
     let label: (Option) -> String
     let icon: (Option) -> Icon
@@ -16,9 +15,7 @@ struct ChoiceView<Option: Hashable & Sendable>: View {
             screen: screen,
             title: title,
             subtitle: subtitle,
-            scene: scene,
-            artwork: artwork,
-            hasSceneBehindTitle: artwork == nil
+            picture: picture
         ) {
             VStack(spacing: Spacing.betweenCards) {
                 ForEach(Array(viewModel.options.enumerated()), id: \.element) { index, option in

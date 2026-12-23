@@ -15,8 +15,7 @@ public struct WeeklyHoursView: View {
             screen: .weeklyHours,
             title: "Set your weekly availability",
             subtitle: "Use the time you expect to be actively accepting and completing deliveries.",
-            scene: .clock,
-            artwork: isFieldFocused ? nil : ScreenArtwork(illustration: .availability, placement: .inFreeSpace),
+            picture: ScreenPicture(scene: .clock, inColumn: isFieldFocused ? .none : .illustration(.availability, .inFreeSpace)),
             keepsContentEndVisible: isFieldFocused
         ) {
             FormField(

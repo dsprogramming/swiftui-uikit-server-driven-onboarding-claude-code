@@ -15,7 +15,7 @@
 [![iOS](https://img.shields.io/badge/iOS-18%2B-lightgrey?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![UI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20UIKit%20navigation-1575F9)](#-architecture)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agent%20config%20in%20git-D97757)](#-ai-assisted-development-infrastructure)
-[![Tests](https://img.shields.io/badge/Swift%20Testing-97%20tests-green)](#tests-where-the-risk-is)
+[![Tests](https://img.shields.io/badge/Swift%20Testing-105%20tests-green)](#tests-where-the-risk-is)
 [![Invariants](https://img.shields.io/badge/invariants-12%20self--tested-success)](#executable-architecture-rules)
 [![Decisions](https://img.shields.io/badge/recorded%20decisions-23-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Config contract](https://img.shields.io/badge/config%20contract-v1-blue)](docs/CONFIGURATION.md)
@@ -28,19 +28,11 @@
 
 </div>
 
-| Transport | Equipment | Weekly hours | The plan |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/images/transport.png" width="190" alt="Transport step with Bicycle selected"> | <img src="docs/images/equipment.png" width="190" alt="Equipment step with all four bicycle items confirmed"> | <img src="docs/images/weekly-hours.png" width="190" alt="Weekly availability step with 20 hours entered"> | <img src="docs/images/summary.png" width="190" alt="Delivery plan showing an estimate of 48 stops for a bicycle in the city center"> |
+| iPhone 17 Pro | iPhone Duo, open |
+|:---:|:---:|
+| <img src="docs/images/phone-transport.png" width="260" alt="Transport step on an iPhone 17 Pro: the car behind the title, the options below, Car selected"> | <img src="docs/images/duo-open.png" width="560" alt="Equipment step on an open iPhone Duo: the parcel with three items on the left, the list on the right"> |
 
-| Welcome | Service area | Ready | The plan, dark |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/images/welcome.png" width="190" alt="Welcome step with the parcel illustration"> | <img src="docs/images/service-area.png" width="190" alt="Service area step with City center selected"> | <img src="docs/images/complete.png" width="190" alt="Completion screen restating a weekly target of 48 stops"> | <img src="docs/images/summary-dark.png" width="190" alt="The delivery plan in the dark appearance"> |
-
-| iPad, landscape | iPad, portrait | iPhone Duo, open |
-|:---:|:---:|:---:|
-| <img src="docs/images/ipad-landscape.png" width="300" alt="Transport step on an iPad: the car on the left, the choices on the right"> | <img src="docs/images/ipad-portrait.png" width="170" alt="Equipment step on an upright iPad: the picture above the items"> | <img src="docs/images/duo-open.png" width="300" alt="Equipment step on an open iPhone Duo"> |
-
-The window decides the layout, as the [design section](docs/design/README.md) describes.
+🎨 **[Design](docs/design/README.md):** the design kit, every screen in light and dark, the adaptive layouts, and [how to bring them to another platform](docs/design/PORTING.md).
 
 <!-- TOC -->
 ## 📑 Contents
@@ -144,7 +136,7 @@ It is defence in depth for a cooperative agent, as decision [D18](docs/PLAN.md#d
 
 ### Tests where the risk is
 
-**97 tests in 21 suites** are reported by `Scripts/verify.sh`, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
+**105 tests in 21 suites** are reported by `Scripts/verify.sh`, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
 The simulator run repeats the three-test navigation-seam suite, so the distinct set is 88 tests across 19 suites.
 
 The packages also declare macOS, so **82 of the 88 distinct tests run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, the navigation seam, and the design tokens.
@@ -359,7 +351,7 @@ RouteReady/
 │   ├── DesignSystem/       tokens, artwork, and components
 │   ├── CourierOnboarding/  CourierDomain, CourierData, CourierUI
 │   └── AppComposition/     the only concrete assembly point
-├── Scripts/                lint, test, test-hooks, check-structure, check-invariants, verify, uitest, simulator
+├── Scripts/                lint, test, test-hooks, check-structure, check-invariants, verify, uitest, simulator, design-kit
 ├── docs/                   13 documents, indexed in docs/README.md
 ├── .github/workflows/      CI: verify, end-to-end tests, and releases from version tags
 └── .claude/                8 commands, 4 agents, 4 skills, 3 hooks, permissions
@@ -374,7 +366,7 @@ Every claim above is proved by one of these.
 - **[PLAN.md](docs/PLAN.md)** — [decisions D1–D23](docs/PLAN.md#1-decisions) · [configuration contract](docs/PLAN.md#2-configuration-contract) · [test strategy](docs/PLAN.md#3-test-strategy) · [work blocks](docs/PLAN.md#4-work-blocks) · [deferred work](docs/PLAN.md#5-deferred-work) · [product assumptions](docs/PLAN.md#6-product-assumptions)
 - **[ARCHITECTURE.md](docs/ARCHITECTURE.md)** — package boundaries, runtime flow, and the engineering constitution
 - **[CONFIGURATION.md](docs/CONFIGURATION.md)** — the flow and product configuration contracts
-- **[Design](docs/design/README.md)** — the design section: [design system](docs/design/DESIGN-SYSTEM.md) · [adaptive layout](docs/design/ADAPTIVE-LAYOUT.md) · the original pictures · what a port has to match
+- **[Design](docs/design/README.md)** — the design section: [design system](docs/design/DESIGN-SYSTEM.md) · [every screen](docs/design/SCREENS.md) · [adaptive layout](docs/design/ADAPTIVE-LAYOUT.md) · [porting](docs/design/PORTING.md) · the design kit and the original pictures
 - **[TYPE-GRAPH.md](docs/TYPE-GRAPH.md)** — type ownership by target, and the abstractions left out on purpose
 - **[TESTING.md](docs/TESTING.md)** — test layers, every product behavior mapped to the tests that prove it, fixtures, and how to run each suite
 - **[DEFINITION-OF-DONE.md](docs/DEFINITION-OF-DONE.md)** — global criteria and a checklist per work block
@@ -388,7 +380,7 @@ Every claim above is proved by one of these.
 |---|---|
 | [Work blocks](docs/PLAN.md#4-work-blocks) | 8 of 8 implemented |
 | [Review backlog](docs/REVIEW-TODO.md) | 25 of 25 findings closed |
-| Tests | 97 tests in 21 suites, plus 18 end-to-end scenarios; all passing |
+| Tests | 105 tests in 21 suites, plus 18 end-to-end scenarios; all passing |
 | Hooks | 3, each proved by `Scripts/test-hooks.sh` |
 | Invariants | 12, each proved detectable by `--self-test` |
 | [Deferred work](docs/PLAN.md#5-deferred-work) | 5 items open, each with a recorded revisit trigger |

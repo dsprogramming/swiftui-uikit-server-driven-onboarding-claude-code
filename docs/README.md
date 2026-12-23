@@ -1,6 +1,6 @@
 # Documentation index
 
-Thirteen documents, including this one. Each answers a different question, and none repeats another.
+Fifteen documents, including this one. Each answers a different question, and none repeats another.
 
 Start with whichever question you actually have.
 
@@ -13,6 +13,7 @@ Start with whichever question you actually have.
 | What a configuration file is allowed to say | [CONFIGURATION.md](CONFIGURATION.md) |
 | Which target owns a type, and what was left out on purpose | [TYPE-GRAPH.md](TYPE-GRAPH.md) |
 | How the app looks, how it adapts to a tablet or a folding phone, and what a port has to match | [design/](design/README.md) |
+| How to bring the design to Android or the web | [design/PORTING.md](design/PORTING.md) |
 | Which test proves a behavior, and how to run each suite | [TESTING.md](TESTING.md) |
 | What has to be true before work is called done | [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md) |
 | How the agent configuration in `.claude/` fits together | [AI-WORKFLOW.md](AI-WORKFLOW.md) |
@@ -31,7 +32,7 @@ The record of what was decided and why, so a later change cannot silently replac
 - [2. Configuration contract](PLAN.md#2-configuration-contract) — what a production source would have to expose
 - [3. Test strategy](PLAN.md#3-test-strategy) — each risk paired with the verification that covers it
 - [4. Work blocks](PLAN.md#4-work-blocks) — the eight blocks and their state
-- [5. Deferred work](PLAN.md#5-deferred-work) — five open items, each with the trigger that would revive it
+- [5. Deferred work](PLAN.md#5-deferred-work) — seven open items, each with the trigger that would revive it
 - [6. Product assumptions](PLAN.md#6-product-assumptions) — the five working assumptions behind the estimate
 
 ### [ARCHITECTURE.md](ARCHITECTURE.md)
@@ -50,11 +51,19 @@ Type ownership target by target, and the abstractions that were considered and d
 
 ### [design/README.md](design/README.md)
 
-The entry to the design section: the pictures the design came with, what a port matches, and which platform uses which arrangement.
+The entry to the design section: the design kit, the flow, the pictures the design came with, what a port matches, and which platform uses which arrangement.
 
 ### [design/DESIGN-SYSTEM.md](design/DESIGN-SYSTEM.md)
 
 The tokens, components, and artwork rules of design 5.0, where each lives in code, and where the app deliberately differs from the pictures.
+
+### [design/SCREENS.md](design/SCREENS.md)
+
+Every screen with its components and its picture, in light and dark and in each arrangement.
+
+### [design/PORTING.md](design/PORTING.md)
+
+The order of work for a port, the Android name of each part, and a checklist.
 
 ### [design/ADAPTIVE-LAYOUT.md](design/ADAPTIVE-LAYOUT.md)
 
