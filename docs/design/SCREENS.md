@@ -22,6 +22,8 @@ Title space is the distance from the Back control, or from the picture above, to
 
 ## 2. The phone, light and dark
 
+The screenshots come from an iPhone 17 Pro, whose screen is 402 × 874 points.
+
 ### Welcome
 
 | Light | Dark |
@@ -50,8 +52,8 @@ Title space is the distance from the Back control, or from the picture above, to
 - Content: a `SelectionCard` per required item, with the icons `bag`, `phone`, `helmet`, `vest`, and `document`.
 - Every item is confirmed on its own, and a second tap takes the confirmation back.
 - Buttons: `PrimaryButton` "Continue", disabled until every item is confirmed, and `SecondaryButton` "Change transport".
-- The parcel stands behind the title while the whole list fits, which on this phone holds for three items and for four.
-  On a phone where the list scrolls, the scene is gone.
+- The parcel stands behind the title while the whole list fits, which here holds for three items and for four.
+  On a phone of 390 × 844 points the four items of a bicycle scroll, so the scene is gone.
 
 ### Service area
 

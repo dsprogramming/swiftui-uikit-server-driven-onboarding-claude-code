@@ -195,7 +195,7 @@ Behind a title the same scene is low, and its sizes are fixed:
 | Letter shapes and some line breaks | The pictures use Nunito as a stand-in for SF Pro Rounded |
 | Since iOS 26 Back is the system's glass circle at the system margin | It stays a system control; before iOS 26 the bar shows the flat circle from the design |
 | Transport and equipment show a scene behind the title on a phone | The design leaves these two without a picture; the scene takes no height from the content |
-| Four bicycle items scroll on a 390-point phone | The pictures show the three items of a car |
+| Four bicycle items scroll on a phone of 390 × 844 points, and fit on one of 402 × 874 | The pictures show the three items of a car |
 
 ## 11. For a port
 
