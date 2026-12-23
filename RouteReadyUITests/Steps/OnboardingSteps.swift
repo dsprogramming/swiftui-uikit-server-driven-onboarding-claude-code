@@ -203,14 +203,19 @@ extension OnboardingSteps {
         )
     }
 
-    /// Every action spans the step between equal margins, so its width never depends on the length of its title.
+    /// Every action spans the column of the step, or half of it where two share a line, so its width never depends on the length of its title.
     func expectActionsSpanTheWidth(
         on screen: AccessibilityID.Screen,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
         let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
-        let expectedWidth = app.frame.width - 2 * ScreenPage.horizontalMargin
+        let window = app.frame
+        let widest = window.width > window.height ? ScreenPage.widthBesidePicture : ScreenPage.widthUnderPicture
+        let columnWidth = min(window.width - 2 * ScreenPage.horizontalMargin, widest)
+        let frames = page.actionFrames
+        let isOneLine = frames.count > 1 && frames.allSatisfy { $0.minY == frames[0].minY }
+        let expectedWidth = isOneLine ? (columnWidth - ScreenPage.betweenButtons) / 2 : columnWidth
         XCTAssertFalse(page.actionFrames.isEmpty, "The \(screen.rawValue) step offers no action", file: file, line: line)
         for frame in page.actionFrames {
             XCTAssertEqual(
@@ -222,6 +227,42 @@ extension OnboardingSteps {
                 line: line
             )
         }
+    }
+
+    /// Goes through the whole list and back, so neither end can be out of reach, with Continue staying where it is.
+    func expectEveryOptionCanBeScrolledTo(
+        on screen: AccessibilityID.Screen,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
+        let count = page.optionCount
+        XCTAssertGreaterThan(count, 0, "The \(screen.rawValue) step offers no option", file: file, line: line)
+        for index in Array(0..<count) + [0] {
+            XCTAssertTrue(
+                page.reveal(page.option(index)),
+                "Option \(index) of the \(screen.rawValue) step cannot be scrolled into view",
+                file: file,
+                line: line
+            )
+            XCTAssertTrue(page.isContinueReachable, "Continue left the screen while scrolling", file: file, line: line)
+        }
+    }
+
+    /// Checks that the parcel is really drawn, on a screen where every window has room for it.
+    func expectAPictureOfTheParcel(file: StaticString = #filePath, line: UInt = #line) {
+        let share = app.screenshot().shareOfParcelColour
+        XCTAssertGreaterThan(share, 0.01, "The picture is missing from the screen", file: file, line: line)
+    }
+
+    /// A tablet and an unfolded phone rearrange the step. Other phones stay upright, and the step stays as it was.
+    func turnTheDevice(to orientation: UIDeviceOrientation) {
+        XCUIDevice.shared.orientation = orientation
+    }
+
+    func expectEnteredHours(_ hours: String, file: StaticString = #filePath, line: UInt = #line) {
+        let page = weeklyHours.awaitAppearance(file: file, line: line)
+        XCTAssertEqual(page.enteredHours, hours, "The entered hours were lost", file: file, line: line)
     }
 
     func expectADeliveryEstimate(file: StaticString = #filePath, line: UInt = #line) {

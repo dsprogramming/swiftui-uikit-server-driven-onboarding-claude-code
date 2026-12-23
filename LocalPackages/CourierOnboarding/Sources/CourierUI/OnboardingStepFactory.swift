@@ -85,7 +85,10 @@ public struct OnboardingStepFactory {
     }
 
     private func host(_ view: some View) -> NavigationScreen {
-        UIHostingController(rootView: view)
+        let screen = UIHostingController(rootView: view)
+        // The design shows Back as an icon alone; the system still reads it as "Back".
+        screen.navigationItem.backButtonDisplayMode = .minimal
+        return screen
     }
 }
 #endif

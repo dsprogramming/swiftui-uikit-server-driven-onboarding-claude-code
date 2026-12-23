@@ -15,39 +15,30 @@ public struct EquipmentReadinessView: View {
         OnboardingScaffold(
             screen: .equipmentReadiness,
             title: "Check your equipment",
-            subtitle: "Confirm the essentials for your \(viewModel.transportMode.title.lowercased()) setup."
+            subtitle: "Confirm the essentials for your \(viewModel.transportMode.title.lowercased()) setup.",
+            picture: ScreenPicture(scene: .parcel(with: viewModel.requiredItems.map(\.icon)), inColumn: .sceneBehindTitle)
         ) {
-            VStack(spacing: Spacing.element) {
+            VStack(spacing: Spacing.betweenCards) {
                 ForEach(Array(viewModel.requiredItems.enumerated()), id: \.element) { index, item in
-                    Button {
+                    SelectionCard(
+                        title: item.title,
+                        icon: item.icon,
+                        isSelected: viewModel.isConfirmed(item)
+                    ) {
                         viewModel.toggle(item)
-                    } label: {
-                        HStack(spacing: Spacing.element) {
-                            Image(systemName: item.systemImage)
-                                .frame(width: 24)
-                            Text(item.title)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            SelectionMark(isSelected: viewModel.isConfirmed(item))
-                        }
-                        .font(.headline)
-                        .padding()
-                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
                     }
-                    .buttonStyle(.plain)
                     .accessibilityIdentifier(AccessibilityID.option(index))
                 }
             }
         } footer: {
-            VStack(spacing: Spacing.element) {
-                PrimaryButton(
-                    title: "Continue",
-                    isEnabled: viewModel.isComplete,
-                    action: viewModel.continueTapped
-                )
-                .accessibilityIdentifier(AccessibilityID.primaryAction)
-                SecondaryButton(title: "Change transport", action: onChangeTransport)
-                    .accessibilityIdentifier(AccessibilityID.secondaryAction)
-            }
+            PrimaryButton(
+                title: "Continue",
+                isEnabled: viewModel.isComplete,
+                action: viewModel.continueTapped
+            )
+            .accessibilityIdentifier(AccessibilityID.primaryAction)
+            SecondaryButton(title: "Change transport", action: onChangeTransport)
+                .accessibilityIdentifier(AccessibilityID.secondaryAction)
         }
     }
 }

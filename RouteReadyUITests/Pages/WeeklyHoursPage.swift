@@ -10,10 +10,20 @@ final class WeeklyHoursPage: ScreenPage {
         app.textFields.firstMatch
     }
 
+    var enteredHours: String? {
+        field.value as? String
+    }
+
     /// Types after whatever the field already holds.
     func enterHours(_ value: String) {
         field.tap()
         field.typeText(value)
+        awaitKeyboard()
+    }
+
+    /// A tablet docks the keyboard a moment after the first key, which moves the action the scenario taps next.
+    private func awaitKeyboard() {
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 5)
     }
 
     /// Clears the field first, so the value under test is the only one in it.
@@ -24,5 +34,6 @@ final class WeeklyHoursPage: ScreenPage {
         let current = field.value as? String ?? ""
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         field.typeText(value)
+        awaitKeyboard()
     }
 }

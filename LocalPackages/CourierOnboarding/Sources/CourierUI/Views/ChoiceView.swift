@@ -2,44 +2,30 @@ import DesignSystem
 import SwiftUI
 
 struct ChoiceView<Option: Hashable & Sendable>: View {
-    private let screen: AccessibilityID.Screen
-    private let title: String
-    private let subtitle: String
-    private let label: (Option) -> String
-    private let viewModel: ChoiceViewModel<Option>
-
-    init(
-        screen: AccessibilityID.Screen,
-        title: String,
-        subtitle: String,
-        viewModel: ChoiceViewModel<Option>,
-        label: @escaping (Option) -> String
-    ) {
-        self.screen = screen
-        self.title = title
-        self.subtitle = subtitle
-        self.viewModel = viewModel
-        self.label = label
-    }
+    let screen: AccessibilityID.Screen
+    let title: String
+    let subtitle: String
+    let picture: ScreenPicture
+    let viewModel: ChoiceViewModel<Option>
+    let label: (Option) -> String
+    let icon: (Option) -> Icon
 
     var body: some View {
-        OnboardingScaffold(screen: screen, title: title, subtitle: subtitle) {
-            VStack(spacing: Spacing.element) {
+        OnboardingScaffold(
+            screen: screen,
+            title: title,
+            subtitle: subtitle,
+            picture: picture
+        ) {
+            VStack(spacing: Spacing.betweenCards) {
                 ForEach(Array(viewModel.options.enumerated()), id: \.element) { index, option in
-                    Button {
+                    SelectionCard(
+                        title: label(option),
+                        icon: icon(option),
+                        isSelected: viewModel.selected == option
+                    ) {
                         viewModel.select(option)
-                    } label: {
-                        HStack {
-                            Text(label(option))
-                            Spacer()
-                            SelectionMark(isSelected: viewModel.selected == option)
-                        }
-                        .font(.headline)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
                     }
-                    .buttonStyle(.plain)
                     .accessibilityIdentifier(AccessibilityID.option(index))
                 }
             }

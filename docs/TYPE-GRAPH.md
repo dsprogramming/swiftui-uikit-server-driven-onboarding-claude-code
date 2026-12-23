@@ -8,21 +8,23 @@ This map identifies the target that owns each important type. If a new type need
 |---|---|
 | `CourierDomain` | `Models` for domain values, `Flow` for the validated graph and runtime state, `UseCases` for application operations and ports |
 | `CourierData` | `Loading` for resource bytes, `Mapping` for DTO translation, `Repository` for complete definition assembly and fallback |
-| `CourierUI` | `Views`, `ViewModels`, `Presentation`, and `Formatting`; coordination and screen assembly stay at the target root |
+| `CourierUI` | `Views`, `Scaffold` for the layout every step shares, `ViewModels`, `Presentation`, and `Formatting`; coordination and screen assembly stay at the target root |
 | `CourierOnboardingTests` | `Domain`, `Data`, and `UI`, mirroring the boundary under test |
 
 A file owns one primary type unless supporting declarations are private, nested, or inseparable from that type's implementation.
 
 ## `DesignSystem`
 
-| Type | Responsibility |
+| Group | Types and responsibility |
 |---|---|
-| `Spacing` | Shared spacing values |
-| `PrimaryButton` | Reusable full-width primary action style |
-| `SecondaryButton` | Reusable full-width secondary action style for an action offered next to the primary one |
-| `FormField` | Reusable labelled input presentation, including the keyboard variant a caller requests |
-| `SelectionMark` | The one selected/unselected indicator shared by every screen that expresses a choice |
-| `AccessibleColor` | Contrast-safe accent and secondary-text colours shared by the controls and screen copy |
+| Tokens | `ColorToken`, `TextStyle`, `Spacing`, `Radius`, `Size`, `Motion`, and `NavigationBarMetrics` hold every style value once |
+| Artwork | `Icon` and `Illustration` name the assets; `IllustrationView` draws one as decoration |
+| Layout | `ScreenGeometry` measures the window, its insets, and the fold; `ScreenLayout` chooses the arrangement and its sizes |
+| Scenes | `SceneView` assembles a picture of any size for a `SceneSubject` |
+| Actions | `PrimaryButton` and `SecondaryButton`, drawn by `ActionButtonStyle` |
+| Choice | `SelectionCard` with its `SelectionMark` |
+| Input | `FormField`, a labelled input with the keyboard variant a caller requests; `NumberKeyboard` picks the docked one on an iPad |
+| Information | `InfoCard`, `HighlightCard`, `FeatureRow`, `SummaryRow` with its `LabelValueLayout`, `IconTile`, `IconCircle`, and `NoteText` |
 
 ## `AppNavigation`
 
@@ -63,7 +65,7 @@ A file owns one primary type unless supporting declarations are private, nested,
 |---|---|
 | View models | `ChoiceViewModel`, `EquipmentReadinessViewModel`, and `WeeklyHoursViewModel` own screen state and completion callbacks |
 | Views | `WelcomeView`, `TransportModeView`, `EquipmentReadinessView`, `ServiceAreaView`, `WeeklyHoursView`, `CapacitySummaryView`, `SetupCompleteView`, and `OnboardingLoadingView` own presentation copy |
-| Shared layout | `OnboardingScaffold` and `ChoiceView` are reusable and receive their copy from the owning screen view |
+| Shared layout | `OnboardingScaffold` and `ChoiceView` are reusable and receive their copy from the owning screen view; `ScreenPicture` states what a step shows, and `ScreenPlan` decides from the window and the content where everything goes |
 | Automation identity | `AccessibilityID` declares the structural identifiers the screens expose and `RouteReadyUITests` addresses, so neither side guesses a string |
 | Assembly | `OnboardingDependencies` and `OnboardingStepFactory` connect domain steps, and the completion that follows them, to screens |
 | Coordination | `OnboardingCoordinator` owns flow state, screen identities, feature navigation, and the completion screen; `OnboardingNavigationRequest` is how a screen asks for backward movement without touching the router |
@@ -73,7 +75,7 @@ A file owns one primary type unless supporting declarations are private, nested,
 | Type | Responsibility |
 |---|---|
 | `AppComposition` | Creates concrete loaders, use cases, factories, and coordinators |
-| `RootCoordinator` | Owns the application-level navigation lifecycle |
+| `RootCoordinator` | Owns the application-level navigation lifecycle and applies the design system to the navigation bar |
 
 ## Application target
 

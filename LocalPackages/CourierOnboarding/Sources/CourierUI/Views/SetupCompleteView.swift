@@ -10,6 +10,8 @@ public struct SetupCompleteView: View {
     private let estimate: DeliveryCapacity
     private let onPlanAgain: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     public init(input: CapacityInput, estimate: DeliveryCapacity, onPlanAgain: @escaping () -> Void) {
         self.input = input
         self.estimate = estimate
@@ -20,32 +22,44 @@ public struct SetupCompleteView: View {
         OnboardingScaffold(
             screen: .setupComplete,
             title: "You're ready to deliver",
-            subtitle: "Your setup is complete. Use this plan as a starting point for the week ahead."
+            subtitle: "Your setup is complete. Use this plan as a starting point for the week ahead.",
+            picture: ScreenPicture(scene: .ready, inColumn: .illustration(.ready, .aboveTitle)),
+            density: .compact,
+            isFirstInStack: true
         ) {
-            VStack(alignment: .leading, spacing: Spacing.section) {
-                Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: 56))
-                    .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: Spacing.tight) {
-                    Text("Your weekly target")
-                        .font(.subheadline)
-                        .foregroundStyle(AccessibleColor.secondaryText)
-                    Text(estimate.estimatedStops.counted(singular: "stop", plural: "stops"))
-                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
-                        .accessibilityIdentifier(AccessibilityID.capacityEstimate)
-                    Text("\(input.transportMode.title) · \(input.serviceArea.title) · \(input.weeklyHours.value.plainText) hours / week")
-                        .font(.headline)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: Spacing.betweenSections) {
+                InfoCard(sidePadding: Spacing.noteInset) {
+                    VStack(spacing: Spacing.cardRowsVertical) {
+                        VStack(spacing: 0) {
+                            Text("Your weekly target")
+                                .textStyle(.cardCaption)
+                                .foregroundStyle(ColorToken.textSecondary)
+                            Text(estimate.estimatedStops.counted(singular: "stop", plural: "stops"))
+                                .textStyle(.bigNumber)
+                                .foregroundStyle(ColorToken.textPrimary)
+                                .accessibilityIdentifier(AccessibilityID.capacityEstimate)
+                        }
+                        choices
+                    }
+                    .padding(.vertical, Spacing.cardRowsVertical)
                 }
-                Text("Nothing is stored on this device. Planning another week starts again with empty answers.")
-                    .font(.footnote)
-                    .foregroundStyle(AccessibleColor.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+                NoteText("Nothing is stored on this device. Planning another week starts again with empty answers.")
             }
         } footer: {
             PrimaryButton(title: "Plan another week", action: onPlanAgain)
                 .accessibilityIdentifier(AccessibilityID.primaryAction)
+        }
+    }
+
+    /// Three tiles side by side, or one under another when the text is too large for a third of the card.
+    private var choices: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Spacing.betweenSections))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+        return layout {
+            IconTile(title: input.transportMode.title, icon: input.transportMode.icon)
+            IconTile(title: input.serviceArea.title, icon: input.serviceArea.icon)
+            IconTile(title: input.weeklyHours.summary, icon: .clock)
         }
     }
 }

@@ -9,8 +9,10 @@ struct ServiceAreaView: View {
             screen: .serviceArea,
             title: "Choose a service area",
             subtitle: "Pick the environment where you would prefer to receive delivery offers.",
+            picture: ScreenPicture(scene: .town, inColumn: .illustration(.serviceArea, .aboveButtons)),
             viewModel: viewModel,
-            label: \.title
+            label: \.title,
+            icon: \.icon
         )
     }
 }

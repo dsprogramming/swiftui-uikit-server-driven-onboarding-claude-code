@@ -9,7 +9,10 @@ let package = Package(
         .library(name: "CourierData", targets: ["CourierData"]),
         .library(name: "CourierUI", targets: ["CourierUI"])
     ],
-    dependencies: [.package(path: "../AppToolkit")],
+    dependencies: [
+        .package(path: "../AppToolkit"),
+        .package(path: "../DesignSystem")
+    ],
     targets: [
         .target(name: "CourierDomain"),
         .target(
@@ -22,7 +25,7 @@ let package = Package(
             dependencies: [
                 "CourierDomain",
                 .product(name: "AppNavigation", package: "AppToolkit"),
-                .product(name: "DesignSystem", package: "AppToolkit")
+                .product(name: "DesignSystem", package: "DesignSystem")
             ]
         ),
         .testTarget(

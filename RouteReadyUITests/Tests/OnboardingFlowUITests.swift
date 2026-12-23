@@ -12,6 +12,7 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
 
     func testBuildsAPlanFromWelcomeToSummary() {
         launchTheApp()
+        expectAPictureOfTheParcel()
         expectActionsSpanTheWidth(on: .welcome)
         startPlanning()
         expectActionsSpanTheWidth(on: .transportMode)
@@ -168,6 +169,24 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
         expectContinueAvailable(on: .transportMode)
     }
 
+    func testTurningTheDeviceKeepsTheStepAndItsAnswer() {
+        launchTheApp()
+        startPlanning()
+        chooseTransport(at: BundledOption.bicycle)
+        confirmEveryEquipmentItem()
+        chooseServiceArea(at: BundledOption.cityCenter)
+        weeklyHours.awaitAppearance().enterHours("20")
+
+        turnTheDevice(to: .landscapeLeft)
+        expectEnteredHours("20")
+        expectActionsSpanTheWidth(on: .weeklyHours)
+
+        turnTheDevice(to: .portrait)
+        expectEnteredHours("20")
+        weeklyHours.tapContinue()
+        expectEstimatedStops(48, on: .capacitySummary)
+    }
+
     func testStartingOverKeepsEarlierAnswersForReview() {
         launchTheApp()
         startPlanning()
@@ -237,6 +256,22 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
 
     // MARK: - Accessibility
 
+    func testALongListFromTheConfigurationScrollsUnderAPinnedContinue() {
+        launchTheApp(configuredWith: .longList)
+        startPlanning()
+        chooseTransport(at: BundledOption.bicycle)
+
+        expectEveryOptionCanBeScrolledTo(on: .equipmentReadiness)
+        expectContinueUnavailable(on: .equipmentReadiness, because: "No item is confirmed yet")
+
+        turnTheDevice(to: .landscapeLeft)
+        expectEveryOptionCanBeScrolledTo(on: .equipmentReadiness)
+        turnTheDevice(to: .portrait)
+
+        confirmEveryEquipmentItem()
+        expectStep(.serviceArea)
+    }
+
     func testEveryStepStaysUsableAtAccessibilityTextSizes() {
         launchTheAppAtAccessibilityTextSize()
 
@@ -244,12 +279,15 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
         startPlanning()
 
         expectStepSurvivesLargeText(.transportMode)
+        expectEveryOptionCanBeScrolledTo(on: .transportMode)
         chooseTransport(at: BundledOption.bicycle)
 
         expectStepSurvivesLargeText(.equipmentReadiness)
+        expectEveryOptionCanBeScrolledTo(on: .equipmentReadiness)
         confirmEveryEquipmentItem()
 
         expectStepSurvivesLargeText(.serviceArea)
+        expectEveryOptionCanBeScrolledTo(on: .serviceArea)
         chooseServiceArea(at: BundledOption.cityCenter)
 
         expectStepSurvivesLargeText(.weeklyHours)

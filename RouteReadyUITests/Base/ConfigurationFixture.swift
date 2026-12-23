@@ -16,10 +16,13 @@ enum ConfigurationFixture: String {
     /// Caps weekly hours at ten and sets every coefficient to one, so an estimate is easy to state.
     case narrowWeeklyHours = "config-narrow-hours"
 
+    /// Requires every equipment item the app knows for a bicycle, which is the longest list a server can send.
+    case longList = "config-long-list"
+
     var resource: OnboardingResource {
         switch self {
         case .areaFirstFlow, .unsupportedFlowVersion: .flow
-        case .narrowWeeklyHours: .config
+        case .narrowWeeklyHours, .longList: .config
         }
     }
 

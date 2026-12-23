@@ -20,6 +20,7 @@ public final class RootCoordinator: Coordinator {
 
     public func start() {
         onboarding?.stop()
+        navigationController.navigationBar.applyDesignSystem()
         window.rootViewController = navigationController
         let coordinator = composition.makeOnboardingCoordinator(
             navigationController: navigationController

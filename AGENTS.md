@@ -35,6 +35,9 @@ The shared Claude Code policy is the `sandbox` block in `.claude/settings.json`.
 | [docs/PLAN.md](docs/PLAN.md) | Recorded technical decisions, work blocks, deferred work, and product assumptions |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Package boundaries, runtime flow, and the engineering constitution |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | Flow and product configuration contracts |
+| [docs/design/README.md](docs/design/README.md) | Design section: the original pictures and what a port of the app has to match |
+| [docs/design/DESIGN-SYSTEM.md](docs/design/DESIGN-SYSTEM.md) | Design tokens, components, and artwork rules |
+| [docs/design/ADAPTIVE-LAYOUT.md](docs/design/ADAPTIVE-LAYOUT.md) | How a screen adapts to a phone, a folding phone, a tablet, and a desktop window |
 | [docs/TYPE-GRAPH.md](docs/TYPE-GRAPH.md) | Type ownership by target and deliberately excluded abstractions |
 | [docs/TESTING.md](docs/TESTING.md) | Test layers, every product behavior mapped to the tests that prove it, fixtures, and how to run each suite |
 | [docs/DEFINITION-OF-DONE.md](docs/DEFINITION-OF-DONE.md) | Global and per-block acceptance criteria |
@@ -56,8 +59,9 @@ The shared Claude Code policy is the `sandbox` block in `.claude/settings.json`.
 
 ## Fixed technical frame
 
-- Swift 6, iOS 18+, and macOS 15 host-test declarations.
-- Three local SwiftPM packages and six production targets.
+- Swift 6, iOS 18+ on iPhone and iPad, and macOS 15 host-test declarations.
+- The layout follows the size class and the window, never the device model or the orientation.
+- Four local SwiftPM packages and six production targets.
 - Dependency direction: `CourierUI -> CourierDomain <- CourierData`.
 - `CourierUI` may also use `AppNavigation` and `DesignSystem`; `AppComposition` is the only concrete assembly point.
 - The app target imports `AppComposition` and UIKit only.
@@ -107,8 +111,9 @@ They need macOS with Xcode; `Scripts/lint.sh` and `Scripts/verify.sh` also need 
 9. Public domain values declare `Sendable` explicitly wherever possible.
 10. The client enforces transport-to-equipment and complete-summary prerequisites; a transport change invalidates stale equipment readiness.
 11. No third-party package dependencies are introduced silently.
+12. Screens take every colour, font, size, icon, and illustration from `DesignSystem`; a missing one is added there first.
 
-`Scripts/check-invariants.sh` checks these rules as INV-1 to INV-11, so a violation fails verification whichever agent wrote it.
+`Scripts/check-invariants.sh` checks these rules as INV-1 to INV-12, so a violation fails verification whichever agent wrote it.
 
 ## Task guides
 

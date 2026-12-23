@@ -45,7 +45,7 @@ Every one of those line numbers has moved since the findings were closed, so the
 
 **Problem.** On an iPhone 16 Pro at the default text size the closing sentence renders as `This planning estimate is not a guarantee. Actual capacity…` and is clipped to one line, while more than half the screen below it stays empty.
 
-**Cause.** `Spacer(minLength: Spacing.section)` in [OnboardingScaffold.swift:34](../LocalPackages/CourierOnboarding/Sources/CourierUI/Views/OnboardingScaffold.swift) wins the height distribution against the multi-line `Text` in [CapacitySummaryView.swift:41](../LocalPackages/CourierOnboarding/Sources/CourierUI/Views/CapacitySummaryView.swift), which then compresses to a single line.
+**Cause.** `Spacer(minLength: Spacing.section)` in [OnboardingScaffold.swift:34](../LocalPackages/CourierOnboarding/Sources/CourierUI/Scaffold/OnboardingScaffold.swift) wins the height distribution against the multi-line `Text` in [CapacitySummaryView.swift:41](../LocalPackages/CourierOnboarding/Sources/CourierUI/Views/CapacitySummaryView.swift), which then compresses to a single line.
 
 **Why it matters.** This fails two release-readiness boxes at once: text must fit at large Dynamic Type, and the final screen must explain that the value is an estimate. The explanation is currently cut off mid-sentence.
 

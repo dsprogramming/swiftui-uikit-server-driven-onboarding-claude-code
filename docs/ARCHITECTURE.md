@@ -6,8 +6,12 @@ RouteReady separates reusable application infrastructure from the courier onboar
 
 ### AppToolkit
 
-- `DesignSystem` contains small SwiftUI primitives used across screens.
-- `AppNavigation` defines the coordinator and navigation-router boundaries, plus the UIKit adapter.
+`AppNavigation` defines the coordinator and navigation-router boundaries, plus the UIKit adapter.
+
+### DesignSystem
+
+`DesignSystem` is the only owner of the app's appearance: colour, typography, spacing, and size tokens, the icons and illustrations, and the components built from them.
+It imports SwiftUI alone, knows nothing about couriers, and is described in the [design section](design/README.md).
 
 ### CourierOnboarding
 
@@ -110,3 +114,4 @@ These invariants are the stable boundary for future changes. `Scripts/check-inva
 9. Public domain values declare `Sendable` explicitly wherever their members permit it.
 10. Product dependencies are client-validated: equipment requires transport, the summary requires every session value, and changing transport clears stale equipment readiness.
 11. Local packages have no third-party dependencies unless the decision is recorded and the architecture documents are updated in the same change.
+12. Screens in `CourierUI` take every colour, font, size, icon, and illustration from `DesignSystem`.
