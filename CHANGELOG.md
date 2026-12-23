@@ -25,6 +25,7 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Changed
 
+- The handbook scripts are updated to 0.5.0: `chain.py --merge` merges the chain of pull requests with a question before every change, and `ci/runs.py` shows, waits for, and explains CI runs.
 - Every screen is restyled to design 5.0; copy, navigation, validation, and accessibility identifiers stay the same.
 - Return ends the input of weekly hours instead of adding a line.
 - In a window lower than 700 points two buttons share a line.

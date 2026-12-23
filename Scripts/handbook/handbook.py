@@ -7,10 +7,11 @@ Inside a clone of the handbook it uses the files of the clone, which is how a ch
 Nothing is committed or sent anywhere: the result is ordinary changed files that go through a pull request.
 
 Modules, each of them a folder:
-  git    the chain of open pull requests and its merge plan
-  ci     the failed tests from downloaded reports
-  board  the GitHub board, tasks and bugs from a file
-  ios    build, tests and guards for a project with Xcode
+  git      the chain of open pull requests and its merge plan
+  ci       the CI runs of a branch, why they failed, and the failed tests
+  board    the GitHub board, tasks and bugs from a file
+  ios      build, tests and guards for a project with Xcode
+  android  build, tests on a device and guards for a project with Gradle
 
 The project gets:
   handbook.toml             its settings, edited by people and never changed by `update`
@@ -60,20 +61,25 @@ BASE = ("tools/VERSION", "tools/handbook.py", "tools/handbook_config.py")
 
 MODULES = {
     "git": "the chain of open pull requests and its merge plan",
-    "ci": "the failed tests from downloaded reports",
+    "ci": "the CI runs of a branch, why they failed, and the failed tests",
     "board": "the GitHub board, tasks and bugs from a file",
     "ios": "build, tests and guards for a project with Xcode",
+    "android": "build, tests on a device and guards for a project with Gradle",
 }
 NEEDS_GITHUB = {"git", "board"}
 FOLDER = "scripts/handbook"
 LOCK = "handbook.lock.json"
 # Settings the project owns: created once when missing, never updated.
-STARTERS = {"ios": {"config.example.sh": "ios-tools.config", "check-diff.rules": "check-diff.rules", "layers.rules": "layers.rules"}}
+STARTERS = {"ios": {"config.example.sh": "ios-tools.config", "check-diff.rules": "check-diff.rules", "layers.rules": "layers.rules"},
+            "android": {"config.example.sh": "android-tools.config"}}
 COMMANDS = {
-    "git": ["python3 {folder}/git/chain.py", "python3 {folder}/git/chain.py --merge-plan"],
-    "ci": ["python3 {folder}/ci/junit_failures.py <folder with reports>"],
-    "board": ["python3 {folder}/board/create_issues.py --file bugs.md --dry-run", "python3 {folder}/board/board_report.py"],
+    "git": ["python3 {folder}/git/chain.py", "python3 {folder}/git/chain.py --merge-plan", "python3 {folder}/git/chain.py --merge-plan --up-to <PR>",
+            "python3 {folder}/git/chain.py --merge"],
+    "ci": ["python3 {folder}/ci/runs.py", "python3 {folder}/ci/runs.py --watch", "python3 {folder}/ci/runs.py --report"],
+    "board": ["python3 {folder}/board/create_issues.py --file bugs.md --dry-run", "python3 {folder}/board/board_report.py",
+              "python3 {folder}/board/set_status.py \"In Review\" <issue or PR>"],
     "ios": ["{folder}/ios/verify.sh"],
+    "android": ["{folder}/android/verify.sh", "{folder}/android/device-tests.sh", "{folder}/android/maestro.sh"],
 }
 REPO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 BRANCH = re.compile(r"^[A-Za-z0-9_./-]+$")
@@ -372,6 +378,8 @@ def init(root, args, source):
     host, repo = detect_repo(root)
     repo = args.repo or repo
     if not args.repo and host != "github.com" and NEEDS_GITHUB & set(modules):
+        if not git_out(root, "remote", "get-url", "origin"):
+            raise Stop("The project has no origin remote yet: create the repository on GitHub first, or name it with --repo <owner>/<name>")
         raise Stop(f"origin is on {host or 'an unknown host'}, and the modules git and board work only with GitHub.\n"
                    "Install the others, or name the GitHub repository with --repo <owner>/<name>")
     if repo and not REPO.match(repo) and (args.repo or host == "github.com"):
@@ -453,8 +461,12 @@ def update(root, args, source):
         apply(root, folder, files, lock, actions, source)
         print(f"\nWhat changed: https://github.com/{HANDBOOK}/releases")
         if isinstance(source, Release) and actions.get("handbook.py") == "update":
-            # This run still followed the rules of the old handbook.py, and code nobody has accepted yet is never run.
-            print("handbook.py itself is newer now: run `update` once more to finish.")
+            # This run still followed the rules of the old handbook.py, so the new one, which was just accepted, finishes the work.
+            # It shows its own list and asks again.
+            print("handbook.py itself is newer now and checks what else has changed:\n", flush=True)
+            command = [sys.executable, str(inside(root, f"{folder}/handbook.py")), "update", "--root", str(root)]
+            command += ["--release", args.release] if args.release else []
+            return subprocess.run(command + (["--yes"] if args.yes else [])).returncode
         print("Done. Look through `git diff` and send the update as an ordinary pull request.")
     if kept:
         print("\nTo take the handbook version of a kept file, delete the file and run `update` again.")
@@ -510,6 +522,9 @@ def doctor(root, _args, _source):
         config = root / "ios-tools.config"
         filled = config.is_file() and "MyApp" not in re.sub(r"(?m)^\s*#.*$", "", config.read_text(encoding="utf-8"))
         check("ios-tools.config is filled in", filled, "set the project and the scheme")
+    if "android" in modules:
+        check("the Gradle wrapper is in the root", (root / "gradlew").is_file(), "run `gradle wrapper` in the root of the project")
+        check("android-tools.config is in place", (root / "android-tools.config").is_file(), f"copy {folder}/android/config.example.sh to it")
     print("\nThe project is ready." if not failed else "\nFix the lines marked FAIL and run `doctor` again.")
     return 1 if failed else 0
 
@@ -577,12 +592,14 @@ def test_releases(temp, expect):
     expect("files of other modules are not downloaded", not any(sha in path for sha in boards for path in asked))
     expect("the installed copy sees no news", run(installed, "status").returncode == 0)
 
-    newer = (TOOLS / "handbook.py").read_bytes() + b"# newer\n"
+    # The new handbook.py writes another README, which only the new one can know.
+    newer = (TOOLS / "handbook.py").read_bytes().replace(b'"# Handbook scripts"', b'"# New title"')
     publish("5.10.0", {"tools/git/chain.py": b"new\n", "tools/handbook.py": newer})
     expect("the installed copy sees a new release", run(installed, "status").returncode == 1)
     updated = run(installed, "update", "--yes")
     expect("the installed copy updates the project", updated.returncode == 0 and chain.read_bytes() == b"new\n")
-    expect("a new handbook.py asks for a second run", "once more" in updated.stdout)
+    expect("a new handbook.py finishes the update by its own rules", (base / "README.md").read_text().startswith("# New title"))
+    expect("one update leaves nothing to do", run(installed, "status").returncode == 0)
     expect("the installed copy updates itself", installed.read_bytes() == newer)
 
     publish("5.9.0", {})
@@ -624,7 +641,7 @@ def self_test():
 
         run("init", "--modules", "git", "--dry-run")
         expect("a dry run writes nothing", not (root / "handbook.toml").exists() and not base.exists())
-        expect("an unknown module is refused", "Unknown" in str(run("init", "--modules", "git,android", "--yes")))
+        expect("an unknown module is refused", "Unknown" in str(run("init", "--modules", "git,windows", "--yes")))
         expect("a folder outside the project is refused", "Unsafe" in str(run("init", "--modules", "git", "--folder", "../x", "--yes")))
 
         expect("init works", run("init", "--modules", "git,ios", "--yes") == 0)
@@ -681,6 +698,11 @@ def self_test():
         expect("GitLab is refused for the chain", "only with GitHub" in str(run("init", "--modules", "git", "--yes")))
         expect("GitLab is fine for reports", run("init", "--modules", "ci", "--yes") == 0)
 
+        shutil.rmtree(root / "scripts")
+        subprocess.run(["git", "-C", str(root), "remote", "remove", "origin"], check=True)
+        (root / "handbook.toml").unlink()
+        expect("a project without origin is told what to do", "no origin remote yet" in str(run("init", "--modules", "git", "--yes")))
+        expect("a project without origin can name its repository", run("init", "--modules", "git", "--repo", "example-org/shop", "--yes") == 0)
         shutil.rmtree(root / "scripts")
         (root / "handbook.toml").unlink()
         (root / "Scripts").mkdir()

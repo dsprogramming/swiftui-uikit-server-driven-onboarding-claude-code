@@ -1,10 +1,12 @@
 {
-  "version": "0.2.1",
-  "commit": "d6dc103",
+  "version": "0.5.0",
+  "commit": "36381c0",
   "files": {
-    "README.md": "f59c1c34640a6054ec8fa9b4ebb52883169a87e9f6a6db5dc3742063aac1dec5",
-    "git/chain.py": "684cab14d16802df2a075c6440bb3e7587737b61193f5fc1fa77c6227fab5aa4",
-    "handbook.py": "2758d4bc2c24482e5165a253973286a4bda51fb5787d16eca579692d023c0c81",
+    "README.md": "52c427d21078179872b46ee04f113fa4e92a73256c7c3444118f86e75a445d7e",
+    "ci/junit_failures.py": "ad9c4281c605e0edd0e1f3ed75ee13c545a61a819c44304093c2d9dec1a1e9b4",
+    "ci/runs.py": "80614bcbecda02d3a96e76447b559a3bde7534a206b4cc6983d46fb6f6af1863",
+    "git/chain.py": "8c61903fc275a6badc619870ea621c989ee1d18ffd544aa34087e6a2bd62efd2",
+    "handbook.py": "836ad9fea04cccae2e0728c947e2aa80d39b64acfc97d16ae977f3b4b38d380e",
     "handbook_config.py": "bcc6611dd40244bd36e82de240471c270ac400ff04df9f641942c026b80b6b9e"
   }
 }
