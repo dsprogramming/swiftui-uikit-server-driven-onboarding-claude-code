@@ -121,6 +121,8 @@ struct ScreenLayoutTests {
     @Test("Bubbles spread evenly over the parcel", arguments: 1...4)
     func bubblesAreSymmetric(count: Int) {
         let angles = (0..<count).map { SceneView.bubbleAngle(index: $0, count: count) }
-        #expect(abs(angles.reduce(0, +) / CGFloat(count) - .pi / 2) < 0.001)
+        let average: CGFloat = angles.reduce(0, +) / CGFloat(count)
+        let deviation: CGFloat = abs(average - CGFloat.pi / 2)
+        #expect(deviation < 0.001)
     }
 }
