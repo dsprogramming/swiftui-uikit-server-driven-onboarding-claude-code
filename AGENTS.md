@@ -88,6 +88,12 @@ They need macOS with Xcode; `Scripts/lint.sh` and `Scripts/verify.sh` also need 
 
 `.github/workflows/ci.yml` runs `Scripts/verify.sh` and then `Scripts/uitest.sh` on GitHub for every push to `main` and every pull request, and publishes a release for a version tag only after both pass.
 
+## Handbook scripts
+
+- The scripts in `Scripts/handbook` come from the Mobile Team Handbook: do not edit them here, take a newer version with `python3 Scripts/handbook/handbook.py update`.
+- Before a new branch run `python3 Scripts/handbook/git/chain.py`: the branch starts from the tip, and its PR targets the tip.
+- Inside a chain write `Related: #N`, not `Closes #N`; the chain is merged from the bottom with merge commits.
+
 ## Engineering constitution
 
 1. Dependencies follow the target graph and do not cycle.

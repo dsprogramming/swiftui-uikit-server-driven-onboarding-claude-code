@@ -1,0 +1,10 @@
+{
+  "version": "0.2.1",
+  "commit": "d6dc103",
+  "files": {
+    "README.md": "f59c1c34640a6054ec8fa9b4ebb52883169a87e9f6a6db5dc3742063aac1dec5",
+    "git/chain.py": "684cab14d16802df2a075c6440bb3e7587737b61193f5fc1fa77c6227fab5aa4",
+    "handbook.py": "2758d4bc2c24482e5165a253973286a4bda51fb5787d16eca579692d023c0c81",
+    "handbook_config.py": "bcc6611dd40244bd36e82de240471c270ac400ff04df9f641942c026b80b6b9e"
+  }
+}

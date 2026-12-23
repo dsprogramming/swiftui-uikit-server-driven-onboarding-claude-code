@@ -1,0 +1,10 @@
+# Settings for the handbook scripts. A command line option always wins over this file.
+
+[handbook]
+# The folders to install; after changing the list run `handbook.py update`.
+modules = ["git"]
+folder = "Scripts/handbook"
+
+[project]
+repo = "dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code"
+trunk = "main"
