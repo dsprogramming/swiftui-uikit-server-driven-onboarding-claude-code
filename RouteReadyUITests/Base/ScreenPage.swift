@@ -49,9 +49,7 @@ class ScreenPage {
 
     /// How many rows the configuration produced for this step.
     var optionCount: Int {
-        app.buttons
-            .matching(NSPredicate(format: "identifier BEGINSWITH %@", AccessibilityID.optionPrefix))
-            .count
+        read().optionFrames.count
     }
 
     var canContinue: Bool {
@@ -66,11 +64,6 @@ class ScreenPage {
         primaryAction.isHittable
     }
 
-    /// The actions this step offers, from top to bottom.
-    var actionFrames: [CGRect] {
-        [primaryAction, secondaryAction].filter(\.exists).map(\.frame)
-    }
-
     /// Whether the step can scroll content that does not fit.
     ///
     /// Reachability alone cannot detect a step that outgrew the screen, because a stack without a
@@ -81,24 +74,40 @@ class ScreenPage {
         app.scrollViews.firstMatch.exists
     }
 
-    /// Whether the whole element is inside the part of the screen that scrolls, and not cut by its edge.
-    ///
-    /// Elements outside the scrolling content, such as a pinned button, are never cut.
-    func isWhollyVisible(_ element: XCUIElement) -> Bool {
-        let frame = element.frame
-        guard !actionFrames.contains(frame) else { return true }
-        // Half a point absorbs rounding.
-        return frame.minY >= scrollingArea.minY - 0.5 && frame.maxY <= scrollingArea.maxY + 0.5
+    /// Reads the whole screen in one request, which is the cheap way to learn more than one thing about it.
+    func read(file: StaticString = #filePath, line: UInt = #line) -> ScreenReading {
+        do {
+            return try ScreenReading(of: app)
+        } catch {
+            XCTFail("The screen cannot be read: \(error)", file: file, line: line)
+            return ScreenReading()
+        }
     }
 
-    /// Scrolls until the whole element is visible. Does nothing when it already is.
+    /// Scrolls until the whole row is visible. Does nothing when it already is.
     ///
     /// A row stays in the hierarchy while it is off screen, so existence says nothing about whether a courier sees it.
     @discardableResult
-    func reveal(_ element: XCUIElement) -> Bool {
-        for _ in 0..<Self.mostDrags where !isWhollyVisible(element) {
-            let area = scrollingArea
-            let frame = element.frame
+    func revealOption(_ index: Int) -> Bool {
+        reveal { $0.optionFrames[AccessibilityID.option(index)] }
+    }
+
+    /// The same for a text the audit reports, which has no identity in a reading.
+    ///
+    /// A text inside a row is revealed together with its row.
+    func revealRowOrText(_ text: XCUIElement) -> Bool {
+        reveal { screen in
+            let frame = text.frame
+            return optionFrame(containing: frame, in: screen) ?? frame
+        }
+    }
+
+    private func reveal(_ frame: (ScreenReading) -> CGRect?) -> Bool {
+        for _ in 0..<Self.mostDrags {
+            let screen = read()
+            guard let frame = frame(screen) else { return false }
+            if screen.isWhollyVisible(frame) { return true }
+            let area = screen.scrollingArea
             let isBelow = frame.maxY > area.maxY
             // Short of the whole area, so a finger never starts or ends on its edge.
             let longest = area.height * 0.6
@@ -107,19 +116,12 @@ class ScreenPage {
             let distance = min(missing + Self.recognitionDistance, longest)
             drag(by: isBelow ? -distance : distance, in: area)
         }
-        return isWhollyVisible(element)
+        let screen = read()
+        return frame(screen).map(screen.isWhollyVisible) ?? false
     }
 
     private static let mostDrags = 12
     private static let recognitionDistance: CGFloat = 12
-
-    /// The scroll view without the part under the navigation bar.
-    private var scrollingArea: CGRect {
-        let area = app.scrollViews.firstMatch.frame
-        let bar = app.navigationBars.firstMatch
-        guard bar.exists, bar.frame.maxY > area.minY else { return area }
-        return CGRect(x: area.minX, y: bar.frame.maxY, width: area.width, height: area.maxY - bar.frame.maxY)
-    }
 
     private func drag(by distance: CGFloat, in area: CGRect) {
         let window = app.coordinate(withNormalizedOffset: .zero)
@@ -133,7 +135,7 @@ class ScreenPage {
     @discardableResult
     func awaitAppearance(file: StaticString = #filePath, line: UInt = #line) -> Self {
         XCTAssertTrue(
-            title.waitForExistence(timeout: .screen),
+            title.appears(within: .screen),
             "The \(screen.rawValue) step never appeared",
             file: file,
             line: line
@@ -146,9 +148,8 @@ class ScreenPage {
     }
 
     /// The row a label belongs to. The audit reports the label, which has no identity of its own.
-    func option(containing element: XCUIElement) -> XCUIElement? {
-        let frame = element.frame
-        return (0..<optionCount).map(option).first { $0.frame.contains(CGPoint(x: frame.midX, y: frame.midY)) }
+    func optionFrame(containing frame: CGRect, in screen: ScreenReading) -> CGRect? {
+        screen.optionFrames.values.first { $0.contains(CGPoint(x: frame.midX, y: frame.midY)) }
     }
 
     func tapContinue() {

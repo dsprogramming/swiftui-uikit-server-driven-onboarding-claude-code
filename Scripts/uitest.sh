@@ -2,7 +2,7 @@
 # Runs the end-to-end onboarding suite against a simulator.
 #
 # This is a release-readiness gate rather than a per-change one: it boots a simulator, installs the app,
-# and drives the real flow, so it costs about five minutes where the package tests cost milliseconds.
+# and drives the real flow, so it costs about three minutes where the package tests cost milliseconds.
 #
 # Override the device with UITEST_DEVICE, which takes a name or a UDID, for example:
 #   UITEST_DEVICE='iPhone 17 Pro Max' Scripts/uitest.sh

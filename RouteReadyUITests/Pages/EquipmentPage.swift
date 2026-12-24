@@ -11,7 +11,7 @@ final class EquipmentPage: ScreenPage {
     }
 
     func confirmItem(_ index: Int) {
-        reveal(option(index))
+        revealOption(index)
         option(index).tap()
     }
 

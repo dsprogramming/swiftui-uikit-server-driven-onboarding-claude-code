@@ -150,7 +150,7 @@ It searches with `grep`, fails loudly when the search tool or an expected source
 
 Device selection for anything that needs a real simulator lives in [`Scripts/simulator.sh`](../Scripts/simulator.sh), which both `Scripts/test.sh --uikit` and `Scripts/uitest.sh` source so one implementation resolves a device to a UDID.
 
-[`Scripts/uitest.sh`](../Scripts/uitest.sh) stays outside that pipeline and drives the real flow on a simulator. It is a release gate rather than a per-change one, because booting a simulator and driving the flow costs about five minutes where the package tests cost milliseconds.
+[`Scripts/uitest.sh`](../Scripts/uitest.sh) stays outside that pipeline and drives the real flow on a simulator. It is a release gate rather than a per-change one, because booting a simulator and driving the flow costs about three minutes where the package tests cost milliseconds.
 
 ```bash
 Scripts/verify.sh

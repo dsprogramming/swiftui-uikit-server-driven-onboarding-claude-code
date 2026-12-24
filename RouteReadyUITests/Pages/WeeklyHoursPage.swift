@@ -23,7 +23,7 @@ final class WeeklyHoursPage: ScreenPage {
 
     /// A tablet docks the keyboard a moment after the first key, which moves the action the scenario taps next.
     private func awaitKeyboard() {
-        _ = app.keyboards.firstMatch.waitForExistence(timeout: 5)
+        _ = app.keyboards.firstMatch.appears(within: 5)
     }
 
     /// Clears the field first, so the value under test is the only one in it.

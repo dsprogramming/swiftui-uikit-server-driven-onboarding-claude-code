@@ -109,6 +109,14 @@ The fixtures are plain configuration documents with no Swift in them, so another
 - That every screen passes `try app.performAccessibilityAudit()`. The only issue ignored is contrast on a disabled control, which WCAG 1.4.3 exempts; it is dismissed in the issue handler with that reason, not by turning an audit type off.
 - That text cut by the edge of the scrolling content passes too: the audit judges a picture of the screen and misreads half a row, so the scenario scrolls the text into view and audits it whole.
 
+### What keeps the suite fast
+
+Three rules took the eighteen scenarios from ten minutes to under three on the same simulator, without dropping a check:
+
+- **One reading instead of many questions.** Every property of an `XCUIElement` is a separate request to the app, so `ScreenReading` takes the whole screen in one and answers every question about frames from it.
+- **No lost second.** `waitForExistence` looks for the first time after a second, even when the element is already on the screen; `appears(within:)` looks at once and then twenty times a second.
+- **No animations.** The suite launches the app with `ROUTEREADY_ANIMATIONS=off`, which `AppComposition` honors in debug builds only, so a scenario waits for the app and never for an animation.
+
 ### Rows that are off the screen
 
 A row stays in the element hierarchy while it is off the screen, so a query finds it whether or not a courier can see it.

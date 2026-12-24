@@ -41,8 +41,7 @@ private extension AccessibilityAuditTests {
         var waiting = try auditVisiblePart(of: page, screen)
         while let label = waiting.first {
             let text = app.staticTexts[label].firstMatch
-            let element = page.option(containing: text) ?? text
-            XCTAssertTrue(page.reveal(element), "\"\(label)\" cannot be scrolled into view", file: file, line: line)
+            XCTAssertTrue(page.revealRowOrText(text), "\"\(label)\" cannot be scrolled into view", file: file, line: line)
             // Scrolling to one text can cut another, which then waits for its own turn unless it already had one.
             let cut = try auditVisiblePart(of: page, screen)
             XCTAssertFalse(cut.contains(label), "\"\(label)\" was not audited whole", file: file, line: line)
@@ -62,8 +61,10 @@ private extension AccessibilityAuditTests {
             // Continue is deliberately disabled until the step has a valid selection. WCAG 1.4.3
             // has no contrast requirement for inactive controls, so its muted label is a false positive.
             guard control.isEnabled else { return true }
-            let whole = page.option(containing: control) ?? control
-            guard control.elementType == .staticText, !page.isWhollyVisible(whole) else { return false }
+            let frame = control.frame
+            let reading = page.read()
+            let whole = page.optionFrame(containing: frame, in: reading) ?? frame
+            guard control.elementType == .staticText, !reading.isWhollyVisible(whole) else { return false }
             cutTexts.insert(control.label)
             return true
         }

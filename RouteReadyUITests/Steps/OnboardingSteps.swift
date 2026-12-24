@@ -50,9 +50,10 @@ enum BundledOption {
 
 extension OnboardingSteps {
     func launchTheApp(file: StaticString = #filePath, line: UInt = #line) {
+        app.launchEnvironment[AutomationEnvironment.animationsKey] = AutomationEnvironment.off
         app.launch()
         XCTAssertTrue(
-            app.staticTexts[AccessibilityID.Screen.welcome.identifier].waitForExistence(timeout: .launch),
+            app.staticTexts[AccessibilityID.Screen.welcome.identifier].appears(within: .launch),
             "The welcome step never appeared",
             file: file,
             line: line
@@ -210,14 +211,15 @@ extension OnboardingSteps {
         line: UInt = #line
     ) {
         let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
-        let window = app.frame
+        let reading = page.read(file: file, line: line)
+        let window = reading.window
         let widest = window.width > window.height ? ScreenPage.widthBesidePicture : ScreenPage.widthUnderPicture
         let columnWidth = min(window.width - 2 * ScreenPage.horizontalMargin, widest)
-        let frames = page.actionFrames
+        let frames = reading.actionFrames
         let isOneLine = frames.count > 1 && frames.allSatisfy { $0.minY == frames[0].minY }
         let expectedWidth = isOneLine ? (columnWidth - ScreenPage.betweenButtons) / 2 : columnWidth
-        XCTAssertFalse(page.actionFrames.isEmpty, "The \(screen.rawValue) step offers no action", file: file, line: line)
-        for frame in page.actionFrames {
+        XCTAssertFalse(frames.isEmpty, "The \(screen.rawValue) step offers no action", file: file, line: line)
+        for frame in frames {
             XCTAssertEqual(
                 frame.width,
                 expectedWidth,
@@ -240,7 +242,7 @@ extension OnboardingSteps {
         XCTAssertGreaterThan(count, 0, "The \(screen.rawValue) step offers no option", file: file, line: line)
         for index in Array(0..<count) + [0] {
             XCTAssertTrue(
-                page.reveal(page.option(index)),
+                page.revealOption(index),
                 "Option \(index) of the \(screen.rawValue) step cannot be scrolled into view",
                 file: file,
                 line: line
