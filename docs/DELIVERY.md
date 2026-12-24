@@ -7,20 +7,21 @@ The design behind it is decision [D20](PLAN.md#d20--continuous-integration-and-r
 
 ```mermaid
 flowchart LR
-    push["Push to main<br/>or pull request"] --> gate["gate (macOS)<br/>verify.sh, then uitest.sh"]
+    push["Push to main<br/>or pull request"] --> gate["gate (macOS)<br/>verify.sh, uitest.sh,<br/>then simulator-app.sh"]
     manual["Manual dispatch<br/>runner and device inputs"] --> gate
     tag["Tag v*"] --> gate
     gate --> artifact["ui-test-results artifact<br/>UITests.xcresult"]
+    gate --> app["simulator-app artifact<br/>RouteReady-simulator-debug.zip"]
     gate --> release["release (Ubuntu)<br/>tag only, after the gate"]
-    release --> notes["GitHub release<br/>notes from CHANGELOG.md"]
+    release --> notes["GitHub release<br/>notes from CHANGELOG.md<br/>and the simulator app"]
 ```
 
 | Trigger | What runs | What it publishes |
 |---|---|---|
-| Push to `main` | `gate`: `Scripts/verify.sh`, then `Scripts/uitest.sh` | The `ui-test-results` artifact |
-| Pull request | `gate` against the pull request head | The `ui-test-results` artifact |
-| Manual dispatch | `gate`, with optional runner and simulator inputs | The `ui-test-results` artifact |
-| `v*` tag | `gate`, then `release` if the gate passes | The `ui-test-results` artifact and the GitHub release |
+| Push to `main` | `gate`: `Scripts/verify.sh`, `Scripts/uitest.sh`, then `Scripts/simulator-app.sh` | The `ui-test-results` and `simulator-app` artifacts |
+| Pull request | `gate` against the pull request head | The `ui-test-results` and `simulator-app` artifacts |
+| Manual dispatch | `gate`, with optional runner and simulator inputs | The `ui-test-results` and `simulator-app` artifacts |
+| `v*` tag | `gate`, then `release` if the gate passes | Both artifacts and the GitHub release |
 
 The whole gate is one job on one macOS runner, so it acquires a macOS runner once (D20).
 Its job id is `gate`; its display name, which is also the status-check name a ruleset requires, is always **Gate**, whatever runner is chosen.
@@ -32,12 +33,13 @@ In order, the `gate` job:
 4. installs SwiftLint 0.59.1 if the runner has another version, from the release's portable zip;
 5. runs `Scripts/verify.sh`;
 6. runs `Scripts/uitest.sh -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" -retry-tests-on-failure -test-iterations 2`, with `UITEST_DEVICE` set from the optional `device` input, or to iPhone 17 Pro on the macOS 15 images;
-7. uploads the result bundle as the `ui-test-results` artifact.
+7. uploads the result bundle as the `ui-test-results` artifact;
+8. runs `Scripts/simulator-app.sh` and uploads the packed debug app as the `simulator-app` artifact.
 
 ### Permissions, concurrency, and artifacts
 
 - The workflow sets `permissions: contents: read`; only the `release` job raises it to `contents: write` so it can create the GitHub release.
-- The gate's `timeout-minutes` is 120, because the whole gate takes about 66 minutes on `macos-15-intel`.
+- The gate's `timeout-minutes` is 120, because the whole gate takes about half an hour on `macos-15-intel`.
 - The concurrency group is `ci-${{ github.ref }}`, and `cancel-in-progress` is true only for pull requests.
 - The upload step runs whenever the workflow is not cancelled (`if: ${{ !cancelled() }}`), so a failed run keeps its bundle.
 - `ui-test-results` is the `.xcresult` bundle at `$RUNNER_TEMP/UITests.xcresult`, kept for 14 days; `if-no-files-found: ignore` skips the upload without failing the job when no bundle exists.
@@ -46,7 +48,7 @@ In order, the `gate` job:
 
 ### Supply chain
 
-- Every action is pinned to the full commit SHA of its release, with the version in a comment: `actions/checkout@<sha> # v7` and `actions/upload-artifact@<sha> # v7`.
+- Every action is pinned to the full commit SHA of its release, with the version in a comment: `actions/checkout@<sha> # v7`, `actions/upload-artifact@<sha> # v7`, and `actions/download-artifact@<sha> # v8.0.2`.
   Resolve a tag again with `gh api repos/actions/checkout/commits/v7 --jq .sha`.
 - `.github/dependabot.yml` asks Dependabot to check the `github-actions` ecosystem weekly.
 - When the runner's SwiftLint is not 0.59.1, the workflow downloads the portable zip and checks it against `SWIFTLINT_SHA256` with `shasum -a 256` before unpacking it; a mismatch fails the step.
@@ -54,7 +56,7 @@ In order, the `gate` job:
 ### Choosing a runner
 
 A push or pull request uses `macos-15-intel`, as D20 records.
-It is slower, about 66 minutes against 27 on `macos-latest`, but `macos-latest` often gives no machine within 15 minutes, and GitHub then cancels the run.
+It is slower than `macos-latest`, but `macos-latest` often gives no machine within 15 minutes, and GitHub then cancels the run.
 Hosted macOS capacity is scarce and a job can wait in the queue; each runner image has its own queue.
 To use another image, cancel the queued run and start the workflow by hand, or use **Actions → CI → Run workflow** and pick the image:
 
@@ -136,7 +138,7 @@ UITEST_DEVICE='iPhone 17 Pro' Scripts/uitest.sh -only-testing:RouteReadyUITests/
 
 ## 3. Release
 
-**Current release:** [`v0.0.2`](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.2), published on 2026-12-19; its notes are the `0.0.2` section of [CHANGELOG.md](../CHANGELOG.md).
+**Current release:** [`v0.0.3`](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.3), prepared on 2026-12-25; its notes are the `0.0.3` section of [CHANGELOG.md](../CHANGELOG.md).
 
 ### Checklist
 
@@ -153,19 +155,21 @@ The `/release-check x.y.z` command walks this checklist and prints the tag comma
 Merge the changelog and version changes through a pull request after CI is green, then create a signed tag on the merged commit:
 
 ```bash
-git tag -s v0.0.2 -m "RouteReady 0.0.2"
+git tag -s v0.0.3 -m "RouteReady 0.0.3"
 ```
 
 ```bash
-git push origin v0.0.2
+git push origin v0.0.3
 ```
 
 The tag starts the same `gate` job.
 When both scripts pass, the `release` job extracts the `x.y.z` section from `CHANGELOG.md` up to the next `## [` heading, rewrites relative Markdown links in it to point at the tag, and runs `gh release create --verify-tag --title "RouteReady x.y.z" --notes-file ...`.
 It fails before creating anything when that section is missing or empty.
+The release carries `RouteReady-simulator-debug.zip` from the same run: the debug app for simulators on Apple silicon and Intel.
+Unpack it and install it with `xcrun simctl install booted RouteReady.app`; it does not run on a real device.
 The `release` job needs `gate`, so a tag cannot publish a release while the gate is red.
 
-A signed tag uses the Git signing key configured on your machine (for SSH signing, `gpg.format=ssh` and `user.signingkey`); `git tag -v v0.0.2` should report a good signature.
+A signed tag uses the Git signing key configured on your machine (for SSH signing, `gpg.format=ssh` and `user.signingkey`); `git tag -v v0.0.3` should report a good signature.
 
 Watch the tag run and check its release:
 
@@ -178,7 +182,7 @@ gh run watch <run-id>
 ```
 
 ```bash
-gh release view v0.0.2 -R dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code
+gh release view v0.0.3 -R dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code
 ```
 
 ## 4. Troubleshooting

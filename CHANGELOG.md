@@ -6,8 +6,11 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ## [Unreleased]
 
+## [0.0.3] — 2026-12-25
+
 ### Added
 
+- The release carries `RouteReady-simulator-debug.zip`, the debug app for simulators on Apple silicon and Intel, so a test tool in another repository can install it without building the project.
 - `LocalPackages/DesignSystem` is a package of its own with the tokens, icons, illustrations, and components of design 5.0, described in [docs/design/DESIGN-SYSTEM.md](docs/design/DESIGN-SYSTEM.md) and recorded as decision D22.
 - Every screen has a light and a dark appearance, and the app has an icon in three variants and an illustrated launch screen.
 - INV-12 rejects a colour, font, size, or system image stated in a screen, and 32 tests pin the tokens, asset names, contrast, layouts, and when a picture or fixed buttons show.
@@ -80,6 +83,7 @@ The first tagged version: a complete, tested reference implementation of the cou
 - Nothing is persisted between plans, and no configuration is fetched over the network.
 - The remaining gaps are listed in the README under [What is missing](README.md#what-is-missing).
 
-[Unreleased]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/compare/v0.0.2...HEAD
+[Unreleased]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/compare/v0.0.3...HEAD
+[0.0.3]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.3
 [0.0.2]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.2
 [0.0.1]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.1

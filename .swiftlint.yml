@@ -1,6 +1,7 @@
 excluded:
   - .build
   - DerivedData
+  - build
   - LocalPackages/**/.build
 
 disabled_rules:
