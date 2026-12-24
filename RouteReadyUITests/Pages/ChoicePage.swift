@@ -6,7 +6,7 @@ import XCTest
 /// The step it represents arrives at creation, exactly as the concrete screen views supply it in the app.
 final class ChoicePage: ScreenPage {
     func select(_ index: Int) {
-        reveal(option(index))
+        revealOption(index)
         option(index).tap()
     }
 }

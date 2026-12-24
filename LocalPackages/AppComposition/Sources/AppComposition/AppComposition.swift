@@ -63,7 +63,12 @@ import UIKit
 public extension AppComposition {
     @MainActor
     func makeRootCoordinator(window: UIWindow) -> RootCoordinator {
-        RootCoordinator(window: window, composition: self)
+        #if DEBUG
+        if environment[AutomationEnvironment.animationsKey] == AutomationEnvironment.off {
+            UIView.setAnimationsEnabled(false)
+        }
+        #endif
+        return RootCoordinator(window: window, composition: self)
     }
 
     @MainActor

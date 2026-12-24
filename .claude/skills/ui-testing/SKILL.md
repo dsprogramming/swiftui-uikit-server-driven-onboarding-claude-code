@@ -47,6 +47,12 @@ RouteReadyUITests/
 - A rejected value is followed by an accepted one on the same step, for the same reason.
 - Never sleep; every wait goes through `awaitAppearance`, which reports against the caller.
 
+## Keeping it fast
+
+- Wait with `appears(within:)`, never with `waitForExistence`, which loses a whole second even when the element is already there.
+- Every property of an `XCUIElement` is a separate request to the app, so take one `ScreenPage.read()` to learn more than one frame.
+- A reading does not follow the screen; take a new one after a tap, a drag, or a turn of the device.
+
 ## Adding a screen
 
 1. `AccessibilityID.Screen` case, used by the screen's `OnboardingScaffold`.

@@ -22,9 +22,11 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 - Before iOS 26, scrolled content no longer shows through the clock and the Back control.
 - The accessibility audit scrolls to text cut by the edge of the screen and checks it whole, instead of misjudging the half it sees.
+- The accessibility audit runs again when the system stops it after 15 seconds without a verdict, which made the scenario fail on slow CI machines.
 
 ### Changed
 
+- The end-to-end suite takes under three minutes instead of ten on the same simulator: it reads the screen in one request, no longer loses a second on every wait, and turns animations off.
 - CI runs on `macos-15-intel` with Xcode 26.3 by default, because `macos-latest` often gives no machine; a manual run can still choose another image.
 - The handbook scripts are updated to 0.6.0: `Scripts/handbook/hb merge` merges the chain of pull requests with a question before every change, and `Scripts/handbook/hb ci` shows, waits for, and explains CI runs.
 - Every screen is restyled to design 5.0; copy, navigation, validation, and accessibility identifiers stay the same.

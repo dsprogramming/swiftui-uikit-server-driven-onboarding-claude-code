@@ -169,7 +169,7 @@ An exception has to be visible: a suppression requires an `invariant:allow` mark
 It runs the hook self-test and the guard self-test, checks the real repository, runs strict SwiftLint, runs every package test, runs the UIKit adapter tests against a simulator, and builds the app for an iOS simulator.
 Its last step sums the `Test run with N tests in M suites` lines from the test runs and fails when the total differs from the counts stated in this README.
 
-[`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about five minutes, because booting a simulator and driving the flow eighteen times costs that where the package tests cost milliseconds.
+[`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about three minutes, because booting a simulator and driving the flow eighteen times costs that where the package tests cost milliseconds.
 Both scripts resolve a device through [`Scripts/simulator.sh`](Scripts/simulator.sh), which returns a UDID: a bare device name leaves the runtime to `xcodebuild`, which picks the newest installed iOS and then finds nothing when the named iPhone exists only on an older one.
 
 ### In continuous integration
@@ -318,7 +318,7 @@ Prove every Claude Code hook blocks and passes what it should:
 Scripts/test-hooks.sh
 ```
 
-Drive the flow end to end on a simulator, about five minutes:
+Drive the flow end to end on a simulator, about three minutes:
 
 ```bash
 Scripts/uitest.sh
