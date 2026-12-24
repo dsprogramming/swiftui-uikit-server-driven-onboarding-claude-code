@@ -90,6 +90,18 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+      # Every run builds it, not only a tag, so a broken build shows before the release that needs it.
+      - name: Scripts/simulator-app.sh
+        run: Scripts/simulator-app.sh
+
+      - name: Upload the simulator app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: simulator-app
+          path: build/RouteReady-simulator-debug.zip
+          if-no-files-found: error
+          retention-days: 14
+
   release:
     name: Publish the GitHub release
     if: startsWith(github.ref, 'refs/tags/v')
@@ -116,11 +128,18 @@ jobs:
             exit 1
           fi
 
+      - name: Download the simulator app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: simulator-app
+          path: release-assets
+
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
+            release-assets/RouteReady-simulator-debug.zip \
             --verify-tag \
             --title "RouteReady ${GITHUB_REF_NAME#v}" \
             --notes-file "$RUNNER_TEMP/notes.md"

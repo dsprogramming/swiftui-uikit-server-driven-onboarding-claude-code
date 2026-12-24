@@ -145,6 +145,8 @@ In CI only, a failed scenario is retried once with `-retry-tests-on-failure`, an
 SwiftLint is pinned to the version the repository was linted with, because strict mode turns a new rule in a newer release into a failure that has nothing to do with the change.
 
 A version tag runs the same gate and, only if both scripts pass, publishes a GitHub release whose notes are that version's section of `CHANGELOG.md`, with relative links rewritten to the tag.
+The release carries one file, the debug app for simulators on both architectures, because the shared Appium suite lives in another repository and tests an app it does not build.
+It is a debug build, since only that one accepts a configuration from the launch environment (D17), and there is no build for a device, which would need a signing identity in CI.
 A person still creates and pushes the tag, which keeps decision D14 intact: no agent publishes.
 
 Rejected alternatives: Xcode Cloud ties the pipeline to an Apple account a reviewer cannot see; restating each step in YAML would let CI and the scripts disagree; running only `Scripts/verify.sh` in CI would leave the most expensive gate to memory.

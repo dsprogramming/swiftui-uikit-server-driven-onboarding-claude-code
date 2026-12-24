@@ -7,8 +7,8 @@ The values are not repeated here; every step says which document holds them.
 
 - Behavior, copy, navigation, validation, and test identifiers do not change: design 5.0 is a new appearance of the same flow.
 - Read [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) and [ADAPTIVE-LAYOUT.md](ADAPTIVE-LAYOUT.md) once, and keep [SCREENS.md](SCREENS.md) open while you build a screen.
-- The design is newer than tag `v0.0.2`.
-  Take it from the next tag, or from one named commit until that tag exists, and record which one in the port.
+- The design is part of the app since tag `v0.0.3`.
+  Take it from that tag, or from one named commit, and record which one in the port.
 - One point is one dp for distances, and one sp for text.
 - When a picture and a number disagree, the number wins.
 

@@ -20,7 +20,7 @@
 [![Decisions](https://img.shields.io/badge/recorded%20decisions-23-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Config contract](https://img.shields.io/badge/config%20contract-v1-blue)](docs/CONFIGURATION.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-application-and-stack)
-[![Version](https://img.shields.io/badge/version-0.0.2-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.0.3-blue)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![Web port](https://img.shields.io/badge/web%20port-Playwright-2EAD33?logo=playwright&logoColor=white)](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright)
 
@@ -65,7 +65,7 @@ It is a sample, a reference, a piece of example code.
 It is not a product, not a library, and not something to ship.
 It exists to show four things in one place: how to build development infrastructure for working with an AI agent, how to structure documentation, how to decide where tests belong, and what a `LocalPackages` architecture with a server-driven flow looks like.
 
-The app is versioned: the latest release [`v0.0.2`](CHANGELOG.md) is a git tag, and the same version lives in `MARKETING_VERSION` in the Xcode project.
+The app is versioned: the latest release [`v0.0.3`](CHANGELOG.md) is a git tag, and the same version lives in `MARKETING_VERSION` in the Xcode project.
 The bundled configuration has its own contract version, `version: 1`, described in [CONFIGURATION.md](docs/CONFIGURATION.md).
 
 **What is deliberately absent:** authentication, live networking, persistence, mapping, background location, analytics, and production forecasting.
@@ -330,6 +330,12 @@ Pick the simulator yourself, by name or by UDID:
 UITEST_DEVICE='iPhone 17 Pro' Scripts/uitest.sh
 ```
 
+Pack the debug app for any simulator, the file a release carries:
+
+```bash
+Scripts/simulator-app.sh
+```
+
 SwiftLint is needed only by `Scripts/lint.sh` and `Scripts/verify.sh`; the app builds without it.
 
 On GitHub, the same gates run in [Actions](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/actions/workflows/ci.yml); **Run workflow** starts them by hand.
@@ -351,7 +357,7 @@ RouteReady/
 │   ├── DesignSystem/       tokens, artwork, and components
 │   ├── CourierOnboarding/  CourierDomain, CourierData, CourierUI
 │   └── AppComposition/     the only concrete assembly point
-├── Scripts/                lint, test, test-hooks, check-structure, check-invariants, verify, uitest, simulator, design-kit
+├── Scripts/                lint, test, test-hooks, check-structure, check-invariants, verify, uitest, simulator, simulator-app, design-kit
 ├── docs/                   13 documents, indexed in docs/README.md
 ├── .github/workflows/      CI: verify, end-to-end tests, and releases from version tags
 └── .claude/                8 commands, 4 agents, 4 skills, 3 hooks, permissions
@@ -385,7 +391,7 @@ Every claim above is proved by one of these.
 | Invariants | 12, each proved detectable by `--self-test` |
 | [Deferred work](docs/PLAN.md#5-deferred-work) | 5 items open, each with a recorded revisit trigger |
 | [Product assumptions](docs/PLAN.md#6-product-assumptions) | 5 recorded |
-| Release | [v0.0.2](CHANGELOG.md); it is the specification for [the web port](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) and [the Android port](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) |
+| Release | [v0.0.3](CHANGELOG.md); v0.0.2 stays the specification for [the web port](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) and [the Android port](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) |
 | Known gaps | Listed in [What is missing](#what-is-missing), not hidden |
 
 ### Deliberately out of scope
