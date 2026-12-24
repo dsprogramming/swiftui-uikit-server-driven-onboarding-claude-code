@@ -108,6 +108,7 @@ The fixtures are plain configuration documents with no Swift in them, so another
 - A rejected value, then an accepted one on the same step, so a field that ignores input cannot pass as one that validates it.
 - That every screen passes `try app.performAccessibilityAudit()`. The only issue ignored is contrast on a disabled control, which WCAG 1.4.3 exempts; it is dismissed in the issue handler with that reason, not by turning an audit type off.
 - That text cut by the edge of the scrolling content passes too: the audit judges a picture of the screen and misreads half a row, so the scenario scrolls the text into view and audits it whole.
+- That an audit which gave no verdict runs again, at most three times on one screen: the system stops an audit after 15 seconds, and a stalled app on a slow CI machine can take longer. An issue the audit did find is never retried this way.
 
 ### What keeps the suite fast
 

@@ -51,7 +51,27 @@ private extension AccessibilityAuditTests {
     }
 
     /// Returns the labels of the texts that were cut by the edge and still need an audit.
+    ///
+    /// The system stops an audit that has not finished after 15 seconds, which happens on a slow CI machine when the app stalls.
+    /// Such an audit gave no verdict, so it runs again; an issue it did find is never retried here.
     func auditVisiblePart(of page: ScreenPage, _ screen: AccessibilityID.Screen) throws -> Set<String> {
+        for attempt in 1..<Self.mostAudits {
+            do {
+                return try auditOnce(page, screen)
+            } catch let error as NSError where error.domain == Self.auditErrorDomain && error.code == Self.auditTimedOut {
+                print("Accessibility audit on \(screen) did not finish in time, attempt \(attempt) of \(Self.mostAudits)")
+            }
+        }
+        return try auditOnce(page, screen)
+    }
+
+    static let mostAudits = 3
+
+    /// XCTest declares no constants for this error, so they are copied from the one it throws, "Audit failed to complete in time".
+    static let auditErrorDomain = "com.apple.xcode.xctest.accessibilityAudit"
+    static let auditTimedOut = -56
+
+    func auditOnce(_ page: ScreenPage, _ screen: AccessibilityID.Screen) throws -> Set<String> {
         var cutTexts: Set<String> = []
         try app.performAccessibilityAudit { issue in
             // The audit's own failure names only the issue type, so the element is written to the log, which makes a CI failure traceable to a control.

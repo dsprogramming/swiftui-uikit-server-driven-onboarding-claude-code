@@ -22,6 +22,7 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 - Before iOS 26, scrolled content no longer shows through the clock and the Back control.
 - The accessibility audit scrolls to text cut by the edge of the screen and checks it whole, instead of misjudging the half it sees.
+- The accessibility audit runs again when the system stops it after 15 seconds without a verdict, which made the scenario fail on slow CI machines.
 
 ### Changed
 
