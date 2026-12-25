@@ -26,7 +26,7 @@ for folder in flows plans; do
 	find "$TARGET/$folder" -name '*.json' -delete
 	cp "$SPEC/examples/$folder/"*.json "$TARGET/$folder/"
 done
-cp "$SPEC/vocabulary.json" "$TARGET/vocabulary.json"
-cp "$SPEC/bundle/flow.json" "$BUILT_IN"
+cp "$SPEC/contract/vocabulary.json" "$TARGET/vocabulary.json"
+cp "$SPEC/contract/built-in-flow.json" "$BUILT_IN"
 git -C "$SPEC" rev-parse HEAD >"$TARGET/COMMIT"
 echo "Copied the examples and the built-in flow of server-driven-app-contracts $(git -C "$SPEC" rev-parse --short HEAD)."
