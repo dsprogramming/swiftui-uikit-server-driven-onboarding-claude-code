@@ -118,6 +118,12 @@ Three rules took the eighteen scenarios from ten minutes to under three on the s
 - **No lost second.** `waitForExistence` looks for the first time after a second, even when the element is already on the screen; `appears(within:)` looks at once and then twenty times a second.
 - **No animations.** The suite launches the app with `ROUTEREADY_ANIMATIONS=off`, which `AppComposition` honors in debug builds only, so a scenario waits for the app and never for an animation.
 
+### How long a scenario waits
+
+A scenario waits up to 60 seconds for the first screen after a launch and up to 20 seconds for each step after it.
+The limits are for a slow CI machine, where the app can stall for many seconds; a wait ends as soon as the element is there, so they cost a fast machine nothing.
+A screen that never appears still fails the scenario, only later.
+
 ### Rows that are off the screen
 
 A row stays in the element hierarchy while it is off the screen, so a query finds it whether or not a courier can see it.
@@ -154,6 +160,7 @@ A mutation run, replacing a hook's blocking exit with success, makes the script 
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs `Scripts/verify.sh` and then `Scripts/uitest.sh` on a macOS runner for every push to `main`, every pull request, every version tag, and on demand from **Actions → CI → Run workflow**, where another macOS runner image can be chosen when the default one has no free machine.
 The end-to-end job keeps its `.xcresult` bundle as an artifact, with screenshots of any failure, and retries a failed scenario once; the bundle shows each retry.
+A scenario that hangs is stopped after ten minutes and retried too, as [DELIVERY.md](DELIVERY.md#permissions-concurrency-and-artifacts) describes.
 The workflow uses the same scripts as a person, so a green run means the same thing in both places, as decision [D20](PLAN.md#d20--continuous-integration-and-releases) records.
 
 ## 7. Not automated

@@ -163,8 +163,10 @@ class ScreenPage {
 
 extension TimeInterval {
     /// Covers process start plus the asynchronous configuration load behind the loading screen.
-    static let launch: TimeInterval = 20
+    ///
+    /// Both limits are for a slow CI machine, where the app can stall for many seconds; a wait ends as soon as the element is there, so they cost a fast machine nothing.
+    static let launch: TimeInterval = 60
 
-    /// Covers a push or pop animation between two steps.
-    static let screen: TimeInterval = 5
+    /// Covers a push or pop between two steps.
+    static let screen: TimeInterval = 20
 }

@@ -142,6 +142,9 @@ Both run on every push to `main`, every pull request, and every version tag, and
 The repository is public, so the macOS minutes cost nothing, and running the end-to-end suite on every pull request is affordable.
 
 In CI only, a failed scenario is retried once with `-retry-tests-on-failure`, and the `.xcresult` bundle is uploaded whatever the result; the bundle records the retry, so a flake is visible rather than absorbed.
+Since 2026-12-25 a scenario is stopped after ten minutes, because a hung simulator held the run of the `v0.0.3` tag for two hours.
+Stopping a scenario ends the test process, and a retry in the same process is then lost, so the retry runs in a new one with `-test-repetition-relaunch-enabled YES`.
+Its price is that the second pass repeats the whole suite, about a quarter of an hour, but only after a failure.
 SwiftLint is pinned to the version the repository was linted with, because strict mode turns a new rule in a newer release into a failure that has nothing to do with the change.
 
 A version tag runs the same gate and, only if both scripts pass, publishes a GitHub release whose notes are that version's section of `CHANGELOG.md`, with relative links rewritten to the tag.
