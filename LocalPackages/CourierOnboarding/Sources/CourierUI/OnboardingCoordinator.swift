@@ -133,7 +133,7 @@ public final class OnboardingCoordinator: Coordinator {
     }
 
     /// Performs a backward move a screen asked for.
-    /// The visible index reported afterwards rewinds the domain cursor, so a requested pop and a system Back converge on one path.
+    /// The visible index reported afterwards rewinds the path of the flow, so a requested pop and a system Back converge on one path.
     private func navigationRequested(_ request: OnboardingNavigationRequest, from screenID: ScreenID) {
         guard activeScreenID == screenID, screenStack.count > 1 else { return }
         switch request {
@@ -143,7 +143,7 @@ public final class OnboardingCoordinator: Coordinator {
     }
 
     private func topScreenChanged(to index: Int) {
-        guard let flow, index < flow.cursor, screenStack.indices.contains(index) else { return }
+        guard let flow, index < flow.depth, screenStack.indices.contains(index) else { return }
         self.flow?.rewind(to: index)
         screenStack.removeSubrange((index + 1)...)
         activeScreenID = screenStack[index]

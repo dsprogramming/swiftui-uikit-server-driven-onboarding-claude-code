@@ -6,6 +6,10 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ## [Unreleased]
 
+### Changed
+
+- The flow remembers the steps the courier reached instead of one position, so a step skipped by a condition works with Back; the bundled flow has no such step yet, and decisions D24 and D25 record why.
+
 ### Fixed
 
 - CI retries a failed end-to-end scenario again: the asynchronous `tearDown` ended the test process on a failed assertion, so the retry never ran.

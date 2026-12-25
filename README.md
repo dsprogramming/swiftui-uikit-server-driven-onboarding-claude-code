@@ -15,7 +15,7 @@
 [![iOS](https://img.shields.io/badge/iOS-18%2B-lightgrey?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![UI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20UIKit%20navigation-1575F9)](#-architecture)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agent%20config%20in%20git-D97757)](#-ai-assisted-development-infrastructure)
-[![Tests](https://img.shields.io/badge/Swift%20Testing-105%20tests-green)](#tests-where-the-risk-is)
+[![Tests](https://img.shields.io/badge/Swift%20Testing-111%20tests-green)](#tests-where-the-risk-is)
 [![Invariants](https://img.shields.io/badge/invariants-12%20self--tested-success)](#executable-architecture-rules)
 [![Decisions](https://img.shields.io/badge/recorded%20decisions-23-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Config contract](https://img.shields.io/badge/config%20contract-v1-blue)](docs/CONFIGURATION.md)
@@ -136,10 +136,10 @@ It is defence in depth for a cooperative agent, as decision [D18](docs/PLAN.md#d
 
 ### Tests where the risk is
 
-**105 tests in 21 suites** are reported by `Scripts/verify.sh`, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
-The simulator run repeats the three-test navigation-seam suite, so the distinct set is 88 tests across 19 suites.
+**111 tests in 21 suites** are reported by `Scripts/verify.sh`, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
+The simulator run repeats the three-test navigation-seam suite, so the distinct set is 108 tests across 20 suites.
 
-The packages also declare macOS, so **82 of the 88 distinct tests run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, the navigation seam, and the design tokens.
+The packages also declare macOS, so **102 of the 108 distinct tests run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, the navigation seam, and the design tokens.
 
 The remaining **six are UIKit adapter tests** that run on a simulator through `Scripts/test.sh --uikit`, because `UIKitNavigationRouter` and its navigation observer exist only where UIKit does and compile away on the host.
 Testing the seam with a fake proves the protocol; it cannot prove that the adapter installs its delegate, holds it against a weak reference, or reports the index of the screen now on top.
@@ -230,7 +230,7 @@ SwiftUI owns screen layout; UIKit owns navigation through `UINavigationControlle
 Screens never push or pop themselves: they report an outcome or a navigation request through a closure, and `OnboardingCoordinator` decides what happens, holding the whole stack vocabulary of `setRoot`, `push`, `pop`, and `popToRoot`.
 
 The coordinator guards every asynchronous load and every screen callback with a local identity, so a cancelled load or a callback from a screen the courier already left cannot replace the current state.
-A requested pop and a system Back converge on one path, because the coordinator rewinds its domain cursor from the visible stack index that UIKit reports rather than from the fact that a pop was requested.
+A requested pop and a system Back converge on one path, because the coordinator rewinds the path of the flow from the visible stack index that UIKit reports rather than from the fact that a pop was requested.
 
 ### Server-driven configuration
 
@@ -386,10 +386,10 @@ Every claim above is proved by one of these.
 |---|---|
 | [Work blocks](docs/PLAN.md#4-work-blocks) | 8 of 8 implemented |
 | [Review backlog](docs/REVIEW-TODO.md) | 25 of 25 findings closed |
-| Tests | 105 tests in 21 suites, plus 18 end-to-end scenarios; all passing |
+| Tests | 111 tests in 21 suites, plus 18 end-to-end scenarios; all passing |
 | Hooks | 3, each proved by `Scripts/test-hooks.sh` |
 | Invariants | 12, each proved detectable by `--self-test` |
-| [Deferred work](docs/PLAN.md#5-deferred-work) | 5 items open, each with a recorded revisit trigger |
+| [Deferred work](docs/PLAN.md#5-deferred-work) | 8 items open, each with a recorded revisit trigger |
 | [Product assumptions](docs/PLAN.md#6-product-assumptions) | 5 recorded |
 | Release | [v0.0.3](CHANGELOG.md); v0.0.2 stays the specification for [the web port](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) and [the Android port](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) |
 | Known gaps | Listed in [What is missing](#what-is-missing), not hidden |

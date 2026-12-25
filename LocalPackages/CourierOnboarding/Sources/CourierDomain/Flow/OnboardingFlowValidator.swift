@@ -21,7 +21,8 @@ public struct OnboardingFlowValidator: Sendable {
         for step in steps {
             let missing = step.kind.requires.subtracting(available)
             guard missing.isEmpty else { throw .unsatisfiedRequirement(stepID: step.id, missing: missing) }
-            available.formUnion(step.kind.produces)
+            // A conditional step may be skipped, so nothing later can count on its answer.
+            if step.condition == nil { available.formUnion(step.kind.produces) }
         }
         return ValidatedFlow(steps: steps)
     }

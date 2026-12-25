@@ -64,15 +64,17 @@ Atomic replacement prevents a valid flow from being paired with invalid or unrel
 
 `OnboardingCoordinator` owns the current flow, session answers, and navigation progress. Each asynchronous load and built screen receives a local identity. Only the active identity may replace the loading state or advance the flow. This protects against late cancellation, repeated actions, and callbacks from screens that are no longer visible.
 
-UIKit owns the navigation stack while SwiftUI owns screen content. When an interactive Back gesture reveals an earlier controller, the navigation adapter reports its stack index and the domain cursor rewinds to match it.
+UIKit owns the navigation stack while SwiftUI owns screen content. When an interactive Back gesture reveals an earlier controller, the navigation adapter reports its stack index and the flow rewinds its path to match it.
 
-Screens never push or pop themselves. A screen that offers backward movement calls back with an `OnboardingNavigationRequest`, and the coordinator turns it into `pop()` or `popToRoot()` on the router. Both land on the same stack-index report as a system Back, so a requested move and a gesture rewind the domain cursor through one path. A request from a screen the user has already left is rejected exactly like a stale completion.
+`OnboardingFlow` remembers the path: the steps the courier reached, in order. A step whose condition is not met is never on it, so a stack index is a position on the path and not an index in the list of steps. What comes next is decided in one private function of the flow, from the answers given so far.
+
+Screens never push or pop themselves. A screen that offers backward movement calls back with an `OnboardingNavigationRequest`, and the coordinator turns it into `pop()` or `popToRoot()` on the router. Both land on the same stack-index report as a system Back, so a requested move and a gesture rewind the flow the same way. A request from a screen the user has already left is rejected exactly like a stale completion.
 
 ## Completion
 
 When the summary finishes, the coordinator installs a completion screen as the new root rather than pushing it, and only then reports the finished session to its owner through `onFinish`.
 The step stack is emptied at the same time, so the root index the router reports for the new screen cannot rewind the flow, and the replaced summary is as inert as any other screen the user has left.
-Plan another week calls `OnboardingFlow.restart()`, which returns the cursor to Welcome and discards the session, and installs Welcome as the root.
+Plan another week calls `OnboardingFlow.restart()`, which returns the path to Welcome and discards the session, and installs Welcome as the root.
 The completion screen is not a configurable step: configuration cannot move or remove it, and the flow contract does not mention it.
 
 ## Domain model

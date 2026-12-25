@@ -49,7 +49,7 @@
 - [ ] View models do not know about the coordinator, flow, session, repository, or router.
 - [ ] User input errors remain typed until the UI maps them into copy.
 - [ ] Repeated and stale callbacks cannot advance the active flow.
-- [ ] System Back rewinds the domain cursor to the visible screen.
+- [ ] System Back rewinds the flow to the visible screen, also past a skipped step.
 
 ## Block 5 — Equipment readiness
 
