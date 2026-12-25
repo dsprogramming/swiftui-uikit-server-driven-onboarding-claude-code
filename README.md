@@ -66,7 +66,7 @@ It is not a product, not a library, and not something to ship.
 It exists to show four things in one place: how to build development infrastructure for working with an AI agent, how to structure documentation, how to decide where tests belong, and what a `LocalPackages` architecture with a server-driven flow looks like.
 
 The app is versioned: the latest release [`v0.0.3`](CHANGELOG.md) is a git tag, and the same version lives in `MARKETING_VERSION` in the Xcode project.
-The flow has a contract of its own, version 2, which lives in the `routeready-spec` repository; [CONFIGURATION.md](docs/CONFIGURATION.md) says how this app uses it.
+The flow has a contract of its own, version 2, which lives in the [`server-driven-app-contracts`](https://github.com/dsprogramming/server-driven-app-contracts) repository; [CONFIGURATION.md](docs/CONFIGURATION.md) says how this app uses it.
 
 **What is deliberately absent:** authentication, live networking, persistence, mapping, background location, analytics, and production forecasting.
 None of it is missing by accident.
@@ -262,7 +262,7 @@ This step asks about parking only when the courier rides a scooter or drives a c
 
 A flow the app cannot read is replaced by the built-in one as a whole, so the app never runs on half a flow.
 A required step from a newer contract is not skipped silently: the app asks the courier to update it.
-There is no server yet, so the flow is a file in the app; the contract and its examples live in `routeready-spec`, and every example is a test here.
+There is no server yet, so the flow is a file in the app; the contract and its examples live in `server-driven-app-contracts`, and every example is a test here.
 The answers go back once, from the summary, as one document; until there is a server the app builds and checks it and sends it nowhere ([D26](docs/PLAN.md#d26--sending-a-plan)).
 Details live in [CONFIGURATION.md](docs/CONFIGURATION.md) and the reasoning in [D5](docs/PLAN.md#d5--server-driven-flow) through [D9](docs/PLAN.md#d9--estimate) and [D25](docs/PLAN.md#d25--the-server-describes-the-flow-and-the-answers-go-back-once).
 

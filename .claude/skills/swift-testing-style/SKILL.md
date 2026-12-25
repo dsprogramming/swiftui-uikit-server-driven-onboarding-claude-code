@@ -45,7 +45,7 @@ Rules:
 
 ## Priority order
 
-1. The rules of a flow, through the examples of `routeready-spec`; a new rule starts as a new example there.
+1. The rules of a flow, through the examples of `server-driven-app-contracts`; a new rule starts as a new example there.
 2. The path through the conditions, and answers of steps that left it.
 3. Parsing of typed numbers, their limits, and their precision.
 4. The version of a flow, unknown steps, the request to update, and the built-in fallback.

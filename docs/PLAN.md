@@ -216,7 +216,7 @@ Rejected alternative: keeping a single position and storing the skipped steps ne
 
 ### D25 — The server describes the flow, and the answers go back once
 
-Version 2 of the flow belongs to a repository of its own, `routeready-spec`, because every platform and the backend read it.
+Version 2 of the flow belongs to a repository of its own, `server-driven-app-contracts`, because every platform and the backend read it.
 It is one JSON document for the whole flow: the questions, the texts, the order, the conditions, and the estimate.
 The app knows five kinds of steps: information, one choice, several choices, an input, and the summary.
 A condition is a flat list in which every line has to be true, and a line names one or several options of an earlier choice.
@@ -233,7 +233,7 @@ Rejected alternatives: a request for every step would make each screen wait for 
 ### D26 — Sending a plan
 
 Send plan on the summary hands the plan to `PlanSending`, a port of `CourierDomain`, and the summary stays until there is an answer.
-`CourierData` builds the document of `routeready-spec`, so its format stays there like the format of the flow.
+`CourierData` builds the document of `server-driven-app-contracts`, so its format stays there like the format of the flow.
 
 | Answer | What the courier sees |
 |---|---|
@@ -257,13 +257,13 @@ Rejected alternatives: sending in the background and showing the completion scre
 
 ## 2. Configuration contract
 
-One document, `flow.json`, under one `revision`. Its contract is version 2 of `routeready-spec`, and what is particular to this app is in [CONFIGURATION.md](CONFIGURATION.md).
+One document, `flow.json`, under one `revision`. Its contract is version 2 of `server-driven-app-contracts`, and what is particular to this app is in [CONFIGURATION.md](CONFIGURATION.md).
 
 ## 3. Test strategy
 
 | Risk | Primary verification |
 |---|---|
-| The app and the specification drifting apart | Every example of `routeready-spec` is a test |
+| The app and the specification drifting apart | Every example of `server-driven-app-contracts` is a test |
 | An answer to a step that left the path being shown or counted | Plans of the specification and `FlowReview` tests |
 | A skipped step that shifts the flow against the navigation stack | `FlowProgress` path tests and an `OnboardingCoordinator` test that goes back past it |
 | Partial, locale-specific, or too precise numeric input | `DecimalInputParser` parameterized tests |

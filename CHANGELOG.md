@@ -8,9 +8,9 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Added
 
-- The flow is server-driven: one JSON document has the questions, the texts, the order, the conditions, and the estimate, so a new question needs no new version of the app; every example of `routeready-spec` is a test.
+- The flow is server-driven: one JSON document has the questions, the texts, the order, the conditions, and the estimate, so a new question needs no new version of the app; every example of `server-driven-app-contracts` is a test.
 - A flow with a required step the app does not know shows a request to update the app.
-- Send plan on the summary builds the document of `routeready-spec` and shows what became of it: a failure can be tried again, a rejected answer opens its step, and an outdated flow is loaded again with the answers that still fit; decision D26 records it.
+- Send plan on the summary builds the document of `server-driven-app-contracts` and shows what became of it: a failure can be tried again, a rejected answer opens its step, and an outdated flow is loaded again with the answers that still fit; decision D26 records it.
 - `ROUTEREADY_PLAN_RESULTS` lets a debug build answer a plan like a server.
 - `--device` chooses the simulator of `Scripts/uitest.sh`, `Scripts/test.sh`, and `Scripts/verify.sh`, so two parts of the end-to-end suite can run side by side.
 

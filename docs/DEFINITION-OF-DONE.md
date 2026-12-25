@@ -38,7 +38,7 @@
 ## Block 3 — Data mapping
 
 - [ ] DTOs and raw IDs are private to `CourierData`.
-- [ ] Every example of `routeready-spec` gives its expected result.
+- [ ] Every example of `server-driven-app-contracts` gives its expected result.
 - [ ] A flow is used as a whole; any failure to load or read it gives the built-in flow.
 - [ ] A required step the app cannot show gives the request to update, and an optional one is skipped and logged.
 - [ ] Bundled and failure paths are covered by tests.

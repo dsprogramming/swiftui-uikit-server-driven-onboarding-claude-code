@@ -57,7 +57,7 @@ A file owns one primary type unless supporting declarations are private, nested,
 | `FlowRepository` | Chooses between the flow, the built-in one, and the request to update, and logs what was skipped |
 | `BuiltInFlow` | The bundled flow, read once, as the fallback |
 | `StepType` | The names of the types of steps, for the flow and for the answers |
-| `PlanDocumentDTO` | The document of a plan, exactly as `routeready-spec` describes it |
+| `PlanDocumentDTO` | The document of a plan, exactly as `server-driven-app-contracts` describes it |
 | `DevicePlanSender` | Stands in for the server: builds the document, sends it nowhere, and accepts the plan |
 | `EnvironmentPlanSender` | Answers the first plans as the launch environment says, for end-to-end automation in debug builds, and owns the variable name |
 

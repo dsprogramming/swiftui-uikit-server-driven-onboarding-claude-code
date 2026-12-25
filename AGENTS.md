@@ -48,7 +48,7 @@ The shared Claude Code policy is the `sandbox` block in `.claude/settings.json`.
 ## Product constraints
 
 - SwiftUI owns screen layout; UIKit owns navigation through `UINavigationController` and hosted SwiftUI screens.
-- The flow is one JSON document with the questions, the texts, the order, and the conditions; its contract belongs to the `routeready-spec` repository.
+- The flow is one JSON document with the questions, the texts, the order, and the conditions; its contract belongs to the `server-driven-app-contracts` repository.
 - The app knows five types of steps and never a particular question: no step ID or option ID of a flow appears in its code.
 - A flow has one summary, it is last and has no condition, and a step refers only to steps in front of it.
 - An answer belongs to its step and is never cleared; only answers of steps on the path are shown and used.
@@ -92,7 +92,7 @@ They need macOS with Xcode; `Scripts/lint.sh` and `Scripts/verify.sh` also need 
 | `Scripts/test-hooks.sh` | Prove every Claude Code hook in `.claude/hooks/` blocks and passes what it should |
 | `Scripts/verify.sh` | Hook self-test, guard self-test, invariants, lint, package tests, UIKit adapter tests, and iOS build |
 | `Scripts/uitest.sh` | End-to-end suite on a simulator; a release gate, and required after changing a screen, an identifier, the coordinator, or a fixture |
-| `Scripts/update-specification.sh` | Copy the built-in flow of a `routeready-spec` checkout into the app, and its examples into the package tests; the copies are not edited by hand |
+| `Scripts/update-specification.sh` | Copy the built-in flow of a `server-driven-app-contracts` checkout into the app, and its examples into the package tests; the copies are not edited by hand |
 
 `.github/workflows/ci.yml` runs `Scripts/verify.sh` and then `Scripts/uitest.sh` on GitHub for every push to `main` and every pull request, and publishes a release for a version tag only after both pass.
 

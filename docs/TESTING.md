@@ -73,7 +73,7 @@ The coordinator suites share one harness in `CourierOnboardingTests/UI/Coordinat
 - `ScreenRecorder` records every screen built, with the callbacks the coordinator handed it, so a test can call back from a screen that is no longer on top;
 - `FinishRecorder` records every plan the coordinator reports as finished.
 
-`SpecificationTests` reads the examples of `routeready-spec` from `CourierOnboardingTests/Specification`, one test case for each file.
+`SpecificationTests` reads the examples of `server-driven-app-contracts` from `CourierOnboardingTests/Specification`, one test case for each file.
 They are a copy: do not edit them here, change the specification and run `Scripts/update-specification.sh`.
 
 No test sleeps.
