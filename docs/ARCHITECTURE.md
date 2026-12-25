@@ -57,7 +57,7 @@ The domain does not depend on SwiftUI, UIKit, JSON, or application lifecycle cod
 4. `FlowRepository` answers with one of two results: a flow, or the request to update the app when a required step cannot be shown.
    Any other failure gives the built-in flow, and every skipped step and failure is written to the log.
 
-The built-in flow is the JSON file that ships in the app, a copy of `bundle/flow.json` in `server-driven-app-contracts`.
+The built-in flow is the JSON file that ships in the app, a copy of `contract/built-in-flow.json` in `server-driven-app-contracts`.
 There is no second copy of it in Swift, so the texts cannot drift apart; a package test reads it, because a broken one would stop the app.
 
 The tests read a copy of the examples of `server-driven-app-contracts`, made by `Scripts/update-specification.sh`, which also records the commit it came from.

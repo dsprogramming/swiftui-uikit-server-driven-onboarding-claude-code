@@ -150,9 +150,9 @@ extension OnboardingSteps {
         completion.awaitAppearance(file: file, line: line).planAnotherWeek()
     }
 
-    /// The system Back control, which is the only navigation the application does not draw itself.
+    /// Every step has the same Back, so any page reaches it.
     func goBack() {
-        app.navigationBars.buttons.firstMatch.tap()
+        plan.backControl.tap()
     }
 }
 
@@ -226,7 +226,7 @@ extension OnboardingSteps {
         let reading = page.read(file: file, line: line)
         let window = reading.window
         let widest = window.width > window.height ? ScreenPage.widthBesidePicture : ScreenPage.widthUnderPicture
-        let columnWidth = min(window.width - 2 * ScreenPage.horizontalMargin, widest)
+        let columnWidth = min(window.width - ScreenPage.systemStrip(in: window) - 2 * ScreenPage.horizontalMargin, widest)
         let frames = reading.actionFrames
         let isOneLine = frames.count > 1 && frames.allSatisfy { $0.minY == frames[0].minY }
         let expectedWidth = isOneLine ? (columnWidth - ScreenPage.betweenButtons) / 2 : columnWidth

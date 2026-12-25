@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reads the flow that ships with the app, a copy of `bundle/flow.json` in the specification.
+/// Reads the flow that ships with the app, a copy of `contract/built-in-flow.json` in the specification.
 public struct BundledFlowLoader: FlowLoading {
     private let delay: Duration
 

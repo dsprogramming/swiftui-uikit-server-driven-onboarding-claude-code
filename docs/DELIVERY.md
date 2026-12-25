@@ -140,7 +140,7 @@ UITEST_DEVICE='iPhone 17 Pro' Scripts/uitest.sh -only-testing:RouteReadyUITests/
 
 ## 3. Release
 
-**Current release:** [`v0.0.3`](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.3), prepared on 2026-12-25; its notes are the `0.0.3` section of [CHANGELOG.md](../CHANGELOG.md).
+**Current release:** [`v0.1.0`](https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.1.0), prepared on 2026-12-25; its notes are the `0.1.0` section of [CHANGELOG.md](../CHANGELOG.md).
 
 ### Checklist
 
@@ -157,11 +157,11 @@ The `/release-check x.y.z` command walks this checklist and prints the tag comma
 Merge the changelog and version changes through a pull request after CI is green, then create a signed tag on the merged commit:
 
 ```bash
-git tag -s v0.0.3 -m "RouteReady 0.0.3"
+git tag -s v0.1.0 -m "RouteReady 0.1.0"
 ```
 
 ```bash
-git push origin v0.0.3
+git push origin v0.1.0
 ```
 
 The tag starts the same `gate` job.
@@ -171,7 +171,7 @@ The release carries `RouteReady-simulator-debug.zip` from the same run: the debu
 Unpack it and install it with `xcrun simctl install booted RouteReady.app`; it does not run on a real device.
 The `release` job needs `gate`, so a tag cannot publish a release while the gate is red.
 
-A signed tag uses the Git signing key configured on your machine (for SSH signing, `gpg.format=ssh` and `user.signingkey`); `git tag -v v0.0.3` should report a good signature.
+A signed tag uses the Git signing key configured on your machine (for SSH signing, `gpg.format=ssh` and `user.signingkey`); `git tag -v v0.1.0` should report a good signature.
 
 Watch the tag run and check its release:
 
@@ -184,7 +184,7 @@ gh run watch <run-id>
 ```
 
 ```bash
-gh release view v0.0.3 -R dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code
+gh release view v0.1.0 -R dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code
 ```
 
 ## 4. Troubleshooting

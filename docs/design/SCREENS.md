@@ -3,7 +3,7 @@
 Every screen of RouteReady, what stands on it, and which picture it shows.
 Component names lead to [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md#6-how-each-component-is-built), and the rules that place them are in [ADAPTIVE-LAYOUT.md](ADAPTIVE-LAYOUT.md).
 This is the built-in flow, whose texts are the same on every platform; another flow puts its own texts and options on the same components.
-The pictures were taken before version 2 of the flow, so a few texts in them differ from the app.
+The sheets of sections 3 to 6 were taken before version 2 of the flow, so a few texts in them differ from the app.
 
 ## 1. What every screen has
 

@@ -1,7 +1,7 @@
 # The flow
 
 The app is driven by one JSON document, the flow: the questions, the texts, the options, the order, the conditions, and the estimate.
-Its contract is version 2 and belongs to the `server-driven-app-contracts` repository, because every platform and the backend read it; `docs/FLOW.md` there has every field and rule.
+Its contract is version 2, fixed at tag `v1.0.0` of the `server-driven-app-contracts` repository, because every platform and the backend read it; `docs/FLOW.md` there has every field and rule.
 This page says what is particular to this app.
 
 ## Where a flow comes from
@@ -11,7 +11,7 @@ This page says what is particular to this app.
 | [`flow.json`](../LocalPackages/CourierOnboarding/Sources/CourierData/Resources/flow.json) in the app | Always for now; there is no server yet |
 | The launch environment, under `ROUTEREADY_RESOURCE_FLOW` | Only in a debug build, for end-to-end tests |
 
-The file is a copy of `bundle/flow.json` in the specification.
+The file is a copy of `contract/built-in-flow.json` in the specification.
 Do not edit it here: change the specification and run `Scripts/update-specification.sh`.
 
 ## What a change of the flow can do without a new app

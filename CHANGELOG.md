@@ -6,9 +6,12 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ## [Unreleased]
 
+## [0.1.0] — 2026-12-25
+
 ### Added
 
 - The flow is server-driven: one JSON document has the questions, the texts, the order, the conditions, and the estimate, so a new question needs no new version of the app; every example of `server-driven-app-contracts` is a test.
+- The contract of the flow and of the answers is `v1.0.0` of `server-driven-app-contracts`.
 - A flow with a required step the app does not know shows a request to update the app.
 - Send plan on the summary builds the document of `server-driven-app-contracts` and shows what became of it: a failure can be tried again, a rejected answer opens its step, and an outdated flow is loaded again with the answers that still fit; decision D26 records it.
 - `ROUTEREADY_PLAN_RESULTS` lets a debug build answer a plan like a server.
@@ -27,6 +30,7 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 - CI retries a failed end-to-end scenario again: the asynchronous `tearDown` ended the test process on a failed assertion, so the retry never ran.
 - CI stops an end-to-end scenario after ten minutes and retries it in a new process, instead of hanging until the two-hour limit of the job.
 - The end-to-end suite waits up to 60 seconds for the launch and 20 seconds for a step, so an app that stalls for some seconds on a slow CI machine no longer fails a scenario.
+- The end-to-end suite passes on a closed iPhone Duo, where the system puts Back at the side of the screen, and on an iPad, which does not take a very short drag for a scroll.
 
 ## [0.0.3] — 2026-12-25
 
@@ -105,7 +109,8 @@ The first tagged version: a complete, tested reference implementation of the cou
 - Nothing is persisted between plans, and no configuration is fetched over the network.
 - The remaining gaps are listed in the README under [What is missing](README.md#what-is-missing).
 
-[Unreleased]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/compare/v0.0.3...HEAD
+[Unreleased]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.1.0
 [0.0.3]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.3
 [0.0.2]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.2
 [0.0.1]: https://github.com/dsprogramming/swiftui-uikit-server-driven-onboarding-claude-code/releases/tag/v0.0.1
