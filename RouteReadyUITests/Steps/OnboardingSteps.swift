@@ -66,6 +66,11 @@ extension OnboardingSteps {
         launchTheApp(expecting: screen, file: file, line: line)
     }
 
+    /// Decides what becomes of the first plans the courier sends; every later one is accepted.
+    func answerThePlans(with results: EnvironmentPlanSender.Scripted...) {
+        app.launchEnvironment[EnvironmentPlanSender.environmentKey] = EnvironmentPlanSender.environmentValue(results)
+    }
+
     /// Launches with the text size forced to an accessibility category, the way a courier who needs
     /// larger type would see every step.
     func launchTheAppAtAccessibilityTextSize(file: StaticString = #filePath, line: UInt = #line) {
@@ -136,8 +141,9 @@ extension OnboardingSteps {
         plan.awaitAppearance(file: file, line: line).startOver()
     }
 
-    func finishSetup(file: StaticString = #filePath, line: UInt = #line) {
-        plan.awaitAppearance(file: file, line: line).finishSetup()
+    /// Also the way to try again, because it is the same button.
+    func sendThePlan(file: StaticString = #filePath, line: UInt = #line) {
+        plan.awaitAppearance(file: file, line: line).sendPlan()
     }
 
     func planAnotherWeek(file: StaticString = #filePath, line: UInt = #line) {
@@ -287,6 +293,17 @@ extension OnboardingSteps {
     ) {
         let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
         XCTAssertEqual(page.estimatedStops, stops, "The \(screen.identifier) screen states the wrong estimate", file: file, line: line)
+    }
+
+    /// A message about the plan, on the step where the courier can do something about it.
+    func expectAMessage(on screen: AccessibilityID.Screen, file: StaticString = #filePath, line: UInt = #line) {
+        let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
+        XCTAssertTrue(page.message.appears(within: .screen), "The \(screen.identifier) screen says nothing", file: file, line: line)
+    }
+
+    func expectNoMessage(on screen: AccessibilityID.Screen, file: StaticString = #filePath, line: UInt = #line) {
+        let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
+        XCTAssertFalse(page.message.exists, "The \(screen.identifier) screen still shows a message", file: file, line: line)
     }
 
     /// The completed plan replaces the whole stack, so nothing above it leads back into the flow.

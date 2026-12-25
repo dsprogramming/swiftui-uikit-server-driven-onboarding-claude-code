@@ -97,7 +97,7 @@ Larger and shorter windows are described in [ADAPTIVE-LAYOUT.md](ADAPTIVE-LAYOUT
 
 | Component | Used for | States |
 |---|---|---|
-| `PrimaryButton` | The one action that moves forward | Enabled, disabled, pressed |
+| `PrimaryButton` | The one action that moves forward | Enabled, disabled, pressed, in progress |
 | `SecondaryButton` | An action beside it | Enabled, disabled, pressed |
 | `SelectionCard` | An option or an item to confirm | Selected, not selected, pressed |
 | `FormField` | A labelled input | Empty, focused, filled, with an error |
@@ -105,6 +105,7 @@ Larger and shorter windows are described in [ADAPTIVE-LAYOUT.md](ADAPTIVE-LAYOUT
 | `HighlightCard` | The estimate on the summary | — |
 | `FeatureRow`, `SummaryRow`, `IconTile` | Content of an `InfoCard` | — |
 | `NoteText` | Small print under a card | — |
+| `ErrorText` | What has to be corrected, next to it | — |
 | `SceneView` | The picture of a wide or a short window, and the scene behind a title | — |
 
 ## 6. How each component is built
@@ -114,18 +115,19 @@ A press lowers the opacity to 0.8.
 
 | Component | Surface | Inside |
 |---|---|---|
-| `PrimaryButton` | Full width, 60 high, radius 30, `buttonPrimary`; disabled `buttonDisabled` | `button` in `buttonPrimaryText`, disabled `buttonDisabledText`; centred, padding 16 and 8; one line that may shrink to 75% |
+| `PrimaryButton` | Full width, 60 high, radius 30, `buttonPrimary`; disabled `buttonDisabled` | `button` in `buttonPrimaryText`, disabled `buttonDisabledText`; centred, padding 16 and 8; one line that may shrink to 75%; in progress it is disabled, with a spinner in `buttonDisabledText` 12 before the title |
 | `SecondaryButton` | The same with `card`; disabled the same as above | `button` in `textPrimary` |
 | `SelectionCard` | Full width, 92 high, radius 28, `card`; selected adds a 2-point `selectionBorder` drawn inside, whose space is always kept | Large icon circle, 14, `cardLabel` in `textPrimary` that takes the rest and wraps, 14, selection mark; 2 plus 16 at the start, 2 plus 18 at the end, 8 above and below |
 | Selection mark | A circle of 26 | Selected: `accent` with the `check` icon at 26 in `buttonPrimaryText`; otherwise a 2-point ring in `radioBorder` drawn inside |
 | Icon circle | 60 with a 34 icon, 44 with 26, or 34 with 21 | `icon` on `iconBackground`; selected `iconSelected` on `iconBackgroundSelected` |
-| `FormField` | The surface of a selection card, with the border while focused | Label in `rowValue` 6 above; large icon circle, selected while focused, 14, value in `inputValue` with the cursor in `accent`; placeholder in `description` and `placeholder`; message in `cardCaption` and `error`, 6 below and 4 in |
+| `FormField` | The surface of a selection card, with the border while focused | Label in `rowValue` 6 above; large icon circle, selected while focused, 14, value in `inputValue` with the cursor in `accent`; placeholder in `description` and `placeholder`; message is an `ErrorText`, 6 below |
 | `InfoCard` | Full width, radius 28, `card` | Padding 16 at the sides, 8 above and below |
 | `FeatureRow` | 60 high | Medium icon circle, 14, `rowValue` in `textPrimary` |
 | `SummaryRow` | 50 high, with a 1-point `divider` under every row but the last | Small icon circle, 12, `rowLabel` in `textSecondary`, and `rowValue` in `textPrimary` at the end; the value moves under the label when both do not fit |
 | `IconTile` | An equal share of the width | Medium icon circle, 6, `smallLabel` in `textPrimary`; centred, at most two lines that may shrink to 80% |
 | `HighlightCard` | Full width, 112 high, radius 28, `highlight` | Caption in `cardCaption` and `highlightSecondary`, number in `bigNumber` and `highlightText`, padding 20 and 8; the `parcel` illustration at 124, 14 from the end, with the lowest 9% of it cut off by the card |
 | `NoteText` | None | `note` in `textSecondary`, 4 in from both sides |
+| `ErrorText` | None | `cardCaption` in `error`, 4 in from both sides; a screen reader says it when it appears or changes |
 
 Text size changes three of them:
 

@@ -1,4 +1,5 @@
 import CourierDomain
+import Foundation
 
 func makeFlow(_ steps: [FlowStep], revision: String = "test") throws -> FlowDefinition {
     try FlowDefinition(revision: revision, language: "en", drafts: steps.map {
@@ -19,8 +20,8 @@ func makeChoice(_ id: String, of options: [String], when conditions: [ChoiceCond
     )
 }
 
-func makeInput(decimals: Int = 2) -> InputContent {
-    InputContent(label: "Hours", field: "Hours per week", unit: "hours", minimum: 5, maximum: 60, decimals: decimals)
+func makeInput(minimum: Decimal = 5, decimals: Int = 2) -> InputContent {
+    InputContent(label: "Hours", field: "Hours per week", unit: "hours", minimum: minimum, maximum: 60, decimals: decimals)
 }
 
 func makeSummary(estimate: Estimate? = nil) -> FlowStep {

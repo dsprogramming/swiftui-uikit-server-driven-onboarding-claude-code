@@ -16,7 +16,7 @@ Use four local packages: `AppToolkit`, `DesignSystem`, `CourierOnboarding`, and 
 
 Use UIKit navigation with SwiftUI screen content. `AppNavigation` owns the router seam; feature screens never push or pop themselves.
 
-The seam carries the full stack vocabulary the flow uses: `setRoot`, `push`, and `pop(to:)`, which returns to any earlier screen by its index. A screen expresses backward movement as an `OnboardingNavigationRequest` and the coordinator performs it, so `Coordinator` and `NavigationRouter` declare only members with a real caller.
+The seam carries the full stack vocabulary the flow uses: `setStack`, `push`, and `pop(to:)`, which returns to any earlier screen by its index. A screen expresses backward movement as an `OnboardingNavigationRequest` and the coordinator performs it, so `Coordinator` and `NavigationRouter` declare only members with a real caller.
 `Coordinator` declares `stop()` next to `start()` because both coordinators own cancellable work, and an owner replacing one has to be able to release it.
 
 ### D4 — Domain-centered dependency direction
@@ -99,7 +99,7 @@ Empty `Given`/`When`/`Then` wrappers are deliberately absent. They carry no beha
 
 ### D16 — Completion screen
 
-Finishing the summary replaces the whole navigation stack with a completion screen that restates the estimate and offers one action, Plan another week.
+An accepted plan replaces the whole navigation stack with a completion screen that restates the estimate and offers one action, Plan another week.
 
 Before this decision, Finish setup reached `RootCoordinator`, which only wrote a log line, and the coordinator had already deactivated the summary, so both of its buttons stopped responding and the courier was left on a dead screen.
 
@@ -111,6 +111,7 @@ Plan another week restarts the loaded flow with `FlowProgress.restart()`, which 
 Start over on the summary keeps its meaning as a review from the top with every answer kept; the two actions are now distinct and both are pinned by tests.
 
 Nothing is persisted, and the screen says so.
+Until there is a server, it also says that the plan was sent nowhere (D26).
 
 ### D17 — Configuration override for automation
 
@@ -119,6 +120,8 @@ End-to-end tests need flows other than the bundled one to prove new questions, a
 A debug build reads the flow from the launch environment when one is present there, through `EnvironmentFlowLoader` in `CourierData`, and from the bundle otherwise. `AppComposition` installs it under `#if DEBUG`, so a release build has no such path at all. The variable name is owned by `CourierData`, and the UI test target links that product to use it, the same way it links `CourierUI` for `AccessibilityID`.
 
 The override replaces bytes only. The reader, the rules, and the fallback all still run, so a fixture can exercise a rule but cannot bypass one.
+
+The answers to a sent plan are chosen the same way, through `EnvironmentPlanSender`, because every answer of a server has to be seen before there is one (D26).
 
 Rejected alternatives: a launch argument that selects a named bundled fixture would put test data into the shipping bundle; a file path into the host file system works on a simulator only by accident of its sandbox; a test-only scheme with different resources would test a different build from the one that ships.
 
@@ -222,11 +225,35 @@ A required step the app does not know stops the flow with a request to update; a
 The answers are sent once, after the courier presses Send plan on the summary.
 Everything is in English for now, and progress is not saved.
 
-The app reads and shows such a flow; sending the answers is the next step.
-D5 to D9 say how the app does its part.
+D5 to D9 say how the app does its part with the flow, and D26 with the answers.
 The order of work is in [FLOW-V2-REVIEW.md](FLOW-V2-REVIEW.md#7-plan).
 
 Rejected alternatives: a request for every step would make each screen wait for the network, and is worth it only when the server has to decide the next step from data the app does not have; nested conditions would need an editor and a debugger of their own.
+
+### D26 — Sending a plan
+
+Send plan on the summary hands the plan to `PlanSending`, a port of `CourierDomain`, and the summary stays until there is an answer.
+`CourierData` builds the document of `routeready-spec`, so its format stays there like the format of the flow.
+
+| Answer | What the courier sees |
+|---|---|
+| Accepted | The completion screen in place of the whole stack (D16) |
+| Failed: no connection, a server error, or a document the server cannot read | The summary with a message and Try again |
+| One answer is rejected | The step of that answer with a message, and every answer kept |
+| The flow is out of date | The current flow with the answers that still fit, opened at the first question without one, or at the summary |
+
+A plan keeps its `submissionId` while its answers are the same, so a retry cannot become a second plan.
+A changed answer makes a new one, and so does the next plan after an accepted one, even with equal answers.
+
+Back and Start over work while a plan is being sent: they cancel the sending, and a late answer changes nothing on the screen.
+Blocking them would lock a courier on a bad connection until the timeout.
+The price is that the server may have stored a plan the courier then changes, so the backend has to decide what a second plan for the same week means.
+
+There is no server yet, so `DevicePlanSender` builds the document, sends it nowhere, and accepts it, and the completion screen says so.
+A debug build can be told through the launch environment to fail, reject, or wait, which is how every row above is tested on the screen.
+With a server, only the sender changes.
+
+Rejected alternatives: sending in the background and showing the completion screen at once would hide a failure from the only person who can act on it; keeping the plan on the device for a later retry needs the persistence that is deferred.
 
 ## 2. Configuration contract
 

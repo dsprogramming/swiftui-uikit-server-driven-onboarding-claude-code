@@ -11,6 +11,17 @@ public struct FlowProgress: Equatable, Sendable {
         self.flow = flow
     }
 
+    /// Goes on in a newer flow with the answers that still fit it, from the first question without one, or from the summary.
+    public init(_ flow: FlowDefinition, continuing earlier: FlowProgress) {
+        self.init(flow)
+        for step in flow.steps {
+            guard let answer = earlier.answers[step.id], step.accepts(answer) else { continue }
+            answers[step.id] = answer
+        }
+        let path = flow.path(for: answers)
+        depth = path.firstIndex { $0.asksSomething && answers[$0.id] == nil } ?? path.count - 1
+    }
+
     /// A condition only looks back, so an answer never moves the steps in front of the current one.
     public var currentStep: FlowStep { flow.path(for: answers)[depth] }
 

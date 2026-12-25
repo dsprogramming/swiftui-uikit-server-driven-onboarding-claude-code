@@ -52,10 +52,12 @@ The shared Claude Code policy is the `sandbox` block in `.claude/settings.json`.
 - The app knows five types of steps and never a particular question: no step ID or option ID of a flow appears in its code.
 - A flow has one summary, it is last and has no condition, and a step refers only to steps in front of it.
 - An answer belongs to its step and is never cleared; only answers of steps on the path are shown and used.
-- Finishing the summary replaces the whole stack with a completion screen; Back cannot reopen committed answers, and planning another week starts with none.
+- The answers are sent once, from the summary, which stays until there is an answer; a retry of the same plan repeats its ID, and a changed answer makes a new one.
+- An accepted plan replaces the whole stack with a completion screen; Back cannot reopen committed answers, and planning another week starts with none.
 - Start over on the summary revisits the plan from the top with every answer kept; it is a review, not a reset.
 - A flow the app cannot read is replaced by the built-in one as a whole; a required step the app does not know asks the courier to update the app instead.
 - The result is a planning estimate in weekly stops, not a financial promise or dispatch commitment.
+- Until there is a server, a plan is built and checked on the device and sent nowhere, and the completion screen says so.
 - There is no authentication, live networking, persistence, mapping, background location, or production forecasting in the current scope.
 
 ## Fixed technical frame

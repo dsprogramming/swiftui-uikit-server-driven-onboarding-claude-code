@@ -15,9 +15,9 @@
 [![iOS](https://img.shields.io/badge/iOS-18%2B-lightgrey?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![UI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20UIKit%20navigation-1575F9)](#-architecture)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agent%20config%20in%20git-D97757)](#-ai-assisted-development-infrastructure)
-[![Tests](https://img.shields.io/badge/Swift%20Testing-104%20tests-green)](#tests-where-the-risk-is)
+[![Tests](https://img.shields.io/badge/Swift%20Testing-120%20tests-green)](#tests-where-the-risk-is)
 [![Invariants](https://img.shields.io/badge/invariants-12%20self--tested-success)](#executable-architecture-rules)
-[![Decisions](https://img.shields.io/badge/recorded%20decisions-25-7B5EA7)](docs/PLAN.md#1-decisions)
+[![Decisions](https://img.shields.io/badge/recorded%20decisions-26-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Flow contract](https://img.shields.io/badge/flow%20contract-v2-blue)](docs/CONFIGURATION.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-application-and-stack)
 [![Version](https://img.shields.io/badge/version-0.0.3-blue)](CHANGELOG.md)
@@ -137,23 +137,24 @@ It is defence in depth for a cooperative agent, as decision [D18](docs/PLAN.md#d
 
 ### Tests where the risk is
 
-**104 tests in 19 suites** are reported by `Scripts/verify.sh`, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
-The simulator run repeats the three-test navigation-seam suite, so the distinct set is 101 tests across 18 suites.
+**120 tests in 21 suites** are reported by `Scripts/verify.sh`, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
+The simulator run repeats the three-test navigation-seam suite, so the distinct set is 117 tests across 20 suites.
 
-The packages also declare macOS, so **94 of the 101 distinct tests run on the host** through `swift test` in milliseconds and need no simulator: the domain, the reader of the flow, the coordinator, the navigation seam, and the design tokens.
+The packages also declare macOS, so **109 of the 117 distinct tests run on the host** through `swift test` in milliseconds and need no simulator: the domain, the reader of the flow, the coordinator, the navigation seam, and the design tokens.
 
-The remaining **seven are UIKit adapter tests** that run on a simulator through `Scripts/test.sh --uikit`, because `UIKitNavigationRouter` and its navigation observer exist only where UIKit does and compile away on the host.
+The remaining **eight are UIKit adapter tests** that run on a simulator through `Scripts/test.sh --uikit`, because `UIKitNavigationRouter` and its navigation observer exist only where UIKit does and compile away on the host.
 Testing the seam with a fake proves the protocol; it cannot prove that the adapter installs its delegate, holds it against a weak reference, or reports the index of the screen now on top.
 
-Above the unit tests sit **21 end-to-end scenarios** in [RouteReadyUITests](RouteReadyUITests), the one place where XCTest is still required, because Swift Testing does not cover UI automation.
+Above the unit tests sit **25 end-to-end scenarios** in [RouteReadyUITests](RouteReadyUITests), the one place where XCTest is still required, because Swift Testing does not cover UI automation.
 They address elements by accessibility identity rather than by screen copy, so wording changes cannot break them, and they are written in a step vocabulary so a scenario states what a courier does rather than which element is tapped.
 Two of them run XCUITest's accessibility audit, on every screen of the flow and on the request to update; the only ignored issue is contrast on disabled controls, which WCAG 1.4.3 exempts.
 
 They assert results rather than presence: an estimate is checked as a number, with its arithmetic beside it, and every disabled action is followed by the input that enables it.
 Seven of them launch the app with a JSON flow of their own, through a debug-only override ([D17](docs/PLAN.md#d17--configuration-override-for-automation)), to prove on screen that a server can add a question, reorder the steps, and set the limits, and what the app does with a flow it cannot use.
+Four more decide what a server answers to a plan, so a failure, a rejected answer, an outdated flow, and a hanging connection are proved before there is a server.
 
 Coverage percentage is not a target and is not measured.
-Instead, [TESTING.md](docs/TESTING.md#2-behavior-coverage) gives every product behavior an ID, B1 to B23, and names the tests that prove it, so a gap shows up as an empty cell.
+Instead, [TESTING.md](docs/TESTING.md#2-behavior-coverage) gives every product behavior an ID, B1 to B29, and names the tests that prove it, so a gap shows up as an empty cell.
 
 ### Executable architecture rules
 
@@ -170,7 +171,7 @@ An exception has to be visible: a suppression requires an `invariant:allow` mark
 It runs the hook self-test and the guard self-test, checks the real repository, runs strict SwiftLint, runs every package test, runs the UIKit adapter tests against a simulator, and builds the app for an iOS simulator.
 Its last step sums the `Test run with N tests in M suites` lines from the test runs and fails when the total differs from the counts stated in this README.
 
-[`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about four minutes, because booting a simulator and driving the flow twenty-one times costs that where the package tests cost milliseconds.
+[`Scripts/uitest.sh`](Scripts/uitest.sh) stays outside that chain and takes about four minutes, because booting a simulator and driving the flow twenty-five times costs that where the package tests cost milliseconds.
 Both scripts resolve a device through [`Scripts/simulator.sh`](Scripts/simulator.sh), which returns a UDID: a bare device name leaves the runtime to `xcodebuild`, which picks the newest installed iOS and then finds nothing when the named iPhone exists only on an older one.
 
 ### In continuous integration
@@ -193,7 +194,7 @@ A README that puts its strengths first invites the check, so here is what a revi
 | No test plans (`.xctestplan`) | No locale, appearance, or Dynamic Type configurations; the retry exists only in CI, as an `xcodebuild` flag | Add a plan alongside [TD3](docs/PLAN.md#5-deferred-work), where a second locale makes configurations necessary |
 | Coverage is never measured | No percentage in this README is omitted by modesty; there is simply no number to quote | Wire `--enable-code-coverage` into `Scripts/test.sh` if a number is ever required |
 | No visual regression tests | Tests pin every token, asset name, and contrast pair of `DesignSystem`, but not how a component looks | Snapshot testing would add a third-party dependency that [D13](docs/PLAN.md#d13--dependencies) excludes; revisit if that decision changes |
-| No deep links, backgrounding, or folding scenarios | The 21 scenarios cover every step's rule, completion, and the flows a server can send, and turning a tablet, but not the app's life outside the flow; XCTest cannot fold an iPhone Duo | Extend once the app has behavior there worth asserting |
+| No deep links, backgrounding, or folding scenarios | The 25 scenarios cover every step's rule, completion, every answer to a sent plan, and the flows a server can send, and turning a tablet, but not the app's life outside the flow; XCTest cannot fold an iPhone Duo | Extend once the app has behavior there worth asserting |
 | A simulator install flake was observed | One full run had a scenario fail to install the app and pass on rerun; locally nothing retries, and CI retries once | A test plan with a retry policy, as above |
 | `RootCoordinator` has no unit test | The window-and-navigation-controller glue is covered only by the app build and the end-to-end suite | Cover it when it carries logic worth asserting; today it wires three objects together |
 | Citations in [REVIEW-TODO.md](docs/REVIEW-TODO.md) are not pinned to a commit | The document states that a line number is the line as it stood at the review, but a reader still cannot jump to the code as it was | Pin each citation to the reviewed commit, which needs an absolute GitHub URL and therefore a decision about hardcoding the remote |
@@ -228,7 +229,7 @@ The full rule set is the [engineering constitution](docs/ARCHITECTURE.md), and a
 ### Runtime flow
 
 SwiftUI owns screen layout; UIKit owns navigation through `UINavigationController` and hosted SwiftUI screens.
-Screens never push or pop themselves: they report an outcome or a navigation request through a closure, and `OnboardingCoordinator` decides what happens, holding the whole stack vocabulary of `setRoot`, `push`, and `pop(to:)`.
+Screens never push or pop themselves: they report an outcome or a navigation request through a closure, and `OnboardingCoordinator` decides what happens, holding the whole stack vocabulary of `setStack`, `push`, and `pop(to:)`.
 
 The coordinator guards every asynchronous load and every screen callback with a local identity, so a cancelled load or a callback from a screen the courier already left cannot replace the current state.
 A requested pop and a system Back converge on one path, because the coordinator rewinds the progress through the flow from the visible stack index that UIKit reports rather than from the fact that a pop was requested.
@@ -262,6 +263,7 @@ This step asks about parking only when the courier rides a scooter or drives a c
 A flow the app cannot read is replaced by the built-in one as a whole, so the app never runs on half a flow.
 A required step from a newer contract is not skipped silently: the app asks the courier to update it.
 There is no server yet, so the flow is a file in the app; the contract and its examples live in `routeready-spec`, and every example is a test here.
+The answers go back once, from the summary, as one document; until there is a server the app builds and checks it and sends it nowhere ([D26](docs/PLAN.md#d26--sending-a-plan)).
 Details live in [CONFIGURATION.md](docs/CONFIGURATION.md) and the reasoning in [D5](docs/PLAN.md#d5--server-driven-flow) through [D9](docs/PLAN.md#d9--estimate) and [D25](docs/PLAN.md#d25--the-server-describes-the-flow-and-the-answers-go-back-once).
 
 ## 📦 Application and stack
@@ -269,7 +271,7 @@ Details live in [CONFIGURATION.md](docs/CONFIGURATION.md) and the reasoning in [
 A courier answers four questions — transport, required equipment, service area, and weekly availability — and receives an estimate in whole weekly stops.
 The result is a planning figure, not a promise of orders or earnings.
 The questions are not in the code: they are the built-in flow, and another flow asks others.
-Finishing the plan leads to a completion screen that restates the estimate, and Plan another week starts again with empty answers; nothing is stored between plans.
+Sending the plan leads to a completion screen that restates the estimate, and Plan another week starts again with empty answers; nothing is stored between plans.
 
 | Item | Choice |
 |---|---|
@@ -278,7 +280,7 @@ Finishing the plan leads to a completion screen that restates the estimate, and 
 | Screen layout | SwiftUI |
 | Navigation | UIKit, `UINavigationController` with hosted SwiftUI screens |
 | Composition | Manual dependency injection; no service locator, no DI framework |
-| Packages | 4 local SwiftPM packages, 6 production targets, 95 production Swift files |
+| Packages | 4 local SwiftPM packages, 6 production targets, 109 production Swift files |
 | Quantities | `Decimal` for domain quantities and coefficients, rounded down once at the end |
 | Unit tests | Swift Testing |
 | UI automation | XCTest, in `RouteReadyUITests` only |
@@ -375,7 +377,7 @@ RouteReady/
 ├── CHANGELOG.md            what each tagged version contains
 ├── RouteReady/             app target: lifecycle only, 2 Swift files
 ├── RouteReady.xcodeproj    the shared RouteReady scheme lives here
-├── RouteReadyUITests/      21 end-to-end scenarios, split into Base, Pages, Steps, Tests, Fixtures
+├── RouteReadyUITests/      25 end-to-end scenarios, split into Base, Pages, Steps, Tests, Fixtures
 ├── LocalPackages/
 │   ├── AppToolkit/         AppNavigation
 │   ├── DesignSystem/       tokens, artwork, and components
@@ -410,7 +412,7 @@ Every claim above is proved by one of these.
 |---|---|
 | [Work blocks](docs/PLAN.md#4-work-blocks) | 8 of 8 implemented |
 | [Review backlog](docs/REVIEW-TODO.md) | 25 of 25 findings closed |
-| Tests | 104 tests in 19 suites, plus 21 end-to-end scenarios; all passing |
+| Tests | 120 tests in 21 suites, plus 25 end-to-end scenarios; all passing |
 | Hooks | 3, each proved by `Scripts/test-hooks.sh` |
 | Invariants | 12, each proved detectable by `--self-test` |
 | [Deferred work](docs/PLAN.md#5-deferred-work) | 8 items open, each with a recorded revisit trigger |

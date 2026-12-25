@@ -86,12 +86,38 @@ struct FlowProgressTests {
         #expect(progress.depth(of: OnboardingStepID("hours")) == nil)
     }
 
+    @Test("A newer flow takes the answers that still fit and goes on at the first question without one")
+    func continuesInANewerFlow() throws {
+        // Given
+        var progress = FlowProgress(try makeFlow())
+        _ = progress.advance()
+        _ = progress.advance(with: car)
+        _ = progress.advance(with: .option(OptionID("yes")))
+        _ = progress.advance(with: .decimal(20))
+
+        // When the permit has other options
+        let newer = FlowProgress(try makeFlow(permits: ["paper", "digital"]), continuing: progress)
+
+        // Then
+        #expect(newer.currentStep.id == OnboardingStepID("permit"))
+        #expect(newer.currentAnswer == nil)
+        #expect(newer.answers[transport] == car)
+        #expect(newer.answers[OnboardingStepID("hours")] == .decimal(20))
+
+        // When nothing changed for this courier
+        let same = FlowProgress(try makeFlow(), continuing: progress)
+
+        // Then
+        #expect(same.currentStep.id == OnboardingStepID("plan"))
+        #expect(same.answers == progress.answers)
+    }
+
     /// Only a car is asked for a permit.
-    private func makeFlow() throws -> FlowDefinition {
+    private func makeFlow(permits: [String] = ["yes", "no"]) throws -> FlowDefinition {
         try CourierOnboardingTests.makeFlow([
             makeInfo("welcome"),
             makeChoice("transport", of: ["bicycle", "car"]),
-            makeChoice("permit", of: ["yes", "no"], when: [only("car", of: "transport")]),
+            makeChoice("permit", of: permits, when: [only("car", of: "transport")]),
             FlowStep(id: OnboardingStepID("hours"), title: "Hours", content: .input(makeInput())),
             makeSummary()
         ])

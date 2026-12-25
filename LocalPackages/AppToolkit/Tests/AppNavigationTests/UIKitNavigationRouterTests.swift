@@ -26,6 +26,21 @@ struct UIKitNavigationRouterTests {
         #expect(navigation.viewControllers == [second])
     }
 
+    @Test("A whole stack can be installed at once, with the last screen on top")
+    func setStackInstallsEveryScreen() {
+        // Given
+        let navigation = UINavigationController()
+        let router = UIKitNavigationRouter(navigationController: navigation)
+        let screens = [UIViewController(), UIViewController()]
+        router.setRoot(UIViewController())
+
+        // When
+        router.setStack(screens)
+
+        // Then
+        #expect(navigation.viewControllers == screens)
+    }
+
     @Test("Pushing adds a screen to the real navigation stack")
     func pushGrowsTheStack() {
         // Given

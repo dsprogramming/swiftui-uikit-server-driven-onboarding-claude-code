@@ -31,6 +31,9 @@ public enum AccessibilityID {
 
     public static let estimate = "onboarding.estimate"
 
+    /// Says that the plan was not sent, or what has to be corrected first.
+    public static let message = "onboarding.message"
+
     /// Shared prefix of every selectable row, so automation can count rows without knowing how many exist.
     public static let optionPrefix = "onboarding.option."
 

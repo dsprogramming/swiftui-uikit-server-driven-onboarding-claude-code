@@ -43,6 +43,23 @@ struct SpecificationTests {
         #expect(flow.skipped.map(\.id.rawValue) == plan.document.skipped.map(\.step))
     }
 
+    @Test("Every plan becomes exactly the document of the specification", arguments: SpecificationExample.plans)
+    func buildsTheDocument(_ example: SpecificationExample) throws {
+        // Given
+        let plan = try example.decode(ExpectedPlan.self)
+        let submission = PlanSubmission(
+            id: plan.submissionId,
+            flow: try SpecificationExample.flow(plan.flow),
+            answers: try plan.typedAnswers()
+        )
+
+        // When
+        let document = try JSONEncoder().encode(PlanDocumentDTO(submission, appVersion: plan.client.appVersion))
+
+        // Then
+        #expect(try JSONSerialization.jsonObject(with: document) as? NSDictionary == example.expectedDocument())
+    }
+
     @Test("Going through a plan step by step reaches the same end", arguments: SpecificationExample.plans)
     func goesThroughAPlan(_ example: SpecificationExample) throws {
         // Given
@@ -135,7 +152,11 @@ private struct ExpectedPlan: Decodable {
         let shown: Shown
     }
 
+    struct Client: Decodable { let appVersion: String }
+
     let flow: String
+    let submissionId: UUID
+    let client: Client
     let answers: [String: Answer]
     let path: [String]
     let document: Document

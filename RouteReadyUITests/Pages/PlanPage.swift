@@ -5,7 +5,7 @@ final class PlanPage: ScreenPage {
         super.init(app: app, screen: .plan)
     }
 
-    func finishSetup() {
+    func sendPlan() {
         tapContinue()
     }
 

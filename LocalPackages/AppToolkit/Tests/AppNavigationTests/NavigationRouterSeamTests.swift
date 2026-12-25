@@ -70,8 +70,8 @@ private final class FakeRouter: NavigationRouter {
 
     var stackCount: Int { stack.count }
 
-    func setRoot(_ screen: NavigationScreen) {
-        stack = [screen]
+    func setStack(_ screens: [NavigationScreen]) {
+        stack = screens
     }
 
     func push(_ screen: NavigationScreen) {

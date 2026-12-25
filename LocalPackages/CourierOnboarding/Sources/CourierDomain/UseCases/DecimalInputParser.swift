@@ -14,14 +14,7 @@ public struct DecimalInputParser: Sendable {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw .empty }
         guard let value = decimal(from: trimmed) else { throw .notANumber }
-        guard value >= input.minimum, value <= input.maximum else {
-            throw .outOfRange(minimum: input.minimum, maximum: input.maximum)
-        }
-        // Compared by value, so a zero typed at the end does not count as another digit.
-        var exact = value
-        var rounded = Decimal()
-        NSDecimalRound(&rounded, &exact, input.decimals, .down)
-        guard rounded == value else { throw .tooPrecise(decimals: input.decimals) }
+        if let problem = input.problem(with: value) { throw problem }
         return value
     }
 

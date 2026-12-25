@@ -16,7 +16,7 @@ public struct OnboardingStepFactory: OnboardingScreenBuilding {
         host(OnboardingLoadingView())
     }
 
-    public func makeStepScreen(_ progress: FlowProgress, actions: StepActions) -> NavigationScreen {
+    public func makeStepScreen(_ progress: FlowProgress, status: StepStatus, actions: StepActions) -> NavigationScreen {
         let step = progress.currentStep
         let answer = progress.currentAnswer
         let isFirst = progress.depth == 0
@@ -25,20 +25,27 @@ public struct OnboardingStepFactory: OnboardingScreenBuilding {
             return host(InfoView(step: step, content: content, isFirst: isFirst) { actions.finish(nil) })
         case let .singleChoice(content):
             let model = ChoiceViewModel(content, answer: answer, onContinue: actions.finish)
-            return host(ChoiceView(step: step, viewModel: model, isFirst: isFirst))
+            return host(ChoiceView(step: step, viewModel: model, status: status, isFirst: isFirst))
         case let .multiChoice(content):
             let model = ChoiceViewModel(content, answer: answer, onContinue: actions.finish)
-            return host(ChoiceView(step: step, viewModel: model, isFirst: isFirst, change: change(step, content, actions)))
+            return host(ChoiceView(
+                step: step,
+                viewModel: model,
+                status: status,
+                isFirst: isFirst,
+                change: change(step, content, actions)
+            ))
         case let .input(content):
             let model = InputViewModel(content, answer: answer, parser: parser, onContinue: actions.finish)
-            return host(InputView(step: step, viewModel: model, isFirst: isFirst))
+            return host(InputView(step: step, viewModel: model, status: status, isFirst: isFirst))
         case let .summary(content):
             return host(SummaryView(
                 step: step,
                 note: content.note,
                 review: FlowReview(progress),
+                status: status,
                 isFirst: isFirst,
-                onFinish: { actions.finish(nil) },
+                onSend: { actions.finish(nil) },
                 onStartOver: { actions.navigate(.firstStep) }
             ))
         }

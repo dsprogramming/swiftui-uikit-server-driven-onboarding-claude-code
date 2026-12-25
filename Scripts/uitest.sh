@@ -8,7 +8,10 @@
 #   UITEST_DEVICE='iPhone 17 Pro Max' Scripts/uitest.sh
 #   UITEST_DEVICE=50A01119-CAE7-4C1F-A2B6-FC1C0C1E7353 Scripts/uitest.sh
 #
-# Any arguments are passed to `xcodebuild test` unchanged.
+# The same as a first argument:
+#   Scripts/uitest.sh --device 'iPhone 17 Pro Max'
+#
+# Any other arguments are passed to `xcodebuild test` unchanged.
 # Continuous integration uses this to keep a result bundle and to retry a failed scenario, for example:
 #   Scripts/uitest.sh -resultBundlePath build/UITests.xcresult -retry-tests-on-failure -test-iterations 2
 
@@ -18,6 +21,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 # shellcheck source=Scripts/simulator.sh
 . "$ROOT/Scripts/simulator.sh"
+
+if [ "${1:-}" = "--device" ]; then
+	UITEST_DEVICE="${2:?--device needs a name or a UDID}"
+	shift 2
+fi
 
 DEVICE_UDID="$(resolve_simulator)" || exit 1
 

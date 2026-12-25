@@ -68,7 +68,7 @@
 
 ## Block 7 — Completion and release hardening
 
-- [ ] Finish setup replaces the stack with a completion screen that states the estimate and offers no way back.
+- [ ] An accepted plan replaces the stack with a completion screen that states the estimate and offers no way back.
 - [ ] Plan another week starts at the first step with no answers, once per tap, and not after the coordinator stops.
 - [ ] Start over keeps every answer, and both meanings are pinned by package and end-to-end tests.
 - [ ] A debug build accepts a flow from the launch environment; a release build compiles that path out.

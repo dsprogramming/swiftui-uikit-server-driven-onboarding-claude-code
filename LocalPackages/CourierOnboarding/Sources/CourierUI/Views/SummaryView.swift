@@ -7,8 +7,9 @@ struct SummaryView: View {
     let step: FlowStep
     let note: String?
     let review: FlowReview
+    let status: StepStatus
     let isFirst: Bool
-    let onFinish: () -> Void
+    let onSend: () -> Void
     let onStartOver: () -> Void
 
     var body: some View {
@@ -22,6 +23,7 @@ struct SummaryView: View {
             isFirstInStack: isFirst
         ) {
             VStack(alignment: .leading, spacing: Spacing.betweenSections) {
+                StatusMessage(status: status)
                 if let total = review.total {
                     HighlightCard(caption: total.caption, illustration: .parcel) {
                         Text(total.value)
@@ -45,10 +47,18 @@ struct SummaryView: View {
                 if let note { NoteText(note) }
             }
         } footer: {
-            PrimaryButton(title: "Finish setup", action: onFinish)
+            PrimaryButton(title: sendTitle, isInProgress: status.value == .sending, action: onSend)
                 .accessibilityIdentifier(AccessibilityID.primaryAction)
             SecondaryButton(title: "Start over", action: onStartOver)
                 .accessibilityIdentifier(AccessibilityID.secondaryAction)
+        }
+    }
+
+    private var sendTitle: String {
+        switch status.value {
+        case .sending: "Sending…"
+        case .notSent: "Try again"
+        case .normal, .rejected, .flowChanged: "Send plan"
         }
     }
 }

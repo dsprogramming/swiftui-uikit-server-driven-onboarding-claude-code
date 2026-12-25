@@ -31,7 +31,7 @@ struct CompletionView: View {
                         .padding(.vertical, Spacing.cardRowsVertical)
                     }
                 }
-                NoteText("Nothing is stored on this device. A new plan starts with empty answers.")
+                NoteText("This is a demo: the plan was not sent anywhere or stored. A new plan starts with empty answers.")
             }
         } footer: {
             PrimaryButton(title: content.button ?? "Plan again", action: onPlanAgain)

@@ -55,7 +55,22 @@ The text from the launch environment replaces the bytes of the file and nothing 
 The fixtures live in `RouteReadyUITests/Fixtures` and are listed in [TESTING.md](TESTING.md#flow-fixtures).
 Release builds do not compile the override, so a launch setting can never change what a courier sees.
 
+## The answers
+
+Send plan on the summary builds one document with every answer; `docs/ANSWERS.md` in the specification has its fields and rules.
+There is no server yet, so the app builds the document, sends it nowhere, and accepts it, and the completion screen says so.
+
+A debug build answers the first plans as the launch environment says, under `ROUTEREADY_PLAN_RESULTS`, and accepts the rest.
+The value is a list separated by commas:
+
+| Result | What the app does |
+|---|---|
+| `failed` | Shows that the plan was not sent, with Try again |
+| `rejected:<step>` | Opens the step with a message |
+| `flow_out_of_date` | Loads the flow again and keeps the answers that fit |
+| `waiting` | Goes on sending, as on a connection that hangs |
+
 ## A flow from a server
 
-A server needs one adapter: a `FlowLoading` that makes the request, injected in `AppComposition`.
+A server needs two adapters, injected in `AppComposition`: a `FlowLoading` that asks for the flow, and a `PlanSending` that sends the answers.
 The built-in flow stays as the fallback, and nothing else in the app changes.

@@ -20,9 +20,10 @@ struct FlowStepDTO: Decodable {
     }
 
     private static func read(id: OnboardingStepID?, fields: FlowFields?) -> Result<FlowStep, SkippedStep.Reason> {
-        guard let id, let fields, let type = try? fields.decode(String.self, forKey: .type) else { return .failure(.malformed) }
+        guard let id, let fields, let name = try? fields.decode(String.self, forKey: .type) else { return .failure(.malformed) }
         do {
             // The type and the format come first: nobody can judge the parameters of something the app does not know.
+            guard let type = StepType(rawValue: name) else { throw SkippedStep.Reason.unsupported }
             let content = try content(type: type, fields: fields)
             _ = try fields.decode(Bool.self, forKey: .required)
             return .success(FlowStep(
@@ -48,14 +49,13 @@ struct FlowStepDTO: Decodable {
         return ChoiceCondition(step: OnboardingStepID(try fields.identifier(.step)), isOneOf: Set(options.map(OptionID.init)))
     }
 
-    private static func content(type: String, fields: FlowFields) throws -> StepContent {
+    private static func content(type: StepType, fields: FlowFields) throws -> StepContent {
         switch type {
-        case "info": .info(try info(fields))
-        case "single_choice": .singleChoice(try singleChoice(try fields.fields(.params)))
-        case "multi_choice": .multiChoice(try multiChoice(try fields.fields(.params)))
-        case "input": .input(try input(try fields.fields(.params)))
-        case "summary": .summary(try summary(try fields.fields(.params)))
-        default: throw SkippedStep.Reason.unsupported
+        case .info: .info(try info(fields))
+        case .singleChoice: .singleChoice(try singleChoice(try fields.fields(.params)))
+        case .multiChoice: .multiChoice(try multiChoice(try fields.fields(.params)))
+        case .input: .input(try input(try fields.fields(.params)))
+        case .summary: .summary(try summary(try fields.fields(.params)))
         }
     }
 

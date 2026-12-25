@@ -12,16 +12,16 @@ Behavior at architectural and product boundaries is.
 
 | Layer | Framework | Where | How it runs | Size |
 |---|---|---|---|---|
-| Domain, data, UI logic, and design tokens | Swift Testing | `LocalPackages/*/Tests`, host | `Scripts/test.sh`, in milliseconds | 94 tests in 17 suites |
-| UIKit navigation adapter | Swift Testing | `AppToolkit/Tests/AppNavigationTests`, behind `#if canImport(UIKit)` | `Scripts/test.sh --uikit`, on a simulator | 7 tests in 1 suite |
-| End-to-end flow | XCUITest (XCTest) | `RouteReadyUITests` | `Scripts/uitest.sh`, on a simulator, a few minutes | 21 scenarios |
+| Domain, data, UI logic, and design tokens | Swift Testing | `LocalPackages/*/Tests`, host | `Scripts/test.sh`, in milliseconds | 109 tests in 19 suites |
+| UIKit navigation adapter | Swift Testing | `AppToolkit/Tests/AppNavigationTests`, behind `#if canImport(UIKit)` | `Scripts/test.sh --uikit`, on a simulator | 8 tests in 1 suite |
+| End-to-end flow | XCUITest (XCTest) | `RouteReadyUITests` | `Scripts/uitest.sh`, on a simulator, a few minutes | 25 scenarios |
 | Architecture and product invariants | Shell | `Scripts/check-invariants.sh` | `--self-test`, then the real tree | 12 invariants |
 | Claude Code hooks | Shell and Python | `Scripts/test-hooks.sh`, `guard-bash.py --self-test` | First step of `Scripts/verify.sh` | 13 checks, 58 guard cases |
 
 `Scripts/verify.sh` runs every layer except the end-to-end suite, which is a release gate because it costs minutes rather than seconds.
 It is also required after any change to a screen, an accessibility identifier, the coordinator, or a configuration fixture.
 The last step of `Scripts/verify.sh` sums the `Test run with N tests in M suites` lines from `Scripts/test.sh --uikit --app` and fails when the total differs from the counts in `README.md`.
-The simulator run executes the three-test navigation-seam suite again, so the sum is 104 tests in 19 suites while the distinct set is 101 tests across 18 suites.
+The simulator run executes the three-test navigation-seam suite again, so the sum is 120 tests in 21 suites while the distinct set is 117 tests across 20 suites.
 
 ## 2. Behavior coverage
 
@@ -42,17 +42,23 @@ A port of the app to another platform implements the same behaviors and adds its
 | B10 | The estimate multiplies the base and the factors of the flow in `Decimal`, and is rounded down once | Flow specification: every plan, among them one where binary fractions would lose a stop | Exact numbers in `testBuildsAPlanFromWelcomeToSummary` (48), `testHoursAboveTheMaximumAreRejectedAndFractionsAccepted` (30), `testTheLimitsOfTheHoursComeFromTheFlow` (20) |
 | B11 | Back, whether the system's or a requested one, rewinds to the visible step and keeps every answer; Start over is such a move to the top | Coordinator: four tests of going back; View models: *An earlier answer is there again* | `testSystemBackKeepsAnEarlierAnswerAvailable`, `testStartingOverKeepsEarlierAnswersForReview` |
 | B12 | A repeated callback, or one from a screen the courier has left, cannot advance or navigate | Coordinator: four stale-work tests; Completion: *the summary it replaced can neither finish nor navigate* | — |
-| B13 | Finishing the summary replaces the whole stack with the completion screen, which states the estimate and offers no way back, and reports the plan to the owner once | Completion: *Finishing the summary replaces the whole stack*, *The root index the router reports for the completion screen does not rewind* | `testFinishingSetupShowsTheCompletedPlan` |
+| B13 | An accepted plan replaces the whole stack with the completion screen, which states the estimate and offers no way back, and reports the plan to the owner once | Completion: *An accepted plan replaces the whole stack*, *The root index the router reports for the completion screen does not rewind* | `testSendingThePlanShowsTheCompletedPlan` |
 | B14 | Planning another week starts at the first step with no answers, once per tap, and not at all after the coordinator stops | Progress through a flow: *Starting again discards every answer*; Completion: three tests | `testPlanningAnotherWeekStartsWithNoAnswers` |
 | B15 | Every screen scrolls instead of compressing, and every option and the action stay within reach, at accessibility text sizes and with a long list from the flow | — | `testEveryStepStaysUsableAtAccessibilityTextSizes`, `testALongListFromTheFlowScrollsUnderAPinnedContinue` |
 | B16 | The summary has a row for every answered step on the path, in the words of the flow, and the unit of the estimate is singular for exactly one | Review of the answers: four tests | — |
-| B17 | The UIKit adapter replaces, pushes, and pops the real stack and reports the index on top | Navigation seam: three tests; UIKit adapter: seven tests on a simulator | Exercised by every scenario |
+| B17 | The UIKit adapter replaces, pushes, and pops the real stack and reports the index on top | Navigation seam: three tests; UIKit adapter: eight tests on a simulator | Exercised by every scenario |
 | B18 | Only a debug build lets the launch environment replace the flow, and the replacement goes through the same rules | Flow repository: *Automation can replace the flow through the environment*; Composition: *A debug build lets automation replace the flow* | Every fixture scenario |
 | B19 | Every screen passes the system accessibility audit: contrast, Dynamic Type, clipped text, element descriptions, traits, and hit regions | — | `testEveryScreenPassesTheAccessibilityAudit`, `testTheRequestToUpdatePassesTheAccessibilityAudit` |
 | B20 | Every colour, text style, icon, and illustration matches the design specification in both appearances, and every text pair keeps a 4.5:1 contrast | Colour tokens: four tests; Typography and sizes: four tests; Icons and illustrations: three tests | Contrast through B19 |
 | B21 | The window decides the arrangement of a screen, whether its picture fits, and whether its buttons stay fixed, and a window that changes size keeps the step and the answers | Screen layout: twelve tests; Screen plan: nine tests | `testTurningTheDeviceKeepsTheStepAndItsAnswer`, on an iPad; on an upright iPhone it proves only that nothing is lost |
 | B22 | A step whose condition is not met is skipped, Back returns to the screen before it, and a changed answer works out the path again | Flow specification: every plan; Progress through a flow: two path tests; Coordinator: *Back after a skipped step returns to the screen before it* | `testANewQuestionAppearsOnlyWhenItsWholeConditionHolds` |
 | B23 | A flow is read as the specification says: every example gives its expected steps, skipped steps, or error, and every plan its path and estimate | Flow specification: five tests over every example; Flow reader: five tests; Progress through a flow: five tests | — |
+| B24 | A plan becomes exactly the document of the specification: the answers on the path in their order, what was skipped, and the estimate shown | Flow specification: *Every plan becomes exactly the document*; Plan senders: *The device accepts a finished plan* | — |
+| B25 | The summary stays while the plan is sent and offers no second press; Back and Start over cancel the sending, and a late answer changes nothing | Sending a plan: *The summary stays while the plan is sent*, *Going back while the plan is sent cancels it*, *A stopped coordinator ignores the answer* | `testGoingBackWhileThePlanIsSentReturnsToTheAnswers` |
+| B26 | A plan that did not arrive leaves the summary with every answer, a message, and Try again; a retry repeats the ID of the plan, and a changed answer or the next week makes a new one | Sending a plan: *Try again repeats the same plan*, *A plan with a changed answer is a new one*, *The next week is a new plan* | `testAPlanThatWasNotSentCanBeSentAgain` |
+| B27 | A rejected answer opens its step with a message, which goes away when the answer changes | Sending a plan: two tests of a rejection | `testARejectedAnswerOpensItsStep` |
+| B28 | After an answer that the flow is out of date, the app loads the current one, keeps the answers that still fit, and opens the first question without one, or the summary | Sending a plan: two tests of a new flow; Progress through a flow: *A newer flow takes the answers that still fit* | `testAnOutdatedFlowIsLoadedAgainWithTheAnswersThatFit` |
+| B29 | Only a debug build lets the launch environment decide the answers to a plan | Plan senders: *Automation answers the first plans*; Composition: *A debug build lets automation answer a plan* | Every scenario of B25 to B28 |
 
 A dash means the behavior is fully decided below the user interface, so an end-to-end scenario would repeat a package test at a hundred times the cost.
 
@@ -63,7 +69,7 @@ Package tests follow [`.claude/skills/swift-testing-style`](../.claude/skills/sw
 The coordinator suites share one harness in `CourierOnboardingTests/UI/CoordinatorTestSupport.swift`:
 
 - `FakeRouter` records every navigation event and reports top indices the way `UINavigationController` does;
-- `GatedFlowProvider` answers a load only when the test says so, which makes load ordering observable;
+- `Gate` answers a load or a sent plan only when the test says so, which makes the order of asynchronous work observable;
 - `ScreenRecorder` records every screen built, with the callbacks the coordinator handed it, so a test can call back from a screen that is no longer on top;
 - `FinishRecorder` records every plan the coordinator reports as finished.
 
@@ -81,7 +87,7 @@ A scenario reads as what a courier does, steps implement that vocabulary against
 
 ```text
 RouteReadyUITests/
-├── Tests/      21 scenarios, no element query
+├── Tests/      25 scenarios, no element query
 ├── Steps/      the courier's vocabulary and the expectations a scenario states
 ├── Pages/      one type per screen
 ├── Base/       ScreenPage, OnboardingUITestCase, BuiltInFlow, ConfigurationFixture
@@ -106,6 +112,8 @@ The scenario places the file's text in the launch environment under `ROUTEREADY_
 The text then travels through the same reader, rules, and fallback as the bundled file, so a fixture can only exercise the app's rules and never bypass them.
 The design and its alternatives are recorded as decision [D17](PLAN.md#d17--configuration-override-for-automation).
 
+The answers to a plan are chosen the same way, under `ROUTEREADY_PLAN_RESULTS`, through the `answerThePlans(with:)` step.
+
 The fixtures are plain flows with no Swift in them, so another client of the same contract can reuse them unchanged.
 
 ### What a scenario asserts
@@ -115,6 +123,7 @@ The fixtures are plain flows with no Swift in them, so another client of the sam
 - A rejected value, then an accepted one on the same step, so a field that ignores input cannot pass as one that validates it.
 - That every screen passes `try app.performAccessibilityAudit()`. The only issue ignored is contrast on a disabled control, which WCAG 1.4.3 exempts; it is dismissed in the issue handler with that reason, not by turning an audit type off.
 - That text cut by the edge of the scrolling content passes too: the audit judges a picture of the screen and misreads half a row, so the scenario scrolls the text into view and audits it whole.
+- That a screen is audited at rest: a button fades after a tap even with animations off, so the scenario waits until two pictures of it in a row are the same.
 - That an audit which gave no verdict runs again, at most three times on one screen: the system stops an audit after 15 seconds, and a stalled app on a slow CI machine can take longer. An issue the audit did find is never retried this way.
 
 ### What keeps the suite fast
@@ -161,7 +170,7 @@ A mutation run, replacing a hook's blocking exit with success, makes the script 
 | `Scripts/verify.sh` | Hooks, invariants, lint, packages, the UIKit adapter, and the app build | Before calling any change done |
 | `Scripts/uitest.sh` | The end-to-end suite on a simulator | Before a release, and after changing a screen, an identifier, the coordinator, or a fixture |
 
-`UITEST_DEVICE` picks the simulator for both simulator commands by name or UDID; [D15](PLAN.md#d15--end-to-end-automation) explains why the scripts resolve a name to a UDID.
+`UITEST_DEVICE`, or `--device` as the first argument, picks the simulator for the simulator commands by name or UDID, so parts of the suite can run side by side on two of them; [D15](PLAN.md#d15--end-to-end-automation) explains why the scripts resolve a name to a UDID.
 
 ### In continuous integration
 
