@@ -1,0 +1,27 @@
+{
+  "why": "None was selected, and the step is still answered.",
+  "flow": "no-options-needed",
+  "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+  "client": { "platform": "ios", "appVersion": "0.1.0" },
+  "answers": {
+    "transport": { "option": "bicycle" },
+    "equipment-bicycle": { "options": [] },
+    "area": { "option": "city_center" },
+    "availability": { "decimal": "20" }
+  },
+  "path": ["welcome", "transport", "equipment-bicycle", "area", "availability", "plan"],
+  "document": {
+    "version": 1,
+    "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+    "flow": { "version": 2, "revision": "example-no-options-needed", "language": "en" },
+    "client": { "platform": "ios", "appVersion": "0.1.0" },
+    "answers": [
+      { "step": "transport", "type": "single_choice", "value": { "option": "bicycle" } },
+      { "step": "equipment-bicycle", "type": "multi_choice", "value": { "options": [] } },
+      { "step": "area", "type": "single_choice", "value": { "option": "city_center" } },
+      { "step": "availability", "type": "input", "value": { "decimal": "20" } }
+    ],
+    "skipped": [],
+    "shown": { "estimate": 48 }
+  }
+}

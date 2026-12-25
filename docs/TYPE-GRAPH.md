@@ -45,6 +45,8 @@ A file owns one primary type unless supporting declarations are private, nested,
 | Capacity | `CapacityConfiguration`, `CapacityInput`, `DeliveryCapacity`, and `CalculateDeliveryCapacityUseCase` calculate a whole-stop estimate |
 | Flow contract | `OnboardingStepID`, `OnboardingStep`, `StepCondition`, `SessionKey`, `StepOutput`, `FlowWarning`, `FlowValidationError`, `ValidatedFlow`, and `OnboardingFlowValidator` define and validate the graph |
 | Runtime state | `OnboardingSession` and `OnboardingFlow` own the answers and the path of the steps the courier reached; `rewind(to:)` keeps answers, `restart()` discards them |
+| Flow version 2 | `FlowDefinition` is a flow that follows every rule, made from `StepDraft`; `FlowStep`, `StepContent`, `ChoiceCondition`, and `Estimate` are its parts, `StepIcon` and `StepPicture` the artwork it can name, `SkippedStep` and `FlowError` what the app could not use |
+| Answers of version 2 | `StepAnswer` and `FlowAnswers` keep answers by step ID; `FlowProgress` owns them and the position on the path |
 | Loading port | `OnboardingDefinition`, `OnboardingDefinitionProviding`, and `LoadOnboardingUseCase` expose a complete definition without transport details |
 
 ## `CourierData`
@@ -56,6 +58,7 @@ A file owns one primary type unless supporting declarations are private, nested,
 | `BundledOnboardingResourceLoader` | Reads processed package resources |
 | `EnvironmentOverrideResourceLoader` | Serves a section from the launch environment when present, for end-to-end automation in debug builds, and owns the variable names |
 | DTOs and mappers | Decode versioned JSON and translate wire IDs into domain values |
+| `FlowReader`, `FlowDocumentDTO`, `FlowStepDTO`, and `FlowField` | Read version 2 of the flow and check its shape; the screens do not use them yet |
 | `OnboardingDefinitionRepository` | Loads both resources concurrently, validates them, and applies atomic fallback |
 | `BuiltInDefinition` | Compiled fallback that cannot fail because a resource is missing |
 

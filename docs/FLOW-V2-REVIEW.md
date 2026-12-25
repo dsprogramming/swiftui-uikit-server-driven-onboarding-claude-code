@@ -1,6 +1,6 @@
 # Flow v2: review and proposal
 
-> **Draft, 2026-12-25.** The decisions are recorded as D24 and D25 in [PLAN.md](PLAN.md); of the plan below, only the routing is implemented.
+> **Draft, 2026-12-25.** The decisions are recorded as D24 and D25 in [PLAN.md](PLAN.md); of the plan below, the routing and the reader of version 2 are implemented.
 > The review was made on commit `b788b3e`, the 0.0.3 release candidate, and nothing in it blocks that release.
 The contract of the answers and the plan for all platforms were added on the same day, after the release.
 The exact contracts now live in the `routeready-spec` repository; where this document differs from it, the specification is right.
@@ -350,7 +350,7 @@ macOS comes before the backend: like iOS, it starts with the adapter that works 
 | **0** | **Decide** who owns the contract, what an unknown required step does, and when the answers are sent: [decided](#8-open-questions) | The answers are recorded as decisions in [PLAN.md](PLAN.md), together with step 2 |
 | **1** | **Specification,** written as a draft in `routeready-spec`: general kinds of steps, texts from the server, the answers, the rules in words, and examples | Every valid example passes, and every broken one fails for its own reason |
 | **2** | **iOS, routing:** the flow remembers the path instead of a position; done | A step skipped by a condition works with Back; the app looks the same as before |
-| **3** | **iOS, flow version 2,** in two pull requests: first the reader with general steps and answers by step ID, then the screens made of them, with the update screen | Every flow in the specification gives the expected result; the built-in flow looks as before, except for the texts named [above](#what-it-costs) |
+| **3** | **iOS, flow version 2,** in two pull requests: first the reader with general steps and answers by step ID, then the screens made of them, with the update screen; the first is done | Every flow in the specification gives the expected result; the built-in flow looks as before, except for the texts named [above](#what-it-costs) |
 | **4** | **iOS, answers:** Send plan, the port, the adapter on the device, and the failure states | Every plan in the specification gives exactly its JSON |
 | **5** | **iOS, release:** the whole suite, and a check by hand on iPhone, iPhone Duo, and iPad (TD7) | The release is published, the specification gets its first tag, and the local rule against agent commits is back (TD9) |
 | **6** | **macOS** on the shared C++ core: flow version 2, the answers, and Send plan with the adapter on the device | The core passes the same examples |

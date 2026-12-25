@@ -210,7 +210,7 @@ A required step the app does not know stops the flow with a request to update; a
 The answers are sent once, after the courier presses Send plan on the summary.
 Everything is in English for now, and progress is not saved.
 
-This is decided and not implemented yet: until then D5 to D9 describe the app as it is.
+The app can read such a flow, and the screens do not use it yet: until then D5 to D9 describe the app as it is.
 The order of work is in [FLOW-V2-REVIEW.md](FLOW-V2-REVIEW.md#7-plan).
 
 Rejected alternatives: a request for every step would make each screen wait for the network, and is worth it only when the server has to decide the next step from data the app does not have; nested conditions would need an editor and a debugger of their own.

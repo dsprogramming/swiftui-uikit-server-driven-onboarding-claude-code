@@ -6,6 +6,10 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ## [Unreleased]
 
+### Added
+
+- The app can read version 2 of the flow, in which the server gives the questions, the texts, and the conditions; every example of `routeready-spec` is a test, and the screens follow in the next change.
+
 ### Changed
 
 - The flow remembers the steps the courier reached instead of one position, so a step skipped by a condition works with Back; the bundled flow has no such step yet, and decisions D24 and D25 record why.

@@ -15,7 +15,7 @@
 [![iOS](https://img.shields.io/badge/iOS-18%2B-lightgrey?logo=apple&logoColor=white)](https://developer.apple.com/ios/)
 [![UI](https://img.shields.io/badge/UI-SwiftUI%20%2B%20UIKit%20navigation-1575F9)](#-architecture)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-agent%20config%20in%20git-D97757)](#-ai-assisted-development-infrastructure)
-[![Tests](https://img.shields.io/badge/Swift%20Testing-111%20tests-green)](#tests-where-the-risk-is)
+[![Tests](https://img.shields.io/badge/Swift%20Testing-124%20tests-green)](#tests-where-the-risk-is)
 [![Invariants](https://img.shields.io/badge/invariants-12%20self--tested-success)](#executable-architecture-rules)
 [![Decisions](https://img.shields.io/badge/recorded%20decisions-23-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Config contract](https://img.shields.io/badge/config%20contract-v1-blue)](docs/CONFIGURATION.md)
@@ -136,10 +136,10 @@ It is defence in depth for a cooperative agent, as decision [D18](docs/PLAN.md#d
 
 ### Tests where the risk is
 
-**111 tests in 21 suites** are reported by `Scripts/verify.sh`, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
-The simulator run repeats the three-test navigation-seam suite, so the distinct set is 108 tests across 20 suites.
+**124 tests in 24 suites** are reported by `Scripts/verify.sh`, written with [Swift Testing](https://developer.apple.com/xcode/swift-testing/) — no BDD layer and no empty `Given`/`When`/`Then` wrappers.
+The simulator run repeats the three-test navigation-seam suite, so the distinct set is 121 tests across 23 suites.
 
-The packages also declare macOS, so **102 of the 108 distinct tests run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, the navigation seam, and the design tokens.
+The packages also declare macOS, so **115 of the 121 distinct tests run on the host** through `swift test` in milliseconds and need no simulator: the domain, the configuration mapping, the coordinator, the navigation seam, and the design tokens.
 
 The remaining **six are UIKit adapter tests** that run on a simulator through `Scripts/test.sh --uikit`, because `UIKitNavigationRouter` and its navigation observer exist only where UIKit does and compile away on the host.
 Testing the seam with a fake proves the protocol; it cannot prove that the adapter installs its delegate, holds it against a weak reference, or reports the index of the screen now on top.
@@ -254,7 +254,7 @@ Finishing the plan leads to a completion screen that restates the estimate, and 
 | Screen layout | SwiftUI |
 | Navigation | UIKit, `UINavigationController` with hosted SwiftUI screens |
 | Composition | Manual dependency injection; no service locator, no DI framework |
-| Packages | 3 local SwiftPM packages, 6 production targets, 85 production Swift files |
+| Packages | 4 local SwiftPM packages, 6 production targets, 138 production Swift files |
 | Quantities | `Decimal` for domain quantities and coefficients, rounded down once at the end |
 | Unit tests | Swift Testing |
 | UI automation | XCTest, in `RouteReadyUITests` only |
@@ -386,7 +386,7 @@ Every claim above is proved by one of these.
 |---|---|
 | [Work blocks](docs/PLAN.md#4-work-blocks) | 8 of 8 implemented |
 | [Review backlog](docs/REVIEW-TODO.md) | 25 of 25 findings closed |
-| Tests | 111 tests in 21 suites, plus 18 end-to-end scenarios; all passing |
+| Tests | 124 tests in 24 suites, plus 18 end-to-end scenarios; all passing |
 | Hooks | 3, each proved by `Scripts/test-hooks.sh` |
 | Invariants | 12, each proved detectable by `--self-test` |
 | [Deferred work](docs/PLAN.md#5-deferred-work) | 8 items open, each with a recorded revisit trigger |

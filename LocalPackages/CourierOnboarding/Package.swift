@@ -30,7 +30,8 @@ let package = Package(
         ),
         .testTarget(
             name: "CourierOnboardingTests",
-            dependencies: ["CourierDomain", "CourierData", "CourierUI"]
+            dependencies: ["CourierDomain", "CourierData", "CourierUI"],
+            resources: [.copy("Specification")]
         )
     ]
 )

@@ -1,0 +1,31 @@
+{
+  "why": "7.50 is written as 7.5: 2.4 x 7.5 x 1.05 x 0.9 is 17.01.",
+  "flow": "full",
+  "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+  "client": { "platform": "ios", "appVersion": "0.1.0" },
+  "answers": {
+    "transport": { "option": "scooter" },
+    "equipment-scooter": { "options": ["insulated_delivery_bag", "phone_mount", "protective_helmet"] },
+    "area": { "option": "residential" },
+    "availability": { "decimal": "7.50" }
+  },
+  "path": ["welcome", "transport", "equipment-scooter", "area", "availability", "plan"],
+  "document": {
+    "version": 1,
+    "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+    "flow": { "version": 2, "revision": "example-full", "language": "en" },
+    "client": { "platform": "ios", "appVersion": "0.1.0" },
+    "answers": [
+      { "step": "transport", "type": "single_choice", "value": { "option": "scooter" } },
+      {
+        "step": "equipment-scooter",
+        "type": "multi_choice",
+        "value": { "options": ["insulated_delivery_bag", "phone_mount", "protective_helmet"] }
+      },
+      { "step": "area", "type": "single_choice", "value": { "option": "residential" } },
+      { "step": "availability", "type": "input", "value": { "decimal": "7.5" } }
+    ],
+    "skipped": [],
+    "shown": { "estimate": 17 }
+  }
+}

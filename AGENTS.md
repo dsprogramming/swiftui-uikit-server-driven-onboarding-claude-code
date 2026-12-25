@@ -89,6 +89,7 @@ They need macOS with Xcode; `Scripts/lint.sh` and `Scripts/verify.sh` also need 
 | `Scripts/test-hooks.sh` | Prove every Claude Code hook in `.claude/hooks/` blocks and passes what it should |
 | `Scripts/verify.sh` | Hook self-test, guard self-test, invariants, lint, package tests, UIKit adapter tests, and iOS build |
 | `Scripts/uitest.sh` | End-to-end suite on a simulator; a release gate, and required after changing a screen, an identifier, the coordinator, or a fixture |
+| `Scripts/update-specification.sh` | Copy the examples of a `routeready-spec` checkout into the package tests; the copies are not edited by hand |
 
 `.github/workflows/ci.yml` runs `Scripts/verify.sh` and then `Scripts/uitest.sh` on GitHub for every push to `main` and every pull request, and publishes a release for a version tag only after both pass.
 

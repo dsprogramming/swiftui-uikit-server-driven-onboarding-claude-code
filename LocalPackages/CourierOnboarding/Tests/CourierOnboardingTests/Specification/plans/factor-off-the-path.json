@@ -1,0 +1,30 @@
+{
+  "why": "The stored area is neither sent nor used: 2.4 x 20 x 0.85 is 40.8.",
+  "flow": "conditional-factor",
+  "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+  "client": { "platform": "ios", "appVersion": "0.1.0" },
+  "answers": {
+    "transport": { "option": "bicycle" },
+    "equipment-bicycle": { "options": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] },
+    "area": { "option": "city_center" },
+    "availability": { "decimal": "20" }
+  },
+  "path": ["welcome", "transport", "equipment-bicycle", "availability", "plan"],
+  "document": {
+    "version": 1,
+    "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+    "flow": { "version": 2, "revision": "example-conditional-factor", "language": "en" },
+    "client": { "platform": "ios", "appVersion": "0.1.0" },
+    "answers": [
+      { "step": "transport", "type": "single_choice", "value": { "option": "bicycle" } },
+      {
+        "step": "equipment-bicycle",
+        "type": "multi_choice",
+        "value": { "options": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] }
+      },
+      { "step": "availability", "type": "input", "value": { "decimal": "20" } }
+    ],
+    "skipped": [],
+    "shown": { "estimate": 40 }
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "why": "Every named option is offered, not only one of them.",
+  "publishable": false,
+  "read": { "error": "update_required", "step": "equipment-car", "reason": "malformed" },
+  "document": {
+    "version": 2,
+    "revision": "example-condition-with-one-missing-option",
+    "language": "en",
+    "steps": [
+      {
+        "id": "welcome",
+        "type": "info",
+        "required": true,
+        "title": "Plan your delivery week",
+        "text": "Choose how and where you want to work. You can adjust the plan before finishing.",
+        "picture": "welcome",
+        "params": {
+          "points": [
+            { "title": "A setup driven by a versioned configuration", "icon": "sliders" },
+            { "title": "No account or personal details required", "icon": "privacy" },
+            { "title": "A practical weekly capacity estimate", "icon": "map" }
+          ],
+          "button": "Build my plan"
+        }
+      },
+      {
+        "id": "transport",
+        "type": "single_choice",
+        "required": true,
+        "title": "Choose your transport",
+        "text": "Select the option you expect to use for most deliveries.",
+        "picture": "parcel",
+        "params": {
+          "label": "Transport",
+          "options": [
+            { "id": "bicycle", "title": "Bicycle", "icon": "bicycle" },
+            { "id": "scooter", "title": "Scooter", "icon": "scooter" },
+            { "id": "car", "title": "Car", "icon": "car" }
+          ]
+        }
+      },
+      {
+        "id": "equipment-bicycle",
+        "type": "multi_choice",
+        "required": true,
+        "when": [{ "step": "transport", "isOneOf": ["bicycle"] }],
+        "title": "Check your equipment",
+        "text": "Confirm the essentials for your bicycle setup.",
+        "picture": "parcel",
+        "params": {
+          "label": "Equipment",
+          "icon": "bag",
+          "options": [
+            { "id": "insulated_delivery_bag", "title": "Insulated delivery bag", "icon": "bag" },
+            { "id": "phone_mount", "title": "Secure phone mount", "icon": "phone" },
+            { "id": "protective_helmet", "title": "Protective helmet", "icon": "helmet" },
+            { "id": "reflective_gear", "title": "Reflective gear", "icon": "vest" }
+          ],
+          "minimumSelected": 4,
+          "changeButton": "Change transport"
+        }
+      },
+      {
+        "id": "equipment-scooter",
+        "type": "multi_choice",
+        "required": true,
+        "when": [{ "step": "transport", "isOneOf": ["scooter"] }],
+        "title": "Check your equipment",
+        "text": "Confirm the essentials for your scooter setup.",
+        "picture": "parcel",
+        "params": {
+          "label": "Equipment",
+          "icon": "bag",
+          "options": [
+            { "id": "insulated_delivery_bag", "title": "Insulated delivery bag", "icon": "bag" },
+            { "id": "phone_mount", "title": "Secure phone mount", "icon": "phone" },
+            { "id": "protective_helmet", "title": "Protective helmet", "icon": "helmet" }
+          ],
+          "minimumSelected": 3,
+          "changeButton": "Change transport"
+        }
+      },
+      {
+        "id": "equipment-car",
+        "type": "multi_choice",
+        "required": true,
+        "when": [{ "step": "transport", "isOneOf": ["car", "train"] }],
+        "title": "Check your equipment",
+        "text": "Confirm the essentials for your car setup.",
+        "picture": "parcel",
+        "params": {
+          "label": "Equipment",
+          "icon": "bag",
+          "options": [
+            { "id": "insulated_delivery_bag", "title": "Insulated delivery bag", "icon": "bag" },
+            { "id": "phone_mount", "title": "Secure phone mount", "icon": "phone" },
+            { "id": "vehicle_documents", "title": "Vehicle documents", "icon": "document" }
+          ],
+          "minimumSelected": 3,
+          "changeButton": "Change transport"
+        }
+      },
+      {
+        "id": "area",
+        "type": "single_choice",
+        "required": true,
+        "title": "Choose a service area",
+        "text": "Pick the environment where you would prefer to receive delivery offers.",
+        "picture": "town",
+        "params": {
+          "label": "Area",
+          "options": [
+            { "id": "city_center", "title": "City center", "icon": "city" },
+            { "id": "residential", "title": "Residential neighborhoods", "icon": "house" },
+            { "id": "mixed", "title": "A mix of both", "icon": "mix" }
+          ]
+        }
+      },
+      {
+        "id": "availability",
+        "type": "input",
+        "required": true,
+        "title": "Set your weekly availability",
+        "text": "Use the time you expect to be actively accepting and completing deliveries.",
+        "picture": "clock",
+        "params": {
+          "label": "Availability",
+          "icon": "clock",
+          "format": "decimal",
+          "field": "Hours per week",
+          "placeholder": "For example, 20",
+          "unit": "hours / week",
+          "minimum": "5",
+          "maximum": "60",
+          "decimals": 2
+        }
+      },
+      {
+        "id": "plan",
+        "type": "summary",
+        "required": true,
+        "title": "Your delivery plan",
+        "text": "A simple operating estimate based on the choices in this setup.",
+        "picture": "parcel",
+        "params": {
+          "estimate": {
+            "caption": "Estimated weekly capacity",
+            "unit": { "one": "stop", "other": "stops" },
+            "base": "2.4",
+            "factors": [
+              { "step": "availability" },
+              { "step": "transport", "by": { "bicycle": "0.85", "scooter": "1.05", "car": "1.15" } },
+              { "step": "area", "by": { "city_center": "1.2", "residential": "0.9", "mixed": "1.0" } }
+            ]
+          },
+          "note": "This planning estimate is not a guarantee. Actual capacity varies with demand, distance, traffic, and pickup times.",
+          "completion": {
+            "title": "You're ready to deliver",
+            "text": "Your setup is complete. Use this plan as a starting point for the week ahead.",
+            "picture": "ready",
+            "button": "Plan another week"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,5 +1,8 @@
 # Configuration
 
+This page describes version 1, which the app runs on today.
+Version 2 is described in the `routeready-spec` repository, and the app can already read it: `FlowReader` is proved by every example of that specification, but the screens do not use it yet (decision [D25](PLAN.md#d25--the-server-describes-the-flow-and-the-answers-go-back-once)).
+
 The app currently loads two bundled JSON resources for local development. A production source should deliver both sections in one revisioned response so flow and configuration are updated atomically.
 
 ## Flow resource

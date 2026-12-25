@@ -1,0 +1,20 @@
+{
+  "why": "Without an estimate nothing was shown.",
+  "flow": "another-product",
+  "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+  "client": { "platform": "ios", "appVersion": "0.1.0" },
+  "answers": { "genre": { "option": "science" }, "rules": { "options": ["on_time", "kind"] } },
+  "path": ["genre", "rules", "done"],
+  "document": {
+    "version": 1,
+    "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+    "flow": { "version": 2, "revision": "example-another-product", "language": "en" },
+    "client": { "platform": "ios", "appVersion": "0.1.0" },
+    "answers": [
+      { "step": "genre", "type": "single_choice", "value": { "option": "science" } },
+      { "step": "rules", "type": "multi_choice", "value": { "options": ["on_time", "kind"] } }
+    ],
+    "skipped": [],
+    "shown": {}
+  }
+}
