@@ -1,0 +1,43 @@
+{
+  "why": "Nothing in the contract is about couriers: this flow signs people up for a reading club and has no estimate.",
+  "publishable": true,
+  "read": { "steps": ["genre", "rules", "done"], "skipped": [] },
+  "document": {
+    "version": 2,
+    "revision": "example-another-product",
+    "language": "en",
+    "steps": [
+      {
+        "id": "genre",
+        "type": "single_choice",
+        "required": true,
+        "title": "What do you like to read?",
+        "params": {
+          "label": "Genre",
+          "options": [{ "id": "novels", "title": "Novels" }, { "id": "science", "title": "Science" }]
+        }
+      },
+      {
+        "id": "rules",
+        "type": "multi_choice",
+        "required": true,
+        "title": "Two rules",
+        "params": {
+          "label": "Rules",
+          "minimumSelected": 2,
+          "options": [
+            { "id": "on_time", "title": "I return books on time" },
+            { "id": "kind", "title": "I am kind to other readers" }
+          ]
+        }
+      },
+      {
+        "id": "done",
+        "type": "summary",
+        "required": true,
+        "title": "Your membership",
+        "params": { "completion": { "title": "Welcome to the club" } }
+      }
+    ]
+  }
+}

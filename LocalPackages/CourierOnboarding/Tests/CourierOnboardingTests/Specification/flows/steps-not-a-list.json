@@ -1,0 +1,6 @@
+{
+  "why": "The document has no usable steps.",
+  "publishable": false,
+  "read": { "error": "malformed" },
+  "document": { "version": 2, "revision": "example-steps-not-a-list", "language": "en", "steps": {} }
+}

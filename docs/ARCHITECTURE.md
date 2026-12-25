@@ -60,6 +60,18 @@ The domain does not depend on SwiftUI, UIKit, configuration files, or applicatio
 
 Atomic replacement prevents a valid flow from being paired with invalid or unrelated coefficients.
 
+## Flow version 2
+
+The reader of version 2 stands next to the current one until the screens move to it.
+
+1. `FlowReader` in `CourierData` checks the shape of the document, field by field, and turns every step into a `StepDraft`: a step, or the reason the app cannot show it.
+2. `FlowDefinition` in `CourierDomain` checks the rules between the steps, leaves out optional steps that cannot be shown, and stops at the first required one.
+   There is no other way to create it, so a flow that exists follows the contract.
+3. `FlowProgress` holds the answers by step ID and a position on the path.
+   The path is worked out from the answers in `FlowDefinition.path(for:)`, and no answer is ever cleared.
+
+The tests read a copy of the examples of `routeready-spec`, made by `Scripts/update-specification.sh`, which also records the commit it came from.
+
 ## Navigation and stale work
 
 `OnboardingCoordinator` owns the current flow, session answers, and navigation progress. Each asynchronous load and built screen receives a local identity. Only the active identity may replace the loading state or advance the flow. This protects against late cancellation, repeated actions, and callbacks from screens that are no longer visible.

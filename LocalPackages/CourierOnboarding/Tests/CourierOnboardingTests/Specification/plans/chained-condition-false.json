@@ -1,0 +1,33 @@
+{
+  "why": "Answers from an earlier car are still stored, but a condition looks only at steps on the path.",
+  "flow": "chained-conditions",
+  "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+  "client": { "platform": "ios", "appVersion": "0.1.0" },
+  "answers": {
+    "transport": { "option": "bicycle" },
+    "equipment-bicycle": { "options": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] },
+    "area": { "option": "city_center" },
+    "availability": { "decimal": "20" },
+    "backup-area": { "option": "residential" },
+    "season-hours": { "decimal": "5" }
+  },
+  "path": ["welcome", "transport", "equipment-bicycle", "area", "availability", "plan"],
+  "document": {
+    "version": 1,
+    "submissionId": "8f6c1c0e-5a0b-4a53-9b1e-0d3a3c0f7b11",
+    "flow": { "version": 2, "revision": "example-chained-conditions", "language": "en" },
+    "client": { "platform": "ios", "appVersion": "0.1.0" },
+    "answers": [
+      { "step": "transport", "type": "single_choice", "value": { "option": "bicycle" } },
+      {
+        "step": "equipment-bicycle",
+        "type": "multi_choice",
+        "value": { "options": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"] }
+      },
+      { "step": "area", "type": "single_choice", "value": { "option": "city_center" } },
+      { "step": "availability", "type": "input", "value": { "decimal": "20" } }
+    ],
+    "skipped": [],
+    "shown": { "estimate": 48 }
+  }
+}
