@@ -12,16 +12,16 @@ Behavior at architectural and product boundaries is.
 
 | Layer | Framework | Where | How it runs | Size |
 |---|---|---|---|---|
-| Domain, data, UI logic, and design tokens | Swift Testing | `LocalPackages/*/Tests`, host | `Scripts/test.sh`, in milliseconds | 115 tests in 22 suites |
-| UIKit navigation adapter | Swift Testing | `AppToolkit/Tests/AppNavigationTests`, behind `#if canImport(UIKit)` | `Scripts/test.sh --uikit`, on a simulator | 6 tests in 1 suite |
-| End-to-end flow | XCUITest (XCTest) | `RouteReadyUITests` | `Scripts/uitest.sh`, on a simulator, a few minutes | 18 scenarios |
+| Domain, data, UI logic, and design tokens | Swift Testing | `LocalPackages/*/Tests`, host | `Scripts/test.sh`, in milliseconds | 94 tests in 17 suites |
+| UIKit navigation adapter | Swift Testing | `AppToolkit/Tests/AppNavigationTests`, behind `#if canImport(UIKit)` | `Scripts/test.sh --uikit`, on a simulator | 7 tests in 1 suite |
+| End-to-end flow | XCUITest (XCTest) | `RouteReadyUITests` | `Scripts/uitest.sh`, on a simulator, a few minutes | 21 scenarios |
 | Architecture and product invariants | Shell | `Scripts/check-invariants.sh` | `--self-test`, then the real tree | 12 invariants |
 | Claude Code hooks | Shell and Python | `Scripts/test-hooks.sh`, `guard-bash.py --self-test` | First step of `Scripts/verify.sh` | 13 checks, 58 guard cases |
 
 `Scripts/verify.sh` runs every layer except the end-to-end suite, which is a release gate because it costs minutes rather than seconds.
 It is also required after any change to a screen, an accessibility identifier, the coordinator, or a configuration fixture.
 The last step of `Scripts/verify.sh` sums the `Test run with N tests in M suites` lines from `Scripts/test.sh --uikit --app` and fails when the total differs from the counts in `README.md`.
-The simulator run executes the three-test navigation-seam suite again, so the sum is 124 tests in 24 suites while the distinct set is 121 tests across 23 suites.
+The simulator run executes the three-test navigation-seam suite again, so the sum is 104 tests in 19 suites while the distinct set is 101 tests across 18 suites.
 
 ## 2. Behavior coverage
 
@@ -30,29 +30,29 @@ A port of the app to another platform implements the same behaviors and adds its
 
 | ID | Behavior | Package tests | End-to-end scenarios |
 |---|---|---|---|
-| B1 | A loading screen shows at once; the loaded flow then starts at Welcome | Coordinator: *A completed load replaces the loading screen*; Configuration loading: *The bundled resources produce the courier planning flow*; Composition: *The real bundled graph loads* | Every scenario starts here |
-| B2 | Configuration may reorder the middle steps | Flow: *The configured middle steps can be reordered*; Environment override: *An overridden flow reaches the courier in its own order* | `testAConfigurationCanReorderTheMiddleSteps` |
-| B3 | A flow that breaks the contract is rejected: Welcome first, summary last, equipment after transport, one step of every kind, unique IDs | Flow: seven rejection tests | Covered through B4 |
-| B4 | Any loading, decoding, mapping, or validation failure replaces both sections with the built-in definition | Configuration loading: *Unreadable configuration falls back atomically*; Flow mapping: two unsupported-version tests; Wire mapping: two fallback tests; Environment override: *A malformed override falls back* | `testAnUnsupportedFlowDiscardsTheWholeConfiguration` |
-| B5 | Unknown options are ignored, a selection step left with none is dropped with a warning, and an unknown equipment item fails mapping | Flow mapping: three tests; Wire mapping: three tests | — |
-| B6 | A choice step offers Continue only once something is selected | View models: *A choice must be selected before continuing* | `testAChoiceStepWithholdsContinueUntilSomethingIsSelected`, `testServiceAreaWithholdsContinueUntilSomethingIsSelected` |
-| B7 | Every equipment item configured for the transport must be confirmed | View models: *Equipment readiness completes only after every requirement is confirmed*; Product configuration: three equipment tests | `testEquipmentWithholdsContinueUntilEveryItemIsConfirmed` |
-| B8 | Changing transport clears equipment readiness | Flow: *Changing transport after going back clears incompatible equipment readiness* | `testChangingTransportClearsEquipmentReadiness` |
-| B9 | Weekly hours accept a point or a comma and must fall within the configured bounds | Weekly-hours parsing: three tests; View models: *Invalid weekly hours stay on the screen*; Product configuration: two bounds tests | `testWeeklyHoursBelowTheMinimumKeepTheCourierOnTheStep`, `testWeeklyHoursAboveTheMaximumAreRejectedAndFractionsAccepted`, `testConfiguredHourBoundsApplyToTheWeeklyHoursStep` |
-| B10 | The estimate is hours × base stops per hour × transport × area, in `Decimal`, rounded down once | Delivery capacity: three tests | Exact numbers in `testBuildsAPlanFromWelcomeToSummary` (48), `testWeeklyHoursAboveTheMaximumAreRejectedAndFractionsAccepted` (30), `testConfiguredHourBoundsApplyToTheWeeklyHoursStep` (20) |
-| B11 | Back, whether the system's or a requested one, rewinds to the visible step and keeps every answer; Start over is such a move to the top | Coordinator: three rewind tests; Flow: *Rewinding keeps every answer* | `testSystemBackKeepsAnEarlierAnswerAvailable`, `testStartingOverKeepsEarlierAnswersForReview` |
-| B12 | A repeated callback, or one from a screen the courier has left, cannot advance or navigate | Coordinator: five stale-work tests; Completion: *the summary it replaced can neither finish nor navigate* | — |
-| B13 | Finishing the summary replaces the whole stack with the completion screen, which states the estimate and offers no way back, and reports the session to the owner once | Completion: *Finishing the summary replaces the whole stack*, *The root index the router reports for the completion screen does not rewind* | `testFinishingSetupShowsTheCompletedPlan` |
-| B14 | Planning another week starts at Welcome with no answers, once per tap, and not at all after the coordinator stops | Flow: *Restarting returns to the first step and discards every answer*; Completion: three tests | `testPlanningAnotherWeekStartsWithNoAnswers` |
-| B15 | Every screen scrolls instead of compressing, and every option and the action stay within reach, at accessibility text sizes and with a long list from the configuration | — | `testEveryStepStaysUsableAtAccessibilityTextSizes`, `testALongListFromTheConfigurationScrollsUnderAPinnedContinue` |
-| B16 | Counted copy uses the singular for exactly one | Counted summary copy: parameterized test | — |
-| B17 | The UIKit adapter replaces, pushes, and pops the real stack and reports the index on top | Navigation seam: three tests; UIKit adapter: six tests on a simulator | Exercised by every scenario |
-| B18 | Only a debug build lets the launch environment replace a configuration section, and the replacement goes through the same validation | Environment override: four tests; Composition: *A debug build lets automation replace a configuration section* | Every fixture scenario |
-| B19 | Every screen passes the system accessibility audit: contrast, Dynamic Type, clipped text, element descriptions, traits, and hit regions | — | `testEveryScreenPassesTheAccessibilityAudit` |
+| B1 | A loading screen shows at once, and the loaded flow then starts at its first step | Coordinator: *A completed load replaces the loading screen*; Flow repository: *The flow that ships with the app is complete*; Composition: *The real bundled graph loads* | Every scenario starts here |
+| B2 | The flow decides the questions, the texts, and the order, and the app adds no rule about a particular one | Flow specification: every example, among them a new question, another product, and another order | `testAServerCanReorderTheSteps`, `testANewQuestionAppearsOnlyWhenItsWholeConditionHolds` |
+| B3 | A flow has unique IDs, one summary at the end, and references only to earlier steps; an optional step the app cannot show is left out, and a required one asks for an update with Try again | Flow specification: every example; Flow repository: two tests; Coordinator: *A flow that needs a newer app shows the request to update* | `testARequiredStepTheAppDoesNotKnowAsksForAnUpdate` |
+| B4 | A flow of another version, or one that cannot be loaded or read, is replaced by the built-in one | Flow repository: *A flow the app cannot read is replaced*, *A source that fails is replaced* | `testAnUnsupportedFlowIsReplacedByTheBuiltInOne` |
+| B5 | An unknown picture or icon never stops a step: one column shows nothing, a wide window a general scene, and a row a general icon | Flow specification: three examples; Flow reader: *A picture and an icon the app does not have are absent*; Artwork a flow can name: two tests | — |
+| B6 | A choice of one offers Continue only once something is selected | View models: *A choice of one needs a selection* | `testAChoiceStepWithholdsContinueUntilSomethingIsSelected`, `testServiceAreaWithholdsContinueUntilSomethingIsSelected` |
+| B7 | A choice of several offers Continue once the number of options the flow asks for is selected, which can be none | View models: *A choice of several continues only with enough options*, *A choice of several that needs none may stay empty* | `testEquipmentWithholdsContinueUntilEveryItemIsConfirmed` |
+| B8 | Every transport has equipment of its own, and what was confirmed for one is there again after changing to another and back; Change transport returns to the transport whatever is between | Coordinator: *Changing an earlier choice returns past the screens between*, *The equipment confirmed for a transport is there again* | `testEveryTransportKeepsTheEquipmentConfirmedForIt`, `testANewQuestionAppearsOnlyWhenItsWholeConditionHolds` |
+| B9 | A typed number accepts a point or a comma, and must follow the limits and the precision of its step | Typed numbers: six tests; View models: *A wrong number stays on the screen* | `testHoursBelowTheMinimumKeepTheCourierOnTheStep`, `testHoursAboveTheMaximumAreRejectedAndFractionsAccepted`, `testTheLimitsOfTheHoursComeFromTheFlow` |
+| B10 | The estimate multiplies the base and the factors of the flow in `Decimal`, and is rounded down once | Flow specification: every plan, among them one where binary fractions would lose a stop | Exact numbers in `testBuildsAPlanFromWelcomeToSummary` (48), `testHoursAboveTheMaximumAreRejectedAndFractionsAccepted` (30), `testTheLimitsOfTheHoursComeFromTheFlow` (20) |
+| B11 | Back, whether the system's or a requested one, rewinds to the visible step and keeps every answer; Start over is such a move to the top | Coordinator: four tests of going back; View models: *An earlier answer is there again* | `testSystemBackKeepsAnEarlierAnswerAvailable`, `testStartingOverKeepsEarlierAnswersForReview` |
+| B12 | A repeated callback, or one from a screen the courier has left, cannot advance or navigate | Coordinator: four stale-work tests; Completion: *the summary it replaced can neither finish nor navigate* | — |
+| B13 | Finishing the summary replaces the whole stack with the completion screen, which states the estimate and offers no way back, and reports the plan to the owner once | Completion: *Finishing the summary replaces the whole stack*, *The root index the router reports for the completion screen does not rewind* | `testFinishingSetupShowsTheCompletedPlan` |
+| B14 | Planning another week starts at the first step with no answers, once per tap, and not at all after the coordinator stops | Progress through a flow: *Starting again discards every answer*; Completion: three tests | `testPlanningAnotherWeekStartsWithNoAnswers` |
+| B15 | Every screen scrolls instead of compressing, and every option and the action stay within reach, at accessibility text sizes and with a long list from the flow | — | `testEveryStepStaysUsableAtAccessibilityTextSizes`, `testALongListFromTheFlowScrollsUnderAPinnedContinue` |
+| B16 | The summary has a row for every answered step on the path, in the words of the flow, and the unit of the estimate is singular for exactly one | Review of the answers: four tests | — |
+| B17 | The UIKit adapter replaces, pushes, and pops the real stack and reports the index on top | Navigation seam: three tests; UIKit adapter: seven tests on a simulator | Exercised by every scenario |
+| B18 | Only a debug build lets the launch environment replace the flow, and the replacement goes through the same rules | Flow repository: *Automation can replace the flow through the environment*; Composition: *A debug build lets automation replace the flow* | Every fixture scenario |
+| B19 | Every screen passes the system accessibility audit: contrast, Dynamic Type, clipped text, element descriptions, traits, and hit regions | — | `testEveryScreenPassesTheAccessibilityAudit`, `testTheRequestToUpdatePassesTheAccessibilityAudit` |
 | B20 | Every colour, text style, icon, and illustration matches the design specification in both appearances, and every text pair keeps a 4.5:1 contrast | Colour tokens: four tests; Typography and sizes: four tests; Icons and illustrations: three tests | Contrast through B19 |
 | B21 | The window decides the arrangement of a screen, whether its picture fits, and whether its buttons stay fixed, and a window that changes size keeps the step and the answers | Screen layout: twelve tests; Screen plan: nine tests | `testTurningTheDeviceKeepsTheStepAndItsAnswer`, on an iPad; on an upright iPhone it proves only that nothing is lost |
-| B22 | A step whose condition is not met is skipped, Back returns to the screen before it, and a changed answer works out the path again | Flow: four path tests, *A step cannot need the answer of a conditional one*; Coordinator: *Back after a skipped step returns to the screen before it* | — |
-| B23 | A flow of version 2 is read as the specification says: every example gives its expected steps, skipped steps, or error, and every plan its path and estimate; not on the screens yet | Flow specification: four tests over every example; Flow reader: five tests; Progress through a flow: four tests | — |
+| B22 | A step whose condition is not met is skipped, Back returns to the screen before it, and a changed answer works out the path again | Flow specification: every plan; Progress through a flow: two path tests; Coordinator: *Back after a skipped step returns to the screen before it* | `testANewQuestionAppearsOnlyWhenItsWholeConditionHolds` |
+| B23 | A flow is read as the specification says: every example gives its expected steps, skipped steps, or error, and every plan its path and estimate | Flow specification: five tests over every example; Flow reader: five tests; Progress through a flow: five tests | — |
 
 A dash means the behavior is fully decided below the user interface, so an end-to-end scenario would repeat a package test at a hundred times the cost.
 
@@ -63,9 +63,9 @@ Package tests follow [`.claude/skills/swift-testing-style`](../.claude/skills/sw
 The coordinator suites share one harness in `CourierOnboardingTests/UI/CoordinatorTestSupport.swift`:
 
 - `FakeRouter` records every navigation event and reports top indices the way `UINavigationController` does;
-- `GatedDefinitionProvider` answers a load only when the test says so, which makes load ordering observable;
-- `ScreenFactory` records every screen built, with the callbacks the coordinator handed it, so a test can call back from a screen that is no longer on top;
-- `FinishRecorder` records every session the coordinator reports as finished.
+- `GatedFlowProvider` answers a load only when the test says so, which makes load ordering observable;
+- `ScreenRecorder` records every screen built, with the callbacks the coordinator handed it, so a test can call back from a screen that is no longer on top;
+- `FinishRecorder` records every plan the coordinator reports as finished.
 
 `SpecificationTests` reads the examples of `routeready-spec` from `CourierOnboardingTests/Specification`, one test case for each file.
 They are a copy: do not edit them here, change the specification and run `Scripts/update-specification.sh`.
@@ -81,30 +81,32 @@ A scenario reads as what a courier does, steps implement that vocabulary against
 
 ```text
 RouteReadyUITests/
-├── Tests/      18 scenarios, no element query
+├── Tests/      21 scenarios, no element query
 ├── Steps/      the courier's vocabulary and the expectations a scenario states
 ├── Pages/      one type per screen
-├── Base/       ScreenPage, OnboardingUITestCase, ConfigurationFixture
-└── Fixtures/   JSON configuration sections
+├── Base/       ScreenPage, OnboardingUITestCase, BuiltInFlow, ConfigurationFixture
+└── Fixtures/   JSON flows
 ```
 
-### Configuration fixtures
+### Flow fixtures
 
-A scenario that needs a different configuration launches with one of the files in `RouteReadyUITests/Fixtures`:
+A scenario that needs another flow launches with one of the files in `RouteReadyUITests/Fixtures`:
 
-| Fixture | Section | What it changes | Used by |
-|---|---|---|---|
-| `flow-area-first.json` | flow | Service area before transport | B2 |
-| `flow-unsupported-version.json` | flow | Contract version 2, which the client rejects | B4, together with `config-narrow-hours.json`, to prove the valid section is discarded too |
-| `config-narrow-hours.json` | config | At most 10 hours, one equipment item each, every coefficient 1 | B9, B10 |
-| `config-long-list.json` | config | Every equipment item the app knows for a bicycle, every coefficient 1 | B15 |
+| Fixture | What it changes | Used by |
+|---|---|---|
+| `flow-area-first.json` | The service area comes before the transport | B2 |
+| `flow-new-questions.json` | The area comes before the equipment, a new question about parking is asked only with a scooter or a car in the city center, and an optional step has an unknown type | B2, B8, B22 |
+| `flow-unknown-step.json` | A required step has an unknown type | B3, B19 |
+| `flow-unsupported-version.json` | Version 3 of the contract, with two steps | B4 |
+| `flow-narrow-hours.json` | At most 10 hours, and the estimate is the hours times two | B9, B10 |
+| `flow-long-list.json` | Eight items for a bicycle | B15 |
 
-The scenario places the file's text in the launch environment under `ROUTEREADY_RESOURCE_FLOW` or `ROUTEREADY_RESOURCE_CONFIG`.
-`AppComposition` installs `EnvironmentOverrideResourceLoader` in debug builds only, so a release build cannot be steered by a launch setting.
-The text then travels through the same decoding, mapping, validation, and atomic fallback as a bundled file, so a fixture can only exercise the app's rules and never bypass them.
+The scenario places the file's text in the launch environment under `ROUTEREADY_RESOURCE_FLOW`.
+`AppComposition` installs `EnvironmentFlowLoader` in debug builds only, so a release build cannot be steered by a launch setting.
+The text then travels through the same reader, rules, and fallback as the bundled file, so a fixture can only exercise the app's rules and never bypass them.
 The design and its alternatives are recorded as decision [D17](PLAN.md#d17--configuration-override-for-automation).
 
-The fixtures are plain configuration documents with no Swift in them, so another client of the same contract can reuse them unchanged.
+The fixtures are plain flows with no Swift in them, so another client of the same contract can reuse them unchanged.
 
 ### What a scenario asserts
 
@@ -117,7 +119,7 @@ The fixtures are plain configuration documents with no Swift in them, so another
 
 ### What keeps the suite fast
 
-Three rules took the eighteen scenarios from ten minutes to under three on the same simulator, without dropping a check:
+Three rules took the first eighteen scenarios from ten minutes to under three on the same simulator, without dropping a check:
 
 - **One reading instead of many questions.** Every property of an `XCUIElement` is a separate request to the app, so `ScreenReading` takes the whole screen in one and answers every question about frames from it.
 - **No lost second.** `waitForExistence` looks for the first time after a second, even when the element is already on the screen; `appears(within:)` looks at once and then twenty times a second.

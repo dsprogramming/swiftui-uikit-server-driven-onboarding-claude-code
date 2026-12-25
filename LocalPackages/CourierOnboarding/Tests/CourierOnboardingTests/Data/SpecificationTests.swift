@@ -14,6 +14,17 @@ struct SpecificationTests {
         #expect(try String(contentsOf: commit, encoding: .utf8).count == 41)
     }
 
+    @Test("The app has every icon and picture of the vocabulary, and no other")
+    func knowsTheVocabulary() throws {
+        let file = try #require(Bundle.module.url(forResource: "vocabulary", withExtension: "json", subdirectory: "Specification"))
+        let vocabulary = try JSONDecoder().decode(Vocabulary.self, from: Data(contentsOf: file))
+
+        #expect(vocabulary.icons.compactMap(StepIcon.init(wireName:)).count == vocabulary.icons.count)
+        #expect(Set(vocabulary.icons.compactMap(StepIcon.init(wireName:))) == Set(StepIcon.allCases))
+        #expect(vocabulary.pictures.compactMap(StepPicture.init(wireName:)).count == vocabulary.pictures.count)
+        #expect(Set(vocabulary.pictures.compactMap(StepPicture.init(wireName:))) == Set(StepPicture.allCases))
+    }
+
     @Test("Every flow gives the result the specification expects", arguments: SpecificationExample.flows)
     func readsAFlow(_ example: SpecificationExample) throws {
         let expected = try example.decode(ExpectedReading.self).read
@@ -52,6 +63,11 @@ struct SpecificationTests {
 }
 
 // MARK: - The shape of the examples
+
+private struct Vocabulary: Decodable {
+    let icons: [String]
+    let pictures: [String]
+}
 
 private struct ExpectedReading: Decodable {
     let read: Reading

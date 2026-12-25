@@ -57,7 +57,7 @@ A wide window has room for a picture of any shape, so `SceneView` assembles one:
 |---|---|
 | Welcome | The parcel on the move |
 | Transport | The car, or the parcel with the icon of the chosen bicycle or scooter |
-| Equipment | The parcel with an icon for every required item |
+| Equipment | The parcel with an icon for every confirmed item, five at most |
 | Service area | The town |
 | Weekly hours | The clock |
 | Plan | The parcel |
@@ -131,5 +131,5 @@ The title keeps its reserved width whether the scene behind it shows or not, bec
 `ScreenPlanTests` pin which picture shows in one column and in a wide window, the least free height that keeps each illustration, and where the title and the buttons go.
 `testTurningTheDeviceKeepsTheStepAndItsAnswer` turns a device in the middle of the flow.
 `testBuildsAPlanFromWelcomeToSummary` looks for the colour of the parcel in a screenshot of Welcome, because a picture is hidden from accessibility and could otherwise disappear unnoticed.
-`testALongListFromTheConfigurationScrollsUnderAPinnedContinue` scrolls through the longest list a configuration can hold.
+`testALongListFromTheFlowScrollsUnderAPinnedContinue` scrolls through a list of eight items.
 Folding has no automated test, because XCTest cannot move the hinge; check it by hand in the iPhone Duo simulator.

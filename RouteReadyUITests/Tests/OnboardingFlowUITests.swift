@@ -5,7 +5,7 @@ import XCTest
 /// Each scenario is written only in the courier's vocabulary, so it states what should happen
 /// rather than which element is tapped. The mechanics live in `OnboardingSteps` and the pages beneath it.
 ///
-/// Expected estimates are worked out from the configuration in the scenario's own comment,
+/// Expected estimates are worked out from the flow in the scenario's own comment,
 /// so a reader can check the number without opening the calculator.
 final class OnboardingFlowUITests: OnboardingUITestCase {
     // MARK: - The whole flow
@@ -15,48 +15,42 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
         expectAPictureOfTheParcel()
         expectActionsSpanTheWidth(on: .welcome)
         startPlanning()
-        expectActionsSpanTheWidth(on: .transportMode)
-        chooseTransport(at: BundledOption.bicycle)
-        expectActionsSpanTheWidth(on: .equipmentReadiness)
-        confirmEveryEquipmentItem()
-        expectActionsSpanTheWidth(on: .serviceArea)
-        chooseServiceArea(at: BundledOption.cityCenter)
-        expectActionsSpanTheWidth(on: .weeklyHours)
-        enterWeeklyHours("20")
-        expectActionsSpanTheWidth(on: .capacitySummary)
+        expectActionsSpanTheWidth(on: .transport)
+        choose(.bicycle)
+        expectActionsSpanTheWidth(on: Transport.bicycle.equipment)
+        confirmTheEquipment(for: .bicycle)
+        expectActionsSpanTheWidth(on: .area)
+        choose(.cityCenter)
+        expectActionsSpanTheWidth(on: .hours)
+        enterHours("20")
+        expectActionsSpanTheWidth(on: .plan)
 
         // 20 hours × 2.4 stops per hour × 0.85 for a bicycle × 1.2 in the city center = 48.96, rounded down once.
-        expectEstimatedStops(48, on: .capacitySummary)
+        expectEstimatedStops(48, on: .plan)
     }
 
     func testFinishingSetupShowsTheCompletedPlan() {
         launchTheApp()
         startPlanning()
-        chooseTransport(at: BundledOption.bicycle)
-        confirmEveryEquipmentItem()
-        chooseServiceArea(at: BundledOption.cityCenter)
-        enterWeeklyHours("20")
+        answerEverything()
 
         finishSetup()
 
-        expectStep(.setupComplete)
-        expectEstimatedStops(48, on: .setupComplete)
-        expectNoWayBack(from: .setupComplete)
+        expectStep(.completion)
+        expectEstimatedStops(48, on: .completion)
+        expectNoWayBack(from: .completion)
     }
 
     func testPlanningAnotherWeekStartsWithNoAnswers() {
         launchTheApp()
         startPlanning()
-        chooseTransport(at: BundledOption.car)
-        confirmEveryEquipmentItem()
-        chooseServiceArea(at: BundledOption.residential)
-        enterWeeklyHours("20")
+        answerEverything(transport: .car, area: .residential)
         finishSetup()
 
         planAnotherWeek()
         startPlanning()
 
-        expectContinueUnavailable(on: .transportMode, because: "a new plan must not inherit the previous transport")
+        expectContinueUnavailable(on: .transport, because: "a new plan must not inherit the previous transport")
     }
 
     // MARK: - Each step's own rules
@@ -65,95 +59,90 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
         launchTheApp()
         startPlanning()
 
-        expectContinueUnavailable(on: .transportMode, because: "no transport is selected yet")
+        expectContinueUnavailable(on: .transport, because: "no transport is selected yet")
 
-        transport.select(BundledOption.bicycle)
+        transport.select(Transport.bicycle.rawValue)
 
-        expectContinueAvailable(on: .transportMode)
+        expectContinueAvailable(on: .transport)
     }
 
     func testServiceAreaWithholdsContinueUntilSomethingIsSelected() {
         launchTheApp()
         startPlanning()
-        chooseTransport(at: BundledOption.bicycle)
-        confirmEveryEquipmentItem()
+        choose(.bicycle)
+        confirmTheEquipment(for: .bicycle)
 
-        expectContinueUnavailable(on: .serviceArea, because: "no service area is selected yet")
+        expectContinueUnavailable(on: .area, because: "no service area is selected yet")
 
-        serviceArea.select(BundledOption.cityCenter)
+        area.select(Area.cityCenter.rawValue)
 
-        expectContinueAvailable(on: .serviceArea)
+        expectContinueAvailable(on: .area)
     }
 
     func testEquipmentWithholdsContinueUntilEveryItemIsConfirmed() {
         launchTheApp()
         startPlanning()
-        chooseTransport(at: BundledOption.bicycle)
+        choose(.bicycle)
 
-        let required = equipment.awaitAppearance().requiredItemCount
-        XCTAssertGreaterThan(required, 1, "The bundled configuration should require more than one item")
+        let page = equipment(for: .bicycle).awaitAppearance()
+        let required = page.optionCount
+        XCTAssertGreaterThan(required, 1, "The built-in flow should require more than one item")
 
         for index in 0..<(required - 1) {
-            equipment.confirmItem(index)
-            expectContinueUnavailable(on: .equipmentReadiness, because: "item \(index + 1) of \(required) is confirmed")
+            page.select(index)
+            expectContinueUnavailable(on: Transport.bicycle.equipment, because: "item \(index + 1) of \(required) is confirmed")
         }
 
-        equipment.confirmItem(required - 1)
+        page.select(required - 1)
 
-        expectContinueAvailable(on: .equipmentReadiness)
+        expectContinueAvailable(on: Transport.bicycle.equipment)
     }
 
-    func testChangingTransportClearsEquipmentReadiness() {
+    func testEveryTransportKeepsTheEquipmentConfirmedForIt() {
         launchTheApp()
         startPlanning()
-        chooseTransport(at: BundledOption.bicycle)
+        choose(.bicycle)
+        confirmTheEquipment(for: .bicycle)
+        expectStep(.area)
+        goBack()
 
-        equipment.awaitAppearance().confirmEveryItem()
-        expectContinueAvailable(on: .equipmentReadiness)
+        changeTheTransport(from: .bicycle)
+        choose(.car)
 
-        changeTransport()
-        chooseTransport(at: BundledOption.car)
+        expectContinueUnavailable(on: Transport.car.equipment, because: "a car has equipment of its own, and nobody confirmed it")
 
-        expectContinueUnavailable(
-            on: .equipmentReadiness,
-            because: "a different transport must require its own equipment confirmation again"
-        )
+        changeTheTransport(from: .car)
+        choose(.bicycle)
+
+        expectContinueAvailable(on: Transport.bicycle.equipment)
     }
 
-    func testWeeklyHoursBelowTheMinimumKeepTheCourierOnTheStep() {
+    func testHoursBelowTheMinimumKeepTheCourierOnTheStep() {
         launchTheApp()
         startPlanning()
-        chooseTransport(at: BundledOption.bicycle)
-        confirmEveryEquipmentItem()
-        chooseServiceArea(at: BundledOption.cityCenter)
+        answerEverything(hours: "2")
 
-        enterWeeklyHours("2")
-
-        expectStep(.weeklyHours)
+        expectStep(.hours)
 
         // Appending a digit turns the rejected 2 into an accepted 20, which proves the step was
         // refusing the value rather than failing to accept input at all.
-        weeklyHours.enterHours("0")
-        weeklyHours.tapContinue()
+        hours.enter("0")
+        hours.tapContinue()
 
         expectADeliveryEstimate()
     }
 
-    func testWeeklyHoursAboveTheMaximumAreRejectedAndFractionsAccepted() {
+    func testHoursAboveTheMaximumAreRejectedAndFractionsAccepted() {
         launchTheApp()
         startPlanning()
-        chooseTransport(at: BundledOption.bicycle)
-        confirmEveryEquipmentItem()
-        chooseServiceArea(at: BundledOption.cityCenter)
+        answerEverything(hours: "61")
 
-        enterWeeklyHours("61")
+        expectStep(.hours)
 
-        expectStep(.weeklyHours)
-
-        replaceWeeklyHours(with: "12.5")
+        replaceHours(with: "12.5")
 
         // 12.5 hours × 2.4 × 0.85 × 1.2 = 30.6, rounded down once.
-        expectEstimatedStops(30, on: .capacitySummary)
+        expectEstimatedStops(30, on: .plan)
     }
 
     // MARK: - Moving backward
@@ -161,39 +150,36 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
     func testSystemBackKeepsAnEarlierAnswerAvailable() {
         launchTheApp()
         startPlanning()
-        chooseTransport(at: BundledOption.scooter)
+        choose(.scooter)
 
-        expectStep(.equipmentReadiness)
+        expectStep(Transport.scooter.equipment)
         goBack()
 
-        expectContinueAvailable(on: .transportMode)
+        expectContinueAvailable(on: .transport)
     }
 
     func testTurningTheDeviceKeepsTheStepAndItsAnswer() {
         launchTheApp()
         startPlanning()
-        chooseTransport(at: BundledOption.bicycle)
-        confirmEveryEquipmentItem()
-        chooseServiceArea(at: BundledOption.cityCenter)
-        weeklyHours.awaitAppearance().enterHours("20")
+        choose(.bicycle)
+        confirmTheEquipment(for: .bicycle)
+        choose(.cityCenter)
+        hours.awaitAppearance().enter("20")
 
         turnTheDevice(to: .landscapeLeft)
         expectEnteredHours("20")
-        expectActionsSpanTheWidth(on: .weeklyHours)
+        expectActionsSpanTheWidth(on: .hours)
 
         turnTheDevice(to: .portrait)
         expectEnteredHours("20")
-        weeklyHours.tapContinue()
-        expectEstimatedStops(48, on: .capacitySummary)
+        hours.tapContinue()
+        expectEstimatedStops(48, on: .plan)
     }
 
     func testStartingOverKeepsEarlierAnswersForReview() {
         launchTheApp()
         startPlanning()
-        chooseTransport(at: BundledOption.bicycle)
-        confirmEveryEquipmentItem()
-        chooseServiceArea(at: BundledOption.cityCenter)
-        enterWeeklyHours("20")
+        answerEverything()
 
         startOver()
 
@@ -202,74 +188,91 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
         // Start over revisits the plan from the top, unlike Plan another week, which discards it.
         startPlanning()
 
-        expectContinueAvailable(on: .transportMode)
+        expectContinueAvailable(on: .transport)
     }
 
-    // MARK: - Configuration
+    // MARK: - A flow from the server
 
-    func testAConfigurationCanReorderTheMiddleSteps() {
-        launchTheApp(configuredWith: .areaFirstFlow)
+    func testAServerCanReorderTheSteps() {
+        launchTheApp(configuredWith: .areaFirst)
         startPlanning()
 
-        expectStep(.serviceArea)
-        chooseServiceArea(at: BundledOption.cityCenter)
-        chooseTransport(at: BundledOption.bicycle)
-        confirmEveryEquipmentItem()
-        enterWeeklyHours("20")
+        expectStep(.area)
+        choose(.cityCenter)
+        choose(.bicycle)
+        confirmTheEquipment(for: .bicycle)
+        enterHours("20")
 
-        expectEstimatedStops(48, on: .capacitySummary)
+        expectEstimatedStops(48, on: .plan)
     }
 
-    func testAnUnsupportedFlowDiscardsTheWholeConfiguration() {
-        launchTheApp(configuredWith: .unsupportedFlowVersion, .narrowWeeklyHours)
+    func testANewQuestionAppearsOnlyWhenItsWholeConditionHolds() {
+        launchTheApp(configuredWith: .newQuestions)
         startPlanning()
+        choose(.car)
+        choose(.cityCenter)
 
-        // The flow fixture lists two steps under an unsupported version, so the built-in definition restores all six.
-        chooseTransport(at: BundledOption.bicycle)
-        confirmEveryEquipmentItem()
-        chooseServiceArea(at: BundledOption.cityCenter)
+        // No code of the app knows this step; the optional one after it is of an unknown type and is left out.
+        choose(1, on: .step("parking"))
+        expectStep(Transport.car.equipment)
 
-        // On its own, the narrow configuration rejects 20 hours (testConfiguredHourBoundsApplyToTheWeeklyHoursStep).
-        // Accepting them here proves the fallback replaced the valid configuration section together with the broken flow.
-        enterWeeklyHours("20")
+        // The transport is three screens back, and a bicycle is not asked where to park.
+        changeTheTransport(from: .car)
+        choose(.bicycle)
+        choose(.cityCenter)
+        confirmTheEquipment(for: .bicycle)
+        enterHours("20")
 
-        // The built-in coefficients: 20 × 2.4 × 0.85 × 1.2 = 48.96, rounded down once.
-        expectEstimatedStops(48, on: .capacitySummary)
+        expectEstimatedStops(48, on: .plan)
     }
 
-    func testConfiguredHourBoundsApplyToTheWeeklyHoursStep() {
-        launchTheApp(configuredWith: .narrowWeeklyHours)
+    func testARequiredStepTheAppDoesNotKnowAsksForAnUpdate() {
+        launchTheApp(configuredWith: .unknownStep, expecting: .updateRequired)
+
+        expectNoWayBack(from: .updateRequired)
+        expectContinueAvailable(on: .updateRequired)
+    }
+
+    func testAnUnsupportedFlowIsReplacedByTheBuiltInOne() {
+        launchTheApp(configuredWith: .unsupportedVersion)
         startPlanning()
-        chooseTransport(at: BundledOption.bicycle)
-        confirmEveryEquipmentItem()
-        chooseServiceArea(at: BundledOption.cityCenter)
 
-        enterWeeklyHours("20")
+        // The fixture has only two steps, so every question here comes from the built-in flow.
+        answerEverything()
 
-        expectStep(.weeklyHours)
+        expectEstimatedStops(48, on: .plan)
+    }
 
-        replaceWeeklyHours(with: "10")
+    func testTheLimitsOfTheHoursComeFromTheFlow() {
+        launchTheApp(configuredWith: .narrowHours)
+        startPlanning()
+        answerEverything()
 
-        // 10 hours × 2 stops per hour, with every multiplier at 1 in this configuration.
-        expectEstimatedStops(20, on: .capacitySummary)
+        expectStep(.hours)
+
+        replaceHours(with: "10")
+
+        // 10 hours × 2 stops per hour, and nothing else is a factor in this flow.
+        expectEstimatedStops(20, on: .plan)
     }
 
     // MARK: - Accessibility
 
-    func testALongListFromTheConfigurationScrollsUnderAPinnedContinue() {
+    func testALongListFromTheFlowScrollsUnderAPinnedContinue() {
         launchTheApp(configuredWith: .longList)
         startPlanning()
-        chooseTransport(at: BundledOption.bicycle)
+        choose(.bicycle)
 
-        expectEveryOptionCanBeScrolledTo(on: .equipmentReadiness)
-        expectContinueUnavailable(on: .equipmentReadiness, because: "No item is confirmed yet")
+        let screen = Transport.bicycle.equipment
+        expectEveryOptionCanBeScrolledTo(on: screen)
+        expectContinueUnavailable(on: screen, because: "No item is confirmed yet")
 
         turnTheDevice(to: .landscapeLeft)
-        expectEveryOptionCanBeScrolledTo(on: .equipmentReadiness)
+        expectEveryOptionCanBeScrolledTo(on: screen)
         turnTheDevice(to: .portrait)
 
-        confirmEveryEquipmentItem()
-        expectStep(.serviceArea)
+        confirmTheEquipment(for: .bicycle)
+        expectStep(.area)
     }
 
     func testEveryStepStaysUsableAtAccessibilityTextSizes() {
@@ -278,25 +281,25 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
         expectStepSurvivesLargeText(.welcome)
         startPlanning()
 
-        expectStepSurvivesLargeText(.transportMode)
-        expectEveryOptionCanBeScrolledTo(on: .transportMode)
-        chooseTransport(at: BundledOption.bicycle)
+        expectStepSurvivesLargeText(.transport)
+        expectEveryOptionCanBeScrolledTo(on: .transport)
+        choose(.bicycle)
 
-        expectStepSurvivesLargeText(.equipmentReadiness)
-        expectEveryOptionCanBeScrolledTo(on: .equipmentReadiness)
-        confirmEveryEquipmentItem()
+        expectStepSurvivesLargeText(Transport.bicycle.equipment)
+        expectEveryOptionCanBeScrolledTo(on: Transport.bicycle.equipment)
+        confirmTheEquipment(for: .bicycle)
 
-        expectStepSurvivesLargeText(.serviceArea)
-        expectEveryOptionCanBeScrolledTo(on: .serviceArea)
-        chooseServiceArea(at: BundledOption.cityCenter)
+        expectStepSurvivesLargeText(.area)
+        expectEveryOptionCanBeScrolledTo(on: .area)
+        choose(.cityCenter)
 
-        expectStepSurvivesLargeText(.weeklyHours)
-        enterWeeklyHours("20")
+        expectStepSurvivesLargeText(.hours)
+        enterHours("20")
 
-        expectStepSurvivesLargeText(.capacitySummary)
+        expectStepSurvivesLargeText(.plan)
         finishSetup()
 
-        expectStepSurvivesLargeText(.setupComplete)
+        expectStepSurvivesLargeText(.completion)
         expectADeliveryEstimateOnCompletion()
     }
 }
@@ -304,7 +307,7 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
 private extension OnboardingFlowUITests {
     /// The large-text walkthrough checks layout rather than arithmetic, so it only needs a number to be there.
     func expectADeliveryEstimateOnCompletion(file: StaticString = #filePath, line: UInt = #line) {
-        let page = setupComplete.awaitAppearance(file: file, line: line)
+        let page = completion.awaitAppearance(file: file, line: line)
         XCTAssertNotNil(page.estimatedStops, "The completed plan should state an estimate", file: file, line: line)
     }
 }

@@ -2,7 +2,8 @@
 
 Every screen of RouteReady, what stands on it, and which picture it shows.
 Component names lead to [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md#6-how-each-component-is-built), and the rules that place them are in [ADAPTIVE-LAYOUT.md](ADAPTIVE-LAYOUT.md).
-The copy is final and the same on every platform.
+This is the built-in flow, whose texts are the same on every platform; another flow puts its own texts and options on the same components.
+The pictures were taken before version 2 of the flow, so a few texts in them differ from the app.
 
 ## 1. What every screen has
 
@@ -12,7 +13,7 @@ From top to bottom: Back, a title, a description, the content, and one or two bu
 |---|---|---|---|---|---|
 | Welcome | No | 24 | 16 | `welcome`, edge to edge under the status bar | `movingParcel` |
 | Transport | Yes | 24 | 24 | The scene, behind the title | `car` for a car, the parcel with the icon of a bicycle or a scooter, or the parcel alone before a choice |
-| Equipment | Yes | 24 | 24 | The scene, behind the title | The parcel with the icon of every required item |
+| Equipment | Yes | 24 | 24 | The scene, behind the title | The parcel with the icon of every confirmed item, five at most |
 | Service area | Yes | 24 | 24 | `service-area`, 24 above the button | `town` |
 | Weekly hours | Yes | 24 | 24 | `availability`, in the middle of the free space; none while the field is focused | `clock` |
 | Plan | Yes | 18 | 16 | None, because the capacity card has the parcel | The parcel alone |
@@ -49,7 +50,7 @@ The screenshots come from an iPhone 17 Pro, whose screen is 402 × 874 points.
 |:---:|:---:|:---:|:---:|
 | <img src="images/screen-equipment-light.png" width="200" alt="Equipment for a bicycle in light: four items, two confirmed, Continue disabled"> | <img src="images/screen-equipment-dark.png" width="200" alt="Equipment for a bicycle in dark"> | <img src="images/screen-equipment-car-light.png" width="200" alt="Equipment for a car in light: three items confirmed and the parcel behind the title"> | <img src="images/screen-equipment-car-dark.png" width="200" alt="Equipment for a car in dark"> |
 
-- Content: a `SelectionCard` per required item, with the icons `bag`, `phone`, `helmet`, `vest`, and `document`.
+- Content: a `SelectionCard` per item, with the icons `bag`, `phone`, `helmet`, `vest`, and `document`.
 - Every item is confirmed on its own, and a second tap takes the confirmation back.
 - Buttons: `PrimaryButton` "Continue", disabled until every item is confirmed, and `SecondaryButton` "Change transport".
 - The parcel stands behind the title while the whole list fits, which here holds for three items and for four.
@@ -81,7 +82,7 @@ The screenshots come from an iPhone 17 Pro, whose screen is 402 × 874 points.
 | <img src="images/screen-summary-light.png" width="260" alt="The plan in light: 48 stops, four rows, and two buttons"> | <img src="images/screen-summary-dark.png" width="260" alt="The plan in dark"> |
 
 - Content, 12 apart: `HighlightCard` with the `parcel` illustration, `InfoCard` with four `SummaryRow`s, and `NoteText`.
-- The rows show the icon of the chosen transport, `bag`, the icon of the chosen area, and `clock`.
+- A row shows the icon of the chosen option, or the icon of its step when several options or a number were given.
 - Buttons: `PrimaryButton` "Finish setup" and `SecondaryButton` "Start over".
 
 ### Ready

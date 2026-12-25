@@ -38,7 +38,7 @@ class ScreenPage {
     ///
     /// The number is the product's result rather than copy, so it is what a scenario asserts; the noun after it is not.
     var estimatedStops: Int? {
-        let label = app.staticTexts[AccessibilityID.capacityEstimate].label
+        let label = app.staticTexts[AccessibilityID.estimate].label
         return label.split(separator: " ").first.flatMap { Int($0) }
     }
 
@@ -47,7 +47,7 @@ class ScreenPage {
         app.navigationBars.buttons.firstMatch.exists
     }
 
-    /// How many rows the configuration produced for this step.
+    /// How many options the flow gave this step.
     var optionCount: Int {
         read().optionFrames.count
     }
@@ -136,7 +136,7 @@ class ScreenPage {
     func awaitAppearance(file: StaticString = #filePath, line: UInt = #line) -> Self {
         XCTAssertTrue(
             title.appears(within: .screen),
-            "The \(screen.rawValue) step never appeared",
+            "The screen \(screen.identifier) never appeared",
             file: file,
             line: line
         )

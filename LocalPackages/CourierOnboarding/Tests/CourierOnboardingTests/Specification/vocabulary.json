@@ -1,0 +1,10 @@
+{
+  "stepTypes": ["info", "single_choice", "multi_choice", "input", "summary"],
+  "formats": ["decimal"],
+  "icons": ["bag", "bicycle", "car", "city", "clock", "document", "helmet", "house", "map", "mix", "phone", "privacy", "scooter", "sliders", "vest"],
+  "pictures": ["welcome", "parcel", "town", "clock", "ready"],
+  "skipReasons": ["unsupported", "malformed", "dependency_skipped"],
+  "flowErrors": ["unsupported_version", "malformed", "duplicate_id", "invalid_structure", "update_required"],
+  "submissionErrors": ["malformed", "flow_out_of_date", "rejected"],
+  "rejectionCodes": ["missing", "not_expected", "wrong_type", "wrong_order", "not_an_option", "too_few", "too_precise", "out_of_range", "skipped_required"]
+}

@@ -9,8 +9,8 @@ public struct AppComposition: Sendable {
     private let sourceDelay: Duration
     private let environment: [String: String]
 
-    /// - Parameter environment: Read only in debug builds, where end-to-end automation uses it to replace a
-    ///   configuration section. A release build ignores it, so no launch setting can change what a courier sees.
+    /// - Parameter environment: Read only in debug builds, where end-to-end automation uses it to replace the flow.
+    ///   A release build ignores it, so no launch setting can change what a courier sees.
     public init(
         locale: Locale = .current,
         sourceDelay: Duration = .zero,
@@ -21,39 +21,17 @@ public struct AppComposition: Sendable {
         self.environment = environment
     }
 
-    public func makeDependencies() -> OnboardingDependencies {
-        OnboardingDependencies(locale: locale)
-    }
-
     public func makeLoadOnboarding() -> LoadOnboardingUseCase {
-        LoadOnboardingUseCase(provider: OnboardingDefinitionRepository(source: makeResourceSource()))
+        LoadOnboardingUseCase(provider: FlowRepository(source: makeFlowSource()))
     }
 
-    private func makeResourceSource() -> any OnboardingResourceLoading {
-        let bundled = BundledOnboardingResourceLoader(delay: sourceDelay)
+    private func makeFlowSource() -> any FlowLoading {
+        let bundled = BundledFlowLoader(delay: sourceDelay)
         #if DEBUG
-        return EnvironmentOverrideResourceLoader(environment: environment, fallback: bundled)
+        return EnvironmentFlowLoader(environment: environment, fallback: bundled)
         #else
         return bundled
         #endif
-    }
-
-    @MainActor
-    public func makeOnboardingCoordinator(
-        router: any NavigationRouter,
-        makeLoadingScreen: @escaping OnboardingLoadingScreenBuilder,
-        makeScreen: @escaping OnboardingScreenBuilder,
-        makeCompletionScreen: @escaping OnboardingCompletionScreenBuilder,
-        onFinish: @escaping (OnboardingSession) -> Void
-    ) -> OnboardingCoordinator {
-        OnboardingCoordinator(
-            router: router,
-            loadOnboarding: makeLoadOnboarding(),
-            makeLoadingScreen: makeLoadingScreen,
-            makeScreen: makeScreen,
-            makeCompletionScreen: makeCompletionScreen,
-            onFinish: onFinish
-        )
     }
 }
 
@@ -74,14 +52,12 @@ public extension AppComposition {
     @MainActor
     func makeOnboardingCoordinator(
         navigationController: UINavigationController,
-        onFinish: @escaping (OnboardingSession) -> Void
+        onFinish: @escaping (FlowProgress) -> Void
     ) -> OnboardingCoordinator {
-        let factory = OnboardingStepFactory(dependencies: makeDependencies())
-        return makeOnboardingCoordinator(
+        OnboardingCoordinator(
             router: UIKitNavigationRouter(navigationController: navigationController),
-            makeLoadingScreen: factory.makeLoadingScreen,
-            makeScreen: factory.makeScreen,
-            makeCompletionScreen: factory.makeCompletionScreen,
+            loadOnboarding: makeLoadOnboarding(),
+            screens: OnboardingStepFactory(locale: locale),
             onFinish: onFinish
         )
     }

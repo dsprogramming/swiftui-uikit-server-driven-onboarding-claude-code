@@ -4,84 +4,61 @@ import CourierDomain
 import SwiftUI
 import UIKit
 
-@MainActor
-public struct OnboardingStepFactory {
-    private let dependencies: OnboardingDependencies
+/// Chooses the screen by the type of a step and never by its ID, so a new question needs no new app.
+public struct OnboardingStepFactory: OnboardingScreenBuilding {
+    private let parser: DecimalInputParser
 
-    public init(dependencies: OnboardingDependencies) {
-        self.dependencies = dependencies
+    public init(locale: Locale) {
+        parser = DecimalInputParser(locale: locale)
     }
 
     public func makeLoadingScreen() -> NavigationScreen {
         host(OnboardingLoadingView())
     }
 
-    public func makeScreen(
-        step: OnboardingStep,
-        session: OnboardingSession,
-        config: OnboardingConfig,
-        onFinish: @escaping (StepOutput) -> Void,
-        onNavigate: @escaping (OnboardingNavigationRequest) -> Void
-    ) -> NavigationScreen {
-        switch step.kind {
-        case .welcome:
-            return host(WelcomeView { onFinish(.acknowledged) })
-        case let .transportMode(options):
-            let model = ChoiceViewModel(options: options, selected: session.transportMode) {
-                onFinish(.transportMode($0))
-            }
-            return host(TransportModeView(viewModel: model))
-        case .equipmentReadiness:
-            guard let transportMode = session.transportMode else {
-                assertionFailure("Equipment readiness requires a selected transport mode")
-                return host(EmptyView())
-            }
-            let model = EquipmentReadinessViewModel(
-                transportMode: transportMode,
-                prefilled: session.equipmentReadiness,
-                configuration: config.equipment
-            ) { onFinish(.equipmentReadiness($0)) }
-            return host(EquipmentReadinessView(viewModel: model) { onNavigate(.previousStep) })
-        case let .serviceArea(options):
-            let model = ChoiceViewModel(options: options, selected: session.serviceArea) {
-                onFinish(.serviceArea($0))
-            }
-            return host(ServiceAreaView(viewModel: model))
-        case .weeklyHours:
-            let model = WeeklyHoursViewModel(
-                prefilled: session.weeklyHours,
-                bounds: config.weeklyHoursBounds,
-                parser: dependencies.hoursParser
-            ) { onFinish(.weeklyHours($0)) }
-            return host(WeeklyHoursView(viewModel: model))
-        case .capacitySummary:
-            guard let input = CapacityInput(session),
-                  let equipmentReadiness = session.equipmentReadiness else {
-                assertionFailure("A validated flow reached its summary without the required answers")
-                return host(EmptyView())
-            }
-            let estimate = dependencies.calculateCapacity(input, config: config)
-            return host(CapacitySummaryView(
-                input: input,
-                equipmentReadiness: equipmentReadiness,
-                estimate: estimate,
-                onFinish: { onFinish(.acknowledged) },
-                onStartOver: { onNavigate(.firstStep) }
+    public func makeStepScreen(_ progress: FlowProgress, actions: StepActions) -> NavigationScreen {
+        let step = progress.currentStep
+        let answer = progress.currentAnswer
+        let isFirst = progress.depth == 0
+        switch step.content {
+        case let .info(content):
+            return host(InfoView(step: step, content: content, isFirst: isFirst) { actions.finish(nil) })
+        case let .singleChoice(content):
+            let model = ChoiceViewModel(content, answer: answer, onContinue: actions.finish)
+            return host(ChoiceView(step: step, viewModel: model, isFirst: isFirst))
+        case let .multiChoice(content):
+            let model = ChoiceViewModel(content, answer: answer, onContinue: actions.finish)
+            return host(ChoiceView(step: step, viewModel: model, isFirst: isFirst, change: change(step, content, actions)))
+        case let .input(content):
+            let model = InputViewModel(content, answer: answer, parser: parser, onContinue: actions.finish)
+            return host(InputView(step: step, viewModel: model, isFirst: isFirst))
+        case let .summary(content):
+            return host(SummaryView(
+                step: step,
+                note: content.note,
+                review: FlowReview(progress),
+                isFirst: isFirst,
+                onFinish: { actions.finish(nil) },
+                onStartOver: { actions.navigate(.firstStep) }
             ))
         }
     }
 
-    public func makeCompletionScreen(
-        session: OnboardingSession,
-        config: OnboardingConfig,
-        onPlanAgain: @escaping () -> Void
-    ) -> NavigationScreen {
-        guard let input = CapacityInput(session) else {
-            assertionFailure("Onboarding completed without the answers the estimate needs")
-            return host(EmptyView())
-        }
-        let estimate = dependencies.calculateCapacity(input, config: config)
-        return host(SetupCompleteView(input: input, estimate: estimate, onPlanAgain: onPlanAgain))
+    public func makeCompletionScreen(_ progress: FlowProgress, onPlanAgain: @escaping () -> Void) -> NavigationScreen {
+        host(CompletionView(
+            content: progress.flow.summary.completion,
+            review: FlowReview(progress),
+            onPlanAgain: onPlanAgain
+        ))
+    }
+
+    public func makeUpdateScreen(onTryAgain: @escaping () -> Void) -> NavigationScreen {
+        host(UpdateRequiredView(onTryAgain: onTryAgain))
+    }
+
+    private func change(_ step: FlowStep, _ content: MultiChoiceContent, _ actions: StepActions) -> ChoiceView.ChangeAction? {
+        guard let title = content.changeButton, let choice = step.conditions.first?.step else { return nil }
+        return ChoiceView.ChangeAction(title: title) { actions.navigate(.step(choice)) }
     }
 
     private func host(_ view: some View) -> NavigationScreen {

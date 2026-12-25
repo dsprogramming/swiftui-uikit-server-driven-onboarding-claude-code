@@ -3,8 +3,8 @@
 These are the rules for any coding agent working in this repository, whichever tool runs it.
 Claude Code reads them through [CLAUDE.md](CLAUDE.md), which imports this file and adds only what is specific to Claude Code.
 
-RouteReady is a six-step, configuration-driven iOS onboarding flow for independent couriers, followed by a completion screen.
-It creates an operating estimate from transport, required equipment, service area, and weekly availability.
+RouteReady is a server-driven iOS onboarding flow for independent couriers, followed by a completion screen.
+The built-in flow has six steps and creates an operating estimate from transport, required equipment, service area, and weekly availability.
 
 ## Language policy
 
@@ -48,12 +48,13 @@ The shared Claude Code policy is the `sandbox` block in `.claude/settings.json`.
 ## Product constraints
 
 - SwiftUI owns screen layout; UIKit owns navigation through `UINavigationController` and hosted SwiftUI screens.
-- The flow is configuration-driven, but configuration must satisfy client-owned step contracts.
-- Welcome is first, the capacity summary is last, and equipment readiness follows transport selection.
-- Changing transport clears equipment readiness because the required set may change.
+- The flow is one JSON document with the questions, the texts, the order, and the conditions; its contract belongs to the `routeready-spec` repository.
+- The app knows five types of steps and never a particular question: no step ID or option ID of a flow appears in its code.
+- A flow has one summary, it is last and has no condition, and a step refers only to steps in front of it.
+- An answer belongs to its step and is never cleared; only answers of steps on the path are shown and used.
 - Finishing the summary replaces the whole stack with a completion screen; Back cannot reopen committed answers, and planning another week starts with none.
 - Start over on the summary revisits the plan from the top with every answer kept; it is a review, not a reset.
-- Flow and product configuration become one validated `OnboardingDefinition`; any failure replaces the whole definition with built-in values.
+- A flow the app cannot read is replaced by the built-in one as a whole; a required step the app does not know asks the courier to update the app instead.
 - The result is a planning estimate in weekly stops, not a financial promise or dispatch commitment.
 - There is no authentication, live networking, persistence, mapping, background location, or production forecasting in the current scope.
 
@@ -66,8 +67,8 @@ The shared Claude Code policy is the `sandbox` block in `.claude/settings.json`.
 - `CourierUI` may also use `AppNavigation` and `DesignSystem`; `AppComposition` is the only concrete assembly point.
 - The app target imports `AppComposition` and UIKit only.
 - Manual dependency injection; no service locator or DI framework.
-- Versioned DTOs and wire-ID mapping live in `CourierData`.
-- Domain quantities and capacity coefficients use `Decimal` until the final whole-stop result.
+- Everything that knows the format of a flow lives in `CourierData`.
+- Quantities and coefficients use `Decimal` until the final whole result.
 - Swift Testing for package tests, XCTest only in `RouteReadyUITests`, and SwiftLint for static style checks.
 - No third-party runtime or package dependencies.
 
@@ -89,7 +90,7 @@ They need macOS with Xcode; `Scripts/lint.sh` and `Scripts/verify.sh` also need 
 | `Scripts/test-hooks.sh` | Prove every Claude Code hook in `.claude/hooks/` blocks and passes what it should |
 | `Scripts/verify.sh` | Hook self-test, guard self-test, invariants, lint, package tests, UIKit adapter tests, and iOS build |
 | `Scripts/uitest.sh` | End-to-end suite on a simulator; a release gate, and required after changing a screen, an identifier, the coordinator, or a fixture |
-| `Scripts/update-specification.sh` | Copy the examples of a `routeready-spec` checkout into the package tests; the copies are not edited by hand |
+| `Scripts/update-specification.sh` | Copy the built-in flow of a `routeready-spec` checkout into the app, and its examples into the package tests; the copies are not edited by hand |
 
 `.github/workflows/ci.yml` runs `Scripts/verify.sh` and then `Scripts/uitest.sh` on GitHub for every push to `main` and every pull request, and publishes a release for a version tag only after both pass.
 
@@ -107,12 +108,12 @@ They need macOS with Xcode; `Scripts/lint.sh` and `Scripts/verify.sh` also need 
 2. `CourierDomain` contains no UI framework, Observation, networking implementation, or project-target dependency.
 3. `CourierUI` never imports `CourierData` or `AppComposition`.
 4. The app target contains lifecycle code only and does not import feature modules directly.
-5. View models do not own navigation, a coordinator, `OnboardingFlow`, `OnboardingSession`, or a repository.
+5. View models do not own navigation, a coordinator, a flow, its progress, or a repository.
 6. Flow progression is synchronous and platform-independent.
-7. Raw wire identifiers remain inside `CourierData` and its resources.
-8. Domain quantities are validated value objects and use `Decimal` where fractional input is possible.
+7. The format of a flow remains inside `CourierData` and its resources.
+8. Quantities use `Decimal` where a fraction is possible.
 9. Public domain values declare `Sendable` explicitly wherever possible.
-10. The client enforces transport-to-equipment and complete-summary prerequisites; a transport change invalidates stale equipment readiness.
+10. The app never names a step or an option of a particular flow, so a new question needs no new app.
 11. No third-party package dependencies are introduced silently.
 12. Screens take every colour, font, size, icon, and illustration from `DesignSystem`; a missing one is added there first.
 

@@ -6,8 +6,8 @@ This map identifies the target that owns each important type. If a new type need
 
 | Target | Internal folders |
 |---|---|
-| `CourierDomain` | `Models` for domain values, `Flow` for the validated graph and runtime state, `UseCases` for application operations and ports |
-| `CourierData` | `Loading` for resource bytes, `Mapping` for DTO translation, `Repository` for complete definition assembly and fallback |
+| `CourierDomain` | `Flow` for the flow, its rules, and the progress through it; `UseCases` for application operations and ports |
+| `CourierData` | `Loading` for the bytes of a flow, `Mapping` for its format, `Repository` for the built-in flow and the fallback |
 | `CourierUI` | `Views`, `Scaffold` for the layout every step shares, `ViewModels`, `Presentation`, and `Formatting`; coordination and screen assembly stay at the target root |
 | `CourierOnboardingTests` | `Domain`, `Data`, and `UI`, mirroring the boundary under test |
 
@@ -31,7 +31,7 @@ A file owns one primary type unless supporting declarations are private, nested,
 | Type | Responsibility |
 |---|---|
 | `Coordinator` | Lifecycle boundary for coordinators: `start()` and the matching `stop()` |
-| `NavigationRouter` | Platform navigation seam used by features: `setRoot`, `push`, `pop`, and `popToRoot` |
+| `NavigationRouter` | Platform navigation seam used by features: `setRoot`, `push`, and `pop(to:)` |
 | `UIKitNavigationRouter` | `UINavigationController` adapter |
 | `NavigationBackObserver` | Reports the stack index revealed by system Back navigation |
 
@@ -39,39 +39,34 @@ A file owns one primary type unless supporting declarations are private, nested,
 
 | Group | Types and responsibility |
 |---|---|
-| Options | `TransportMode`, `ServiceArea`, and `EquipmentItem` are typed domain identities |
-| Equipment | `EquipmentConfiguration` validates complete requirement maps; `EquipmentReadiness` proves all required items were confirmed for one transport |
-| Availability | `WeeklyHoursBounds`, `WeeklyHours`, `WeeklyHoursParser`, and `WeeklyHoursError` validate user input |
-| Capacity | `CapacityConfiguration`, `CapacityInput`, `DeliveryCapacity`, and `CalculateDeliveryCapacityUseCase` calculate a whole-stop estimate |
-| Flow contract | `OnboardingStepID`, `OnboardingStep`, `StepCondition`, `SessionKey`, `StepOutput`, `FlowWarning`, `FlowValidationError`, `ValidatedFlow`, and `OnboardingFlowValidator` define and validate the graph |
-| Runtime state | `OnboardingSession` and `OnboardingFlow` own the answers and the path of the steps the courier reached; `rewind(to:)` keeps answers, `restart()` discards them |
-| Flow version 2 | `FlowDefinition` is a flow that follows every rule, made from `StepDraft`; `FlowStep`, `StepContent`, `ChoiceCondition`, and `Estimate` are its parts, `StepIcon` and `StepPicture` the artwork it can name, `SkippedStep` and `FlowError` what the app could not use |
-| Answers of version 2 | `StepAnswer` and `FlowAnswers` keep answers by step ID; `FlowProgress` owns them and the position on the path |
-| Loading port | `OnboardingDefinition`, `OnboardingDefinitionProviding`, and `LoadOnboardingUseCase` expose a complete definition without transport details |
+| Flow | `FlowDefinition` is a flow that follows every rule, made from `StepDraft`; `FlowStep`, `StepContent`, `ChoiceCondition`, and `Estimate` are its parts, `OnboardingStepID` and `OptionID` its names, and `StepIcon` and `StepPicture` the artwork it can name |
+| What the app could not use | `SkippedStep` and `FlowError` |
+| Answers | `StepAnswer` and `FlowAnswers` keep answers by step ID; `FlowProgress` owns them and the position on the path: `rewind(to:)` keeps answers, `restart()` discards them |
+| Typed numbers | `DecimalInputParser` and `DecimalInputError` check a typed number against the limits of its step |
+| Loading port | `FlowProviding`, `LoadedFlow`, and `LoadOnboardingUseCase` give a flow or the request to update, without transport details |
 
 ## `CourierData`
 
 | Type | Responsibility |
 |---|---|
-| `OnboardingResource` | Names the two local resource sections |
-| `OnboardingResourceLoading` | Abstract byte-loading seam |
-| `BundledOnboardingResourceLoader` | Reads processed package resources |
-| `EnvironmentOverrideResourceLoader` | Serves a section from the launch environment when present, for end-to-end automation in debug builds, and owns the variable names |
-| DTOs and mappers | Decode versioned JSON and translate wire IDs into domain values |
-| `FlowReader`, `FlowDocumentDTO`, `FlowStepDTO`, and `FlowField` | Read version 2 of the flow and check its shape; the screens do not use them yet |
-| `OnboardingDefinitionRepository` | Loads both resources concurrently, validates them, and applies atomic fallback |
-| `BuiltInDefinition` | Compiled fallback that cannot fail because a resource is missing |
+| `FlowLoading` | Abstract source of the bytes of a flow |
+| `BundledFlowLoader` | Reads the flow that ships with the app |
+| `EnvironmentFlowLoader` | Serves a flow from the launch environment when present, for end-to-end automation in debug builds, and owns the variable name |
+| `FlowReader`, `FlowDocumentDTO`, `FlowStepDTO`, and `FlowField` | Read the format and check the shape of every step |
+| `FlowRepository` | Chooses between the flow, the built-in one, and the request to update, and logs what was skipped |
+| `BuiltInFlow` | The bundled flow, read once, as the fallback |
 
 ## `CourierUI`
 
 | Group | Types and responsibility |
 |---|---|
-| View models | `ChoiceViewModel`, `EquipmentReadinessViewModel`, and `WeeklyHoursViewModel` own screen state and completion callbacks |
-| Views | `WelcomeView`, `TransportModeView`, `EquipmentReadinessView`, `ServiceAreaView`, `WeeklyHoursView`, `CapacitySummaryView`, `SetupCompleteView`, and `OnboardingLoadingView` own presentation copy |
-| Shared layout | `OnboardingScaffold` and `ChoiceView` are reusable and receive their copy from the owning screen view; `ScreenPicture` states what a step shows, and `ScreenPlan` decides from the window and the content where everything goes |
+| View models | `ChoiceViewModel`, for one option or several, and `InputViewModel` own screen state and completion callbacks |
+| Views | `InfoView`, `ChoiceView`, `InputView`, and `SummaryView`, one for each kind of step, take their texts from the flow; `CompletionView`, `UpdateRequiredView`, and `OnboardingLoadingView` are not steps |
+| Presentation | `FlowReview` states the answers and the estimate in the words of the flow; extensions of `ScreenPicture` and `Icon` turn the names in a flow into artwork |
+| Shared layout | `OnboardingScaffold` is the layout of every screen; `ScreenPicture` states what a step shows, and `ScreenPlan` decides from the window and the content where everything goes |
 | Automation identity | `AccessibilityID` declares the structural identifiers the screens expose and `RouteReadyUITests` addresses, so neither side guesses a string |
-| Assembly | `OnboardingDependencies` and `OnboardingStepFactory` connect domain steps, and the completion that follows them, to screens |
-| Coordination | `OnboardingCoordinator` owns flow state, screen identities, feature navigation, and the completion screen; `OnboardingNavigationRequest` is how a screen asks for backward movement without touching the router |
+| Assembly | `OnboardingScreenBuilding` is what the coordinator needs, with `StepActions` for the way back from a screen; `OnboardingStepFactory` builds the real screens by the type of a step |
+| Coordination | `OnboardingCoordinator` owns the progress, screen identities, feature navigation, and the completion and update screens; `OnboardingNavigationRequest` is how a screen asks for backward movement without touching the router |
 
 ## `AppComposition`
 

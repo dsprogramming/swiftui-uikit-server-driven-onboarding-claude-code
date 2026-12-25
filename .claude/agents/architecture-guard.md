@@ -27,9 +27,9 @@ Procedure:
    - `DesignSystem`: SwiftUI only;
    - `AppComposition`: the concrete project modules and UIKit;
    - app target: `AppComposition` and UIKit only.
-4. Verify view models do not own navigation, the coordinator, flow, session, or repository.
-5. Verify raw JSON keys and wire IDs remain inside `CourierData` or its resources.
-6. Check that flow prerequisites, atomic fallback, stale-work protection, and equipment invalidation still hold.
+4. Verify view models do not own navigation, the coordinator, a flow, its progress, or a repository.
+5. Verify raw JSON keys and wire names remain inside `CourierData` or its resources.
+6. Check that the rules of a flow, the fallback as a whole, and stale-work protection still hold, and that no source names a step or an option of a particular flow.
 7. Check package manifests for undeclared boundary changes or URL dependencies.
 
 Report a numbered list with invariant ID, `file:line`, impact, and the smallest suggested correction. End with `CLEAN` or `N VIOLATIONS`. Do not modify files.

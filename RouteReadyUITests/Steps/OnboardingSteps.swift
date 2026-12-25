@@ -1,3 +1,4 @@
+import CourierData
 import CourierUI
 import XCTest
 
@@ -18,63 +19,51 @@ protocol OnboardingSteps {
 extension OnboardingSteps {
     var welcome: WelcomePage { WelcomePage(app: app) }
 
-    var transport: ChoicePage { ChoicePage(app: app, screen: .transportMode) }
+    var transport: ChoicePage { ChoicePage(app: app, screen: .transport) }
 
-    var equipment: EquipmentPage { EquipmentPage(app: app) }
+    var area: ChoicePage { ChoicePage(app: app, screen: .area) }
 
-    var serviceArea: ChoicePage { ChoicePage(app: app, screen: .serviceArea) }
-
-    var weeklyHours: WeeklyHoursPage { WeeklyHoursPage(app: app) }
+    var hours: InputPage { InputPage(app: app, screen: .hours) }
 
     var plan: PlanPage { PlanPage(app: app) }
 
-    var setupComplete: SetupCompletePage { SetupCompletePage(app: app) }
-}
+    var completion: CompletionPage { CompletionPage(app: app) }
 
-// MARK: - Where options sit
-
-/// The position of an option in the bundled configuration, so a scenario names what it picks.
-///
-/// Rows are addressed by position because the configuration decides which options exist and in what order.
-/// These names hold for the bundled configuration and for every fixture in `Fixtures/`, which keep its option order.
-enum BundledOption {
-    static let bicycle = 0
-    static let scooter = 1
-    static let car = 2
-
-    static let cityCenter = 0
-    static let residential = 1
+    func equipment(for transport: Transport) -> ChoicePage { ChoicePage(app: app, screen: transport.equipment) }
 }
 
 // MARK: - What the courier does
 
 extension OnboardingSteps {
-    func launchTheApp(file: StaticString = #filePath, line: UInt = #line) {
+    func launchTheApp(
+        expecting screen: AccessibilityID.Screen = .welcome,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
         app.launchEnvironment[AutomationEnvironment.animationsKey] = AutomationEnvironment.off
         app.launch()
         XCTAssertTrue(
-            app.staticTexts[AccessibilityID.Screen.welcome.identifier].appears(within: .launch),
-            "The welcome step never appeared",
+            app.staticTexts[screen.identifier].appears(within: .launch),
+            "The screen \(screen.identifier) never appeared",
             file: file,
             line: line
         )
     }
 
-    /// Launches with configuration sections replaced, the way a server could have sent them.
+    /// Launches with the flow replaced, the way a server could have sent it.
     func launchTheApp(
-        configuredWith fixtures: ConfigurationFixture...,
+        configuredWith fixture: ConfigurationFixture,
+        expecting screen: AccessibilityID.Screen = .welcome,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        for fixture in fixtures {
-            do {
-                app.launchEnvironment[fixture.environmentKey] = try fixture.contents()
-            } catch {
-                XCTFail("\(error)", file: file, line: line)
-                return
-            }
+        do {
+            app.launchEnvironment[EnvironmentFlowLoader.environmentKey] = try fixture.contents()
+        } catch {
+            XCTFail("\(error)", file: file, line: line)
+            return
         }
-        launchTheApp(file: file, line: line)
+        launchTheApp(expecting: screen, file: file, line: line)
     }
 
     /// Launches with the text size forced to an accessibility category, the way a courier who needs
@@ -91,39 +80,56 @@ extension OnboardingSteps {
         welcome.awaitAppearance(file: file, line: line).startPlanning()
     }
 
-    func chooseTransport(at index: Int, file: StaticString = #filePath, line: UInt = #line) {
-        let page = transport.awaitAppearance(file: file, line: line)
+    func choose(_ option: Transport, file: StaticString = #filePath, line: UInt = #line) {
+        choose(option.rawValue, on: .transport, file: file, line: line)
+    }
+
+    func choose(_ option: Area, file: StaticString = #filePath, line: UInt = #line) {
+        choose(option.rawValue, on: .area, file: file, line: line)
+    }
+
+    /// Answers a question by the position of its option, for one the built-in flow does not have.
+    func choose(_ index: Int, on screen: AccessibilityID.Screen, file: StaticString = #filePath, line: UInt = #line) {
+        let page = ChoicePage(app: app, screen: screen).awaitAppearance(file: file, line: line)
         page.select(index)
         page.tapContinue()
     }
 
-    func chooseServiceArea(at index: Int, file: StaticString = #filePath, line: UInt = #line) {
-        let page = serviceArea.awaitAppearance(file: file, line: line)
-        page.select(index)
+    func confirmTheEquipment(for transport: Transport, file: StaticString = #filePath, line: UInt = #line) {
+        let page = equipment(for: transport).awaitAppearance(file: file, line: line)
+        page.selectEveryOption()
         page.tapContinue()
     }
 
-    func confirmEveryEquipmentItem(file: StaticString = #filePath, line: UInt = #line) {
-        let page = equipment.awaitAppearance(file: file, line: line)
-        page.confirmEveryItem()
+    func changeTheTransport(from transport: Transport, file: StaticString = #filePath, line: UInt = #line) {
+        equipment(for: transport).awaitAppearance(file: file, line: line).changeTheChoice()
+    }
+
+    func enterHours(_ value: String, file: StaticString = #filePath, line: UInt = #line) {
+        let page = hours.awaitAppearance(file: file, line: line)
+        page.enter(value)
         page.tapContinue()
     }
 
-    func changeTransport(file: StaticString = #filePath, line: UInt = #line) {
-        equipment.awaitAppearance(file: file, line: line).changeTransport()
-    }
-
-    func enterWeeklyHours(_ value: String, file: StaticString = #filePath, line: UInt = #line) {
-        let page = weeklyHours.awaitAppearance(file: file, line: line)
-        page.enterHours(value)
+    /// Clears what the field holds before typing, unlike `enterHours`, which appends.
+    func replaceHours(with value: String, file: StaticString = #filePath, line: UInt = #line) {
+        let page = hours.awaitAppearance(file: file, line: line)
+        page.replace(with: value)
         page.tapContinue()
     }
 
-    /// Clears what the field holds before typing, unlike `enterWeeklyHours`, which appends.
-    func replaceWeeklyHours(with value: String, file: StaticString = #filePath, line: UInt = #line) {
-        let page = weeklyHours.awaitAppearance(file: file, line: line)
-        page.replaceHours(with: value)
-        page.tapContinue()
+    /// The four questions of the built-in flow, up to the plan.
+    func answerEverything(
+        transport: Transport = .bicycle,
+        area: Area = .cityCenter,
+        hours: String = "20",
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        choose(transport, file: file, line: line)
+        confirmTheEquipment(for: transport, file: file, line: line)
+        choose(area, file: file, line: line)
+        enterHours(hours, file: file, line: line)
     }
 
     func startOver(file: StaticString = #filePath, line: UInt = #line) {
@@ -135,7 +141,7 @@ extension OnboardingSteps {
     }
 
     func planAnotherWeek(file: StaticString = #filePath, line: UInt = #line) {
-        setupComplete.awaitAppearance(file: file, line: line).planAnotherWeek()
+        completion.awaitAppearance(file: file, line: line).planAnotherWeek()
     }
 
     /// The system Back control, which is the only navigation the application does not draw itself.
@@ -162,7 +168,7 @@ extension OnboardingSteps {
     ) {
         XCTAssertTrue(
             ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line).canContinue,
-            "Continue should be available on the \(screen.rawValue) step",
+            "Continue should be available on the \(screen.identifier) screen",
             file: file,
             line: line
         )
@@ -192,13 +198,13 @@ extension OnboardingSteps {
         let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
         XCTAssertTrue(
             page.isContinueReachable,
-            "Continue must stay reachable on the \(screen.rawValue) step",
+            "Continue must stay reachable on the \(screen.identifier) screen",
             file: file,
             line: line
         )
         XCTAssertTrue(
             page.hasScrollableContent,
-            "The \(screen.rawValue) step must scroll its content rather than compress it",
+            "The \(screen.identifier) screen must scroll its content rather than compress it",
             file: file,
             line: line
         )
@@ -218,13 +224,13 @@ extension OnboardingSteps {
         let frames = reading.actionFrames
         let isOneLine = frames.count > 1 && frames.allSatisfy { $0.minY == frames[0].minY }
         let expectedWidth = isOneLine ? (columnWidth - ScreenPage.betweenButtons) / 2 : columnWidth
-        XCTAssertFalse(frames.isEmpty, "The \(screen.rawValue) step offers no action", file: file, line: line)
+        XCTAssertFalse(frames.isEmpty, "The \(screen.identifier) screen offers no action", file: file, line: line)
         for frame in frames {
             XCTAssertEqual(
                 frame.width,
                 expectedWidth,
                 accuracy: 1,
-                "An action on the \(screen.rawValue) step does not span the width",
+                "An action on the \(screen.identifier) screen does not span the width",
                 file: file,
                 line: line
             )
@@ -239,11 +245,11 @@ extension OnboardingSteps {
     ) {
         let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
         let count = page.optionCount
-        XCTAssertGreaterThan(count, 0, "The \(screen.rawValue) step offers no option", file: file, line: line)
+        XCTAssertGreaterThan(count, 0, "The \(screen.identifier) screen offers no option", file: file, line: line)
         for index in Array(0..<count) + [0] {
             XCTAssertTrue(
                 page.revealOption(index),
-                "Option \(index) of the \(screen.rawValue) step cannot be scrolled into view",
+                "Option \(index) of the \(screen.identifier) screen cannot be scrolled into view",
                 file: file,
                 line: line
             )
@@ -262,9 +268,9 @@ extension OnboardingSteps {
         XCUIDevice.shared.orientation = orientation
     }
 
-    func expectEnteredHours(_ hours: String, file: StaticString = #filePath, line: UInt = #line) {
-        let page = weeklyHours.awaitAppearance(file: file, line: line)
-        XCTAssertEqual(page.enteredHours, hours, "The entered hours were lost", file: file, line: line)
+    func expectEnteredHours(_ value: String, file: StaticString = #filePath, line: UInt = #line) {
+        let page = hours.awaitAppearance(file: file, line: line)
+        XCTAssertEqual(page.enteredText, value, "The entered hours were lost", file: file, line: line)
     }
 
     func expectADeliveryEstimate(file: StaticString = #filePath, line: UInt = #line) {
@@ -280,7 +286,7 @@ extension OnboardingSteps {
         line: UInt = #line
     ) {
         let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
-        XCTAssertEqual(page.estimatedStops, stops, "The \(screen.rawValue) step states the wrong estimate", file: file, line: line)
+        XCTAssertEqual(page.estimatedStops, stops, "The \(screen.identifier) screen states the wrong estimate", file: file, line: line)
     }
 
     /// The completed plan replaces the whole stack, so nothing above it leads back into the flow.
@@ -290,6 +296,6 @@ extension OnboardingSteps {
         line: UInt = #line
     ) {
         let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
-        XCTAssertFalse(page.offersBack, "The \(screen.rawValue) step should offer no way back", file: file, line: line)
+        XCTAssertFalse(page.offersBack, "The \(screen.identifier) screen should offer no way back", file: file, line: line)
     }
 }

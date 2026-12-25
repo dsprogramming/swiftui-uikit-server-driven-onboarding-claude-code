@@ -1,14 +1,16 @@
 import CourierDomain
 
 extension StepPicture {
+    private static let names: [String: StepPicture] = [
+        "welcome": .welcome,
+        "parcel": .parcel,
+        "town": .town,
+        "clock": .clock,
+        "ready": .ready
+    ]
+
     init?(wireName: String) {
-        switch wireName {
-        case "welcome": self = .welcome
-        case "parcel": self = .parcel
-        case "town": self = .town
-        case "clock": self = .clock
-        case "ready": self = .ready
-        default: return nil
-        }
+        guard let picture = Self.names[wireName] else { return nil }
+        self = picture
     }
 }

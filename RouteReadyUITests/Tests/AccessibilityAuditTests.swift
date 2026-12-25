@@ -11,22 +11,27 @@ final class AccessibilityAuditTests: OnboardingUITestCase {
         try audit(.welcome)
 
         startPlanning()
-        try audit(.transportMode)
+        try audit(.transport)
 
-        chooseTransport(at: BundledOption.bicycle)
-        try audit(.equipmentReadiness)
+        choose(.bicycle)
+        try audit(Transport.bicycle.equipment)
 
-        confirmEveryEquipmentItem()
-        try audit(.serviceArea)
+        confirmTheEquipment(for: .bicycle)
+        try audit(.area)
 
-        chooseServiceArea(at: BundledOption.cityCenter)
-        try audit(.weeklyHours)
+        choose(.cityCenter)
+        try audit(.hours)
 
-        enterWeeklyHours("20")
-        try audit(.capacitySummary)
+        enterHours("20")
+        try audit(.plan)
 
         finishSetup()
-        try audit(.setupComplete)
+        try audit(.completion)
+    }
+
+    func testTheRequestToUpdatePassesTheAccessibilityAudit() throws {
+        launchTheApp(configuredWith: .unknownStep, expecting: .updateRequired)
+        try audit(.updateRequired)
     }
 }
 

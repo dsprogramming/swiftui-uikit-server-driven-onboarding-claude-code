@@ -1,45 +1,40 @@
 import AppComposition
 import CourierData
+import CourierDomain
 import Testing
 
 @Suite("Application composition")
 struct AppCompositionTests {
-    @Test("The real bundled graph loads a complete onboarding definition")
-    func loadsDefinition() async {
-        let definition = await AppComposition(environment: [:]).makeLoadOnboarding()()
-
-        #expect(definition.flow.steps.count == 6)
-        #expect(definition.flow.steps.map(\.id.rawValue) == ["welcome", "transport", "equipment", "area", "availability", "plan"])
+    @Test("The real bundled graph loads the built-in flow")
+    func loadsTheFlow() async {
+        #expect(await revision(environment: [:]) == "built-in-1")
     }
 
-    @Test("A debug build lets automation replace a configuration section through the environment")
+    @Test("A debug build lets automation replace the flow through the environment")
     func honorsAnEnvironmentOverrideInDebug() async {
-        let key = EnvironmentOverrideResourceLoader.environmentKey(for: .config)
-        let composition = AppComposition(environment: [key: Self.narrowHoursConfig])
-
-        let definition = await composition.makeLoadOnboarding()()
+        let revision = await revision(environment: [EnvironmentFlowLoader.environmentKey: Self.shortFlow])
 
         #if DEBUG
-        #expect(definition.config.weeklyHoursBounds.maximum == 10)
+        #expect(revision == "short")
         #else
-        #expect(definition.config.weeklyHoursBounds.maximum == 60)
+        #expect(revision == "built-in-1")
         #endif
     }
 
-    private static let narrowHoursConfig = """
+    private func revision(environment: [String: String]) async -> String? {
+        let loaded = await AppComposition(environment: environment).makeLoadOnboarding()()
+        guard case let .ready(flow) = loaded else { return nil }
+        return flow.revision
+    }
+
+    private static let shortFlow = """
     {
-      "version": 1,
-      "weeklyHours": { "minimum": 5, "maximum": 10 },
-      "equipmentRequirements": {
-        "bicycle": ["insulated_delivery_bag"],
-        "scooter": ["insulated_delivery_bag"],
-        "car": ["insulated_delivery_bag"]
-      },
-      "capacity": {
-        "baseStopsPerHour": 2,
-        "transportMultipliers": { "bicycle": 1, "scooter": 1, "car": 1 },
-        "areaMultipliers": { "city_center": 1, "residential": 1, "mixed": 1 }
-      }
+      "version": 2,
+      "revision": "short",
+      "language": "en",
+      "steps": [
+        { "id": "plan", "type": "summary", "required": true, "title": "Plan", "params": { "completion": { "title": "Ready" } } }
+      ]
     }
     """
 }

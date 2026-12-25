@@ -17,27 +17,27 @@ RouteReadyUITests/
 ├── Tests/      scenarios in the courier's vocabulary, no XCUIElement in sight
 ├── Steps/      that vocabulary, implemented against pages, plus the expectations a scenario states
 ├── Pages/      one type per screen, holding the element queries
-├── Base/       ScreenPage, the XCTestCase every scenario starts from, and ConfigurationFixture
-└── Fixtures/   JSON configuration sections, written exactly as a server would send them
+├── Base/       ScreenPage, the XCTestCase every scenario starts from, BuiltInFlow, and ConfigurationFixture
+└── Fixtures/   JSON flows, written exactly as a server would send them
 ```
 
 1. A scenario reads as what a courier does and what they should see; it never touches an element.
 2. A page knows how to reach controls on its screen and asserts nothing about intent.
 3. Every step forwards `file` and `line`, so a failure points at the scenario rather than the helper.
-4. `ChoicePage` serves both selection steps, mirroring the single `ChoiceView` the app uses for them.
+4. `ChoicePage` serves every step with options, for one or several, mirroring the single `ChoiceView` the app uses for them.
 
 ## Identity
 
 - Elements are found by `AccessibilityID` from `CourierUI`, never by display copy, so wording changes and localization cannot break the suite.
-- A new screen adds a case to `AccessibilityID.Screen` and passes it to `OnboardingScaffold`; the title carries the identifier.
+- The title of a step carries `AccessibilityID.Screen.step` with the ID of the step, so a new question needs no new identifier; a screen that is not a step adds a case of its own.
 - A page calls `reveal` before it taps a row, because a row can be below the edge of the screen on a small phone, at a large text size, or in a long list.
-- Selectable rows are addressed by position, because configuration decides which options exist; scenarios name the position through `BundledOption`.
+- Selectable rows are addressed by position, because the flow decides which options exist; `Base/BuiltInFlow.swift` names the positions and the step IDs of the built-in flow, and it is the only place that does.
 
-## Configuration
+## Fixtures
 
-- A scenario that needs another configuration launches with `launchTheApp(configuredWith:)` and a `ConfigurationFixture`.
-- The fixture travels in the launch environment under `EnvironmentOverrideResourceLoader.environmentKey(for:)`, which this target links `CourierData` to read.
-- The app honors it in debug builds only, and it passes through the real decoding, validation, and fallback, so a fixture can never bypass a rule the app enforces.
+- A scenario that needs another flow launches with `launchTheApp(configuredWith:)` and a `ConfigurationFixture`.
+- The fixture travels in the launch environment under `EnvironmentFlowLoader.environmentKey`, which this target links `CourierData` to read.
+- The app honors it in debug builds only, and it passes through the real reader, rules, and fallback, so a fixture can never bypass a rule the app enforces.
 - A new fixture is a new JSON file in `Fixtures/` plus a case in `ConfigurationFixture` that says in one sentence what it changes.
 
 ## What to assert
@@ -56,7 +56,10 @@ RouteReadyUITests/
 
 ## Adding a screen
 
-1. `AccessibilityID.Screen` case, used by the screen's `OnboardingScaffold`.
+A new question needs none of this: it is a change of the flow, and `ChoicePage` or `InputPage` already drives it.
+A new type of step, or a screen that is not a step, needs all of it.
+
+1. `AccessibilityID.Screen` case for a screen that is not a step, used by the screen's `OnboardingScaffold`.
 2. A page in `Pages/` and a property for it in `OnboardingSteps`.
 3. The steps a courier takes on it, in `Steps/`.
 4. A scenario for its own rule, and a line in `testEveryStepStaysUsableAtAccessibilityTextSizes`.

@@ -14,6 +14,13 @@ public struct FlowProgress: Equatable, Sendable {
     /// A condition only looks back, so an answer never moves the steps in front of the current one.
     public var currentStep: FlowStep { flow.path(for: answers)[depth] }
 
+    public var currentAnswer: StepAnswer? { answers[currentStep.id] }
+
+    /// The position of a step the person has already passed, or nothing when Back cannot reach it.
+    public func depth(of step: OnboardingStepID) -> Int? {
+        flow.path(for: answers).prefix(depth).firstIndex { $0.id == step }
+    }
+
     /// Keeps the answer to the current step and moves to the next one, or returns nothing after the last.
     public mutating func advance(with answer: StepAnswer? = nil) -> FlowStep? {
         if let answer { answers[currentStep.id] = answer }

@@ -10,7 +10,7 @@ Start with whichever question you actually have.
 |---|---|
 | Why a choice was made the way it was | [PLAN.md](PLAN.md#1-decisions) |
 | What a package may import, and what the domain may not touch | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| What a configuration file is allowed to say | [CONFIGURATION.md](CONFIGURATION.md) |
+| Where the flow comes from and what the app does with one it cannot use | [CONFIGURATION.md](CONFIGURATION.md) |
 | Which target owns a type, and what was left out on purpose | [TYPE-GRAPH.md](TYPE-GRAPH.md) |
 | How the app looks, how it adapts to a tablet or a folding phone, and what a port has to match | [design/](design/README.md) |
 | How to bring the design to Android or the web | [design/PORTING.md](design/PORTING.md) |
@@ -28,7 +28,7 @@ The product overview, the stack, and the commands live in the [repository README
 
 The record of what was decided and why, so a later change cannot silently replace an earlier trade-off.
 
-- [1. Decisions](PLAN.md#1-decisions) — D1 to D23, from platform and package ownership to the completion screen, configuration fixtures, agent guardrails, one instruction file for every agent, continuous integration, the localization trigger, the design system, and adaptive layouts
+- [1. Decisions](PLAN.md#1-decisions) — D1 to D25, from platform and package ownership to the server-driven flow, the completion screen, flow fixtures, agent guardrails, one instruction file for every agent, continuous integration, the localization trigger, the design system, and adaptive layouts
 - [2. Configuration contract](PLAN.md#2-configuration-contract) — what a production source would have to expose
 - [3. Test strategy](PLAN.md#3-test-strategy) — each risk paired with the verification that covers it
 - [4. Work blocks](PLAN.md#4-work-blocks) — the eight blocks and their state
@@ -41,7 +41,7 @@ Package boundaries, the runtime flow through the coordinator, and the engineerin
 
 ### [CONFIGURATION.md](CONFIGURATION.md)
 
-The flow and product configuration contracts: the fields, the validation rules a configuration has to satisfy, and the atomic fallback that replaces both sections on any failure.
+Where the flow comes from, what a change of it can do without a new app, and what a courier sees when the app cannot use it; the contract itself is in `routeready-spec`.
 
 ### [TYPE-GRAPH.md](TYPE-GRAPH.md)
 
@@ -73,7 +73,7 @@ The four arrangements of a screen, the rule that chooses one, their sizes, and w
 
 ### [TESTING.md](TESTING.md)
 
-The test layers, a table that maps every product behavior B1 to B21 to the package tests and end-to-end scenarios that prove it, the configuration fixtures, the hook tests, and the commands that run each suite.
+The test layers, a table that maps every product behavior B1 to B23 to the package tests and end-to-end scenarios that prove it, the flow fixtures, the hook tests, and the commands that run each suite.
 It is the table a port of the app to another platform extends with its own column.
 
 ### [DEFINITION-OF-DONE.md](DEFINITION-OF-DONE.md)

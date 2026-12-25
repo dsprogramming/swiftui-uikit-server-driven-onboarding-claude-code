@@ -30,39 +30,38 @@
 ## Block 2 — Courier domain
 
 - [ ] Domain types are platform-independent, validated, and explicitly `Sendable` where possible.
-- [ ] The flow validates completeness, unique IDs and kinds, lifecycle positions, and prerequisites.
-- [ ] Equipment readiness requires transport and is cleared when transport changes.
-- [ ] Weekly hours and capacity configuration reject invalid values.
-- [ ] Capacity calculation uses `Decimal` and rounds down once.
+- [ ] A flow has unique IDs, one summary at the end, and references only to earlier steps.
+- [ ] Answers are kept by step ID and never cleared, and the path decides which of them are used.
+- [ ] A typed number follows the limits and the precision of its step.
+- [ ] The estimate uses `Decimal` and rounds down once.
 
 ## Block 3 — Data mapping
 
 - [ ] DTOs and raw IDs are private to `CourierData`.
-- [ ] Unsupported versions and incomplete maps fail validation.
-- [ ] Flow and config publish atomically as one domain definition.
-- [ ] Any source, decoding, mapping, or validation failure returns the complete built-in definition.
+- [ ] Every example of `routeready-spec` gives its expected result.
+- [ ] A flow is used as a whole; any failure to load or read it gives the built-in flow.
+- [ ] A required step the app cannot show gives the request to update, and an optional one is skipped and logged.
 - [ ] Bundled and failure paths are covered by tests.
 
 ## Block 4 — User interface
 
 - [ ] SwiftUI screens are hosted by UIKit navigation.
-- [ ] View models do not know about the coordinator, flow, session, repository, or router.
+- [ ] View models do not know about the coordinator, a flow, its progress, a repository, or the router.
 - [ ] User input errors remain typed until the UI maps them into copy.
 - [ ] Repeated and stale callbacks cannot advance the active flow.
 - [ ] System Back rewinds the flow to the visible screen, also past a skipped step.
 
-## Block 5 — Equipment readiness
+## Block 5 — Equipment
 
-- [ ] Requirements are configuration-driven for every transport mode.
-- [ ] The equipment screen cannot be built before transport is selected.
-- [ ] Continue is unavailable until every configured item is confirmed.
-- [ ] The summary requires equipment readiness.
-- [ ] Tests cover incomplete confirmation, invalid ordering, and transport changes.
+- [ ] The flow has an equipment step for every transport, each with its own condition.
+- [ ] Continue is unavailable until as many items are confirmed as the flow asks for.
+- [ ] The equipment confirmed for a transport is there again after changing to another and back.
+- [ ] Tests cover incomplete confirmation and transport changes.
 
 ## Block 6 — Composition and workflow
 
 - [ ] The app target imports only UIKit and `AppComposition`.
-- [ ] Composition loads the real bundled definition in a test.
+- [ ] Composition loads the real bundled flow in a test.
 - [ ] README, architecture, configuration, plan, and type graph agree with the code.
 - [ ] `AGENTS.md`, `CLAUDE.md`, skills, agents, commands, hooks, settings, and AI workflow documentation are tracked.
 - [ ] Hook scripts and invariant scripts are executable and self-tested.
@@ -70,9 +69,9 @@
 ## Block 7 — Completion and release hardening
 
 - [ ] Finish setup replaces the stack with a completion screen that states the estimate and offers no way back.
-- [ ] Plan another week starts at Welcome with no answers, once per tap, and not after the coordinator stops.
+- [ ] Plan another week starts at the first step with no answers, once per tap, and not after the coordinator stops.
 - [ ] Start over keeps every answer, and both meanings are pinned by package and end-to-end tests.
-- [ ] A debug build accepts a configuration section from the launch environment; a release build compiles that path out.
+- [ ] A debug build accepts a flow from the launch environment; a release build compiles that path out.
 - [ ] End-to-end scenarios prove reordering, fallback, configured bounds, and exact estimates through fixtures.
 - [ ] Every product behavior in `docs/TESTING.md` names the tests that prove it.
 - [ ] `guard-bash.py` refuses chained and wrapped forms of every forbidden command, and `Scripts/test-hooks.sh` proves every hook inside `Scripts/verify.sh`.
@@ -80,7 +79,7 @@
 ## Release-readiness check
 
 - [ ] The CI workflow is green on the commit to be tagged, and `CHANGELOG.md` has a section for the version.
-- [ ] `Scripts/uitest.sh` passes, covering all six steps and the completion screen, Back navigation, Start over, Plan another week, changing transport, rejected availability in both directions, configuration fixtures, exact estimates, an accessibility text-size walkthrough, and the accessibility audit.
+- [ ] `Scripts/uitest.sh` passes, covering all six steps and the completion screen, Back navigation, Start over, Plan another week, changing transport, rejected availability in both directions, flow fixtures, the request to update, exact estimates, an accessibility text-size walkthrough, and the accessibility audit.
 - [ ] Visually confirm no label is truncated at large Dynamic Type sizes; the audit flags clipped text and missing Dynamic Type support, but a label can still be drawn truncated.
 - [ ] Confirm the summary explains that the capacity value is an estimate, and the completion screen that nothing is stored.
 - [ ] Confirm the test and scenario counts in `README.md` and `docs/TESTING.md` match the last runs.

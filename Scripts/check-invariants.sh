@@ -46,15 +46,6 @@ scan_swift() {
 	done < <(grep -rnE --include='*.swift' "$pattern" "$directory" 2>/dev/null)
 }
 
-check_product_pattern() {
-	local file="$1"
-	local pattern="$2"
-	local message="$3"
-	if [ ! -f "$file" ] || ! grep -qE "$pattern" "$file" 2>/dev/null; then
-		report "$file:1" "INV-10" "$message"
-	fi
-}
-
 check_all() {
 	local root="$1"
 	local domain="$root/LocalPackages/CourierOnboarding/Sources/CourierDomain"
@@ -103,26 +94,19 @@ check_all() {
 				[ -n "$hit" ] || continue
 				case "$hit" in *"$OPT_OUT"*) continue ;; esac
 				report "$view_model:${hit%%:*}" "INV-5" \
-					"view models must not reference navigation, coordinator, flow, session, or repository ownership"
-			done < <(grep -nE '\b(NavigationRouter|OnboardingCoordinator|OnboardingFlow|OnboardingSession|OnboardingDefinitionRepository|OnboardingDefinitionProviding)\b' "$view_model" 2>/dev/null)
+					"view models must not reference navigation, a coordinator, a flow, its progress, or a repository"
+			done < <(grep -nE '\b(NavigationRouter|OnboardingCoordinator|FlowDefinition|FlowProgress|FlowRepository|FlowProviding)\b' "$view_model" 2>/dev/null)
 		done < <(find "$ui" \( -name '*ViewModel.swift' -o -name '*ViewModels.swift' \) 2>/dev/null)
 	fi
 
 	# INV-6: Flow progression is synchronous and platform-independent.
-	local flow="$domain/Flow/OnboardingFlow.swift"
-	if [ -f "$flow" ]; then
-		local hit
-		while IFS= read -r hit; do
-			[ -n "$hit" ] || continue
-			case "$hit" in *"$OPT_OUT"*) continue ;; esac
-			report "$flow:${hit%%:*}" "INV-6" "OnboardingFlow must contain no async or await"
-		done < <(grep -nE '\b(async|await)\b' "$flow" 2>/dev/null)
-	fi
+	scan_swift "$domain/Flow" '\b(async|await)\b' \
+		"INV-6" "progress through a flow must contain no async or await"
 
-	# INV-7: Raw wire vocabulary stays in CourierData and its resources.
-	local wire_pattern='"(transport_mode|equipment_readiness|service_area|weekly_hours|capacity_summary|city_center|insulated_delivery_bag|phone_mount|protective_helmet|reflective_gear|vehicle_documents)"'
-	scan_swift "$domain" "$wire_pattern" "INV-7" "raw wire identifier must be mapped inside CourierData"
-	scan_swift "$ui" "$wire_pattern" "INV-7" "UI must use typed domain values rather than wire identifiers"
+	# INV-7: The words of the flow format stay in CourierData.
+	local format_words='"(single_choice|multi_choice|dependency_skipped|minimumSelected|changeButton|isOneOf)"'
+	scan_swift "$domain" "$format_words" "INV-7" "the format of a flow must be read inside CourierData"
+	scan_swift "$ui" "$format_words" "INV-7" "UI must use typed domain values rather than the format of a flow"
 
 	# INV-8: Fractional domain quantities use Decimal rather than Double.
 	scan_swift "$domain" '(hours|rate|multiplier|capacity|stops)[[:space:]]*:[[:space:]]*Double\b' \
@@ -141,24 +125,20 @@ check_all() {
 		done < <(grep -rnE --include='*.swift' '^[[:space:]]*public (struct|enum|protocol) ' "$domain" 2>/dev/null)
 	fi
 
-	# INV-10: Client-owned product dependencies cannot be removed by configuration.
-	local step_contract="$domain/Flow/OnboardingStep+Contract.swift"
-	local session="$domain/Flow/OnboardingSession.swift"
-	local equipment_configuration="$domain/Models/EquipmentConfiguration.swift"
-	local capacity_configuration="$domain/Models/CapacityConfiguration.swift"
-
-	check_product_pattern "$step_contract" 'case \.equipmentReadiness: \[\.transportMode\]' \
-		"equipment readiness must require transport selection"
-	check_product_pattern "$step_contract" 'case \.capacitySummary: Set\(SessionKey\.allCases\)' \
-		"capacity summary must require every session key"
-	check_product_pattern "$session" 'if transportMode != value \{ equipmentReadiness = nil \}' \
-		"changing transport must clear stale equipment readiness"
-	check_product_pattern "$equipment_configuration" 'Set\(requirements\.keys\) == Set\(TransportMode\.allCases\)' \
-		"equipment requirements must cover every transport mode"
-	check_product_pattern "$capacity_configuration" 'Set\(transportMultipliers\.keys\) == Set\(TransportMode\.allCases\)' \
-		"capacity multipliers must cover every transport mode"
-	check_product_pattern "$capacity_configuration" 'Set\(areaMultipliers\.keys\) == Set\(ServiceArea\.allCases\)' \
-		"capacity multipliers must cover every service area"
+	# INV-10: The app knows types of steps and never a particular flow, so a new question needs no new app.
+	# The IDs come from the built-in flow; a word that also names an icon or a picture is found only inside an ID.
+	local flow="$data/Resources/flow.json"
+	if [ ! -f "$flow" ]; then
+		report "$flow:1" "INV-10" "the built-in flow is missing"
+	else
+		local ids
+		ids=$(grep -oE '"id": *"[a-z0-9_-]+"' "$flow" | sed -E 's/.*"([a-z0-9_-]+)"$/\1/' | sort -u | paste -sd '|' -)
+		local target
+		for target in "$domain" "$data" "$ui" "$composition"; do
+			scan_swift "$target" "(StepID|OptionID)\(\"|(==|case) *\"($ids)\"" \
+				"INV-10" "the app must not name a step or an option of a particular flow"
+		done
+	fi
 
 	# INV-11: No third-party package dependencies.
 	if [ -d "$root/LocalPackages" ]; then
@@ -182,8 +162,7 @@ self_test() {
 	local tmp="$SELF_TEST_TMP"
 	local courier="$tmp/LocalPackages/CourierOnboarding/Sources"
 
-	mkdir -p "$courier/CourierDomain/Flow" "$courier/CourierDomain/Models"
-	mkdir -p "$courier/CourierData" "$courier/CourierUI"
+	mkdir -p "$courier/CourierDomain/Flow" "$courier/CourierData/Resources" "$courier/CourierUI"
 	mkdir -p "$tmp/LocalPackages/AppToolkit/Sources/AppNavigation"
 	mkdir -p "$tmp/LocalPackages/DesignSystem/Sources/DesignSystem"
 	mkdir -p "$tmp/LocalPackages/AppComposition/Sources/AppComposition" "$tmp/RouteReady"
@@ -193,25 +172,16 @@ self_test() {
 		import CourierData
 		public struct BadCapacity {
 		    let rate: Double
-		    let wireType = "transport_mode"
+		    let type = "single_choice"
 		}
 	EOF
-	cat >"$courier/CourierDomain/Flow/OnboardingFlow.swift" <<-'EOF'
-		public struct OnboardingFlow {
+	cat >"$courier/CourierDomain/Flow/FlowProgress.swift" <<-'EOF'
+		public struct FlowProgress {
 		    func advance() async {}
 		}
 	EOF
-	cat >"$courier/CourierDomain/Flow/OnboardingStep+Contract.swift" <<-'EOF'
-		public struct OnboardingStepContract {}
-	EOF
-	cat >"$courier/CourierDomain/Flow/OnboardingSession.swift" <<-'EOF'
-		public struct OnboardingSession {}
-	EOF
-	cat >"$courier/CourierDomain/Models/EquipmentConfiguration.swift" <<-'EOF'
-		public struct EquipmentConfiguration {}
-	EOF
-	cat >"$courier/CourierDomain/Models/CapacityConfiguration.swift" <<-'EOF'
-		public struct CapacityConfiguration {}
+	cat >"$courier/CourierData/Resources/flow.json" <<-'EOF'
+		{ "steps": [{ "id": "transport", "type": "info" }] }
 	EOF
 	cat >"$courier/CourierData/Bad.swift" <<-'EOF'
 		import SwiftUI
@@ -219,11 +189,12 @@ self_test() {
 	cat >"$courier/CourierUI/BadViewModel.swift" <<-'EOF'
 		import CourierData
 		final class BadViewModel {
-		    let session: OnboardingSession
+		    let progress: FlowProgress
 		}
 	EOF
 	cat >"$courier/CourierUI/BadView.swift" <<-'EOF'
 		let title = Text("Plan").padding(20)
+		let asksForTransport = step.id.rawValue == "transport"
 	EOF
 	cat >"$tmp/LocalPackages/AppToolkit/Sources/AppNavigation/Bad.swift" <<-'EOF'
 		import CourierUI
@@ -257,43 +228,21 @@ self_test() {
 
 	local clean
 	clean=$(mktemp -d "${TMPDIR:-/tmp}/routeready-clean.XXXXXX") || exit 1
-	local clean_domain="$clean/LocalPackages/CourierOnboarding/Sources/CourierDomain"
-	mkdir -p "$clean_domain/Flow" "$clean_domain/Models"
-	cat >"$clean_domain/Flow/OnboardingFlow.swift" <<-'EOF'
-		public struct OnboardingFlow: Sendable {}
-	EOF
-	cat >"$clean_domain/Flow/OnboardingStep+Contract.swift" <<-'EOF'
-		public enum SessionKey: CaseIterable, Sendable { case transportMode, equipmentReadiness }
-		public struct OnboardingStepContract: Sendable {
-		    func requirements(_ kind: Kind) -> Set<SessionKey> {
-		        switch kind {
-		        case .equipmentReadiness: [.transportMode]
-		        case .capacitySummary: Set(SessionKey.allCases)
-		        }
-		    }
+	local clean_courier="$clean/LocalPackages/CourierOnboarding/Sources"
+	mkdir -p "$clean_courier/CourierDomain/Flow" "$clean_courier/CourierData/Resources" "$clean_courier/CourierUI"
+	cat >"$clean_courier/CourierDomain/Flow/FlowProgress.swift" <<-'EOF'
+		public struct FlowProgress: Sendable {
+		    mutating func advance() {}
 		}
 	EOF
-	cat >"$clean_domain/Flow/OnboardingSession.swift" <<-'EOF'
-		public struct OnboardingSession: Sendable {
-		    mutating func apply(_ value: Mode) {
-		        if transportMode != value { equipmentReadiness = nil }
-		    }
-		}
+	cat >"$clean_courier/CourierData/StepIcon+WireName.swift" <<-'EOF'
+		let names = ["car": StepIcon.car]
 	EOF
-	cat >"$clean_domain/Models/EquipmentConfiguration.swift" <<-'EOF'
-		public struct EquipmentConfiguration: Sendable {
-		    func validate() {
-		        _ = Set(requirements.keys) == Set(TransportMode.allCases)
-		    }
-		}
+	cat >"$clean_courier/CourierUI/View.swift" <<-'EOF'
+		let isFirst = step.id == steps.first?.id
 	EOF
-	cat >"$clean_domain/Models/CapacityConfiguration.swift" <<-'EOF'
-		public struct CapacityConfiguration: Sendable {
-		    func validate() {
-		        _ = Set(transportMultipliers.keys) == Set(TransportMode.allCases)
-		        _ = Set(areaMultipliers.keys) == Set(ServiceArea.allCases)
-		    }
-		}
+	cat >"$clean_courier/CourierData/Resources/flow.json" <<-'EOF'
+		{ "steps": [{ "id": "car", "type": "info" }] }
 	EOF
 
 	STATUS=0

@@ -74,30 +74,26 @@ struct FlowProgressTests {
         #expect(progress.depth == 0)
     }
 
-    /// Only a car is asked for a permit.
-    private func makeFlow() throws -> FlowDefinition {
-        let steps = [
-            FlowStep(id: OnboardingStepID("welcome"), title: "Welcome", content: .info(InfoContent())),
-            FlowStep(id: transport, title: "Transport", content: .singleChoice(choice("bicycle", "car"))),
-            FlowStep(
-                id: OnboardingStepID("permit"),
-                title: "Permit",
-                conditions: [ChoiceCondition(step: transport, isOneOf: [OptionID("car")])],
-                content: .singleChoice(choice("yes", "no"))
-            ),
-            FlowStep(id: OnboardingStepID("hours"), title: "Hours", content: .input(InputContent(
-                label: "Hours", field: "Hours", unit: "hours", minimum: 5, maximum: 60, decimals: 2
-            ))),
-            FlowStep(id: OnboardingStepID("plan"), title: "Plan", content: .summary(SummaryContent(
-                completion: CompletionContent(title: "Ready")
-            )))
-        ]
-        return try FlowDefinition(revision: "test", language: "en", drafts: steps.map {
-            StepDraft(id: $0.id, isRequired: true, step: .success($0))
-        })
+    @Test("Only a step already passed has a position to go back to")
+    func findsAStepBehind() throws {
+        var progress = FlowProgress(try makeFlow())
+        _ = progress.advance()
+        #expect(progress.depth(of: transport) == nil)
+
+        _ = progress.advance(with: car)
+
+        #expect(progress.depth(of: transport) == 1)
+        #expect(progress.depth(of: OnboardingStepID("hours")) == nil)
     }
 
-    private func choice(_ options: String...) -> SingleChoiceContent {
-        SingleChoiceContent(label: "Choice", options: options.map { ChoiceOption(id: OptionID($0), title: $0) })
+    /// Only a car is asked for a permit.
+    private func makeFlow() throws -> FlowDefinition {
+        try CourierOnboardingTests.makeFlow([
+            makeInfo("welcome"),
+            makeChoice("transport", of: ["bicycle", "car"]),
+            makeChoice("permit", of: ["yes", "no"], when: [only("car", of: "transport")]),
+            FlowStep(id: OnboardingStepID("hours"), title: "Hours", content: .input(makeInput())),
+            makeSummary()
+        ])
     }
 }
