@@ -6,6 +6,12 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ## [Unreleased]
 
+### Fixed
+
+- CI retries a failed end-to-end scenario again: the asynchronous `tearDown` ended the test process on a failed assertion, so the retry never ran.
+- CI stops an end-to-end scenario after ten minutes and retries it in a new process, instead of hanging until the two-hour limit of the job.
+- The end-to-end suite waits up to 60 seconds for the launch and 20 seconds for a step, so an app that stalls for some seconds on a slow CI machine no longer fails a scenario.
+
 ## [0.0.3] — 2026-12-25
 
 ### Added

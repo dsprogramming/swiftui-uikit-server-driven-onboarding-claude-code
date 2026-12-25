@@ -46,6 +46,7 @@ RouteReadyUITests/
 - Pair every "unavailable" with the action that makes it available, so the test proves the control works rather than that it is broken.
 - A rejected value is followed by an accepted one on the same step, for the same reason.
 - Never sleep; every wait goes through `awaitAppearance`, which reports against the caller.
+- Keep `setUp` and `tearDown` synchronous: after an `async` `tearDown` a failed assertion ends the test process.
 
 ## Keeping it fast
 

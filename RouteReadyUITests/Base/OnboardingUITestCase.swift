@@ -12,8 +12,12 @@ class OnboardingUITestCase: XCTestCase, OnboardingSteps {
     }
 
     /// The simulator keeps the orientation between runs, so a scenario that turned the device hands it back upright.
-    override func tearDown() async throws {
-        XCUIDevice.shared.orientation = .portrait
-        try await super.tearDown()
+    ///
+    /// It must stay synchronous: with an `async` one, a failed assertion ends the whole test process, and a retry in the same process never happens.
+    override nonisolated func tearDown() {
+        MainActor.assumeIsolated {
+            XCUIDevice.shared.orientation = .portrait
+        }
+        super.tearDown()
     }
 }

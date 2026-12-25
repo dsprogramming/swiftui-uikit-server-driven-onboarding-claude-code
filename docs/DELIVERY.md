@@ -32,7 +32,7 @@ In order, the `gate` job:
 3. prints the toolchain in **Show the toolchain**: `xcodebuild -version`, `swift --version`, and the first available iPhone simulators;
 4. installs SwiftLint 0.59.1 if the runner has another version, from the release's portable zip;
 5. runs `Scripts/verify.sh`;
-6. runs `Scripts/uitest.sh -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" -retry-tests-on-failure -test-iterations 2`, with `UITEST_DEVICE` set from the optional `device` input, or to iPhone 17 Pro on the macOS 15 images;
+6. runs `Scripts/uitest.sh -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" -retry-tests-on-failure -test-iterations 2 -test-repetition-relaunch-enabled YES` and a limit of ten minutes for each scenario, with `UITEST_DEVICE` set from the optional `device` input, or to iPhone 17 Pro on the macOS 15 images;
 7. uploads the result bundle as the `ui-test-results` artifact;
 8. runs `Scripts/simulator-app.sh` and uploads the packed debug app as the `simulator-app` artifact.
 
@@ -43,7 +43,9 @@ In order, the `gate` job:
 - The concurrency group is `ci-${{ github.ref }}`, and `cancel-in-progress` is true only for pull requests.
 - The upload step runs whenever the workflow is not cancelled (`if: ${{ !cancelled() }}`), so a failed run keeps its bundle.
 - `ui-test-results` is the `.xcresult` bundle at `$RUNNER_TEMP/UITests.xcresult`, kept for 14 days; `if-no-files-found: ignore` skips the upload without failing the job when no bundle exists.
-- CI retries a failed scenario once with `-retry-tests-on-failure -test-iterations 2`; the bundle records the retry, so a flake is visible rather than hidden.
+- After a failure CI runs the suite a second time in a new test process, with `-retry-tests-on-failure -test-iterations 2 -test-repetition-relaunch-enabled YES`; a scenario that fails both times fails the gate, and a green first pass is not repeated.
+  The bundle records the retry, so a flake is visible rather than hidden.
+- A scenario still running after ten minutes is stopped and counts as failed, with `-test-timeouts-enabled YES` and an allowance of 600 seconds; without it a hung simulator holds the job until `timeout-minutes`.
 - The release job runs on `ubuntu-latest`, needs `gate`, and only runs for a ref that starts with `refs/tags/v`.
 
 ### Supply chain

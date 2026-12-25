@@ -175,7 +175,7 @@ Both scripts resolve a device through [`Scripts/simulator.sh`](Scripts/simulator
 ### In continuous integration
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs both scripts on a GitHub-hosted macOS runner, on every push to `main` and every pull request: `Scripts/verify.sh` first, then `Scripts/uitest.sh`, whose result bundle is kept as the `ui-test-results` artifact for two weeks.
-A failed scenario is retried once there, and the result bundle records the retry, so a flake is visible rather than hidden.
+A failed or hung scenario is retried once there, and the result bundle records the retry, so a flake is visible rather than hidden.
 
 Anyone with write access can run it by hand: **Actions → CI → Run workflow**, optionally choosing another macOS runner image and naming a simulator.
 Hosted macOS capacity is sometimes short, and a job that waits too long is cancelled before it starts; another image has its own queue.

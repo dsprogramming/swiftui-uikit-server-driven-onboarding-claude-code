@@ -75,11 +75,17 @@ jobs:
         env:
           # The first iPhone on the macOS 15 images has iOS 18.5; a named one keeps the suite on iOS 26, as on macos-latest.
           UITEST_DEVICE: ${{ inputs.device || (startsWith(env.RUNNER_IMAGE, 'macos-15') && 'iPhone 17 Pro') || '' }}
+        # The slowest scenario takes about three minutes here, so one that is still running after ten is stuck.
+        # Stopping it ends the test process, and only a second pass in a new process can retry it; that pass runs the whole suite again, and only after a failure.
         run: |
           Scripts/uitest.sh \
             -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
             -retry-tests-on-failure \
-            -test-iterations 2
+            -test-iterations 2 \
+            -test-repetition-relaunch-enabled YES \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 600 \
+            -maximum-test-execution-time-allowance 600
 
       - name: Upload the result bundle
         if: ${{ !cancelled() }}
