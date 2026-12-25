@@ -56,7 +56,7 @@ Prefer one primary production type per file. Keep private implementation helpers
 
 ## Resources
 
-`CourierData` processes `Sources/CourierData/Resources`. `flow.json` is accessed through `Bundle.module`. It is a copy from `routeready-spec`, made by `Scripts/update-specification.sh`, and it is also the fallback, so a package test reads it and fails when it is missing or broken.
+`CourierData` processes `Sources/CourierData/Resources`. `flow.json` is accessed through `Bundle.module`. It is a copy from `server-driven-app-contracts`, made by `Scripts/update-specification.sh`, and it is also the fallback, so a package test reads it and fails when it is missing or broken.
 
 `DesignSystem` processes `Sources/DesignSystem/Resources`, which holds its asset catalog. The app icon, accent colour, and launch artwork stay in the app target, because the system reads them from the main bundle.
 

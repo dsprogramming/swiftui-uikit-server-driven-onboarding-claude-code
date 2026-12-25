@@ -3,11 +3,11 @@ import CourierDomain
 import CourierUI
 import Testing
 
-/// What happens once the summary is accepted: the completion screen, and starting another plan from it.
+/// What happens once the plan is accepted: the completion screen, and starting another plan from it.
 @MainActor
 @Suite("Onboarding completion")
 struct OnboardingCompletionTests {
-    @Test("Finishing the summary replaces the whole stack with the completion screen and reports the plan once")
+    @Test("An accepted plan replaces the whole stack with the completion screen and reports the plan once")
     func presentsCompletionAfterTheSummary() async throws {
         // Given
         let context = try Context()
@@ -15,7 +15,7 @@ struct OnboardingCompletionTests {
         let summary = try #require(context.screens.built.last)
 
         // When
-        summary.actions.finish(nil)
+        try await context.send(answeredWith: .accepted)
 
         // Then
         let completion = try #require(context.screens.completions.first)
@@ -32,7 +32,7 @@ struct OnboardingCompletionTests {
         let context = try Context()
         try await context.startAtSummary()
         let summary = try #require(context.screens.built.last)
-        summary.actions.finish(nil)
+        try await context.send(answeredWith: .accepted)
         let eventsAtCompletion = context.router.events
 
         // When
@@ -51,7 +51,7 @@ struct OnboardingCompletionTests {
         // Given
         let context = try Context()
         try await context.startAtSummary()
-        try context.finish("plan")
+        try await context.send(answeredWith: .accepted)
         let completion = try #require(context.screens.completions.first)
         let screensBeforeRestart = context.screens.built.count
 
@@ -80,7 +80,7 @@ struct OnboardingCompletionTests {
         // Given
         let context = try Context()
         try await context.startAtSummary()
-        try context.finish("plan")
+        try await context.send(answeredWith: .accepted)
         let completion = try #require(context.screens.completions.first)
         let screensBeforeRestart = context.screens.built.count
         let eventsBeforeRestart = context.router.events.count
@@ -99,7 +99,7 @@ struct OnboardingCompletionTests {
         // Given
         let context = try Context()
         try await context.startAtSummary()
-        try context.finish("plan")
+        try await context.send(answeredWith: .accepted)
         let completion = try #require(context.screens.completions.first)
 
         // When
@@ -116,7 +116,7 @@ struct OnboardingCompletionTests {
         // Given
         let context = try Context()
         try await context.startAtSummary()
-        try context.finish("plan")
+        try await context.send(answeredWith: .accepted)
         let completion = try #require(context.screens.completions.first)
         let eventsAtStop = context.router.events
 

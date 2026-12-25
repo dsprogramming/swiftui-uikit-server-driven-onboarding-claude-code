@@ -4,17 +4,29 @@ import SwiftUI
 public struct PrimaryButton: View {
     private let title: String
     private let isEnabled: Bool
+    private let isInProgress: Bool
     private let action: () -> Void
 
-    public init(title: String, isEnabled: Bool = true, action: @escaping () -> Void) {
+    /// - Parameter isInProgress: The action is running, so the button shows it and cannot be pressed again.
+    public init(title: String, isEnabled: Bool = true, isInProgress: Bool = false, action: @escaping () -> Void) {
         self.title = title
         self.isEnabled = isEnabled
+        self.isInProgress = isInProgress
         self.action = action
     }
 
     public var body: some View {
-        Button(title, action: action)
-            .buttonStyle(ActionButtonStyle(role: .primary))
-            .disabled(!isEnabled)
+        Button(action: action) {
+            HStack(spacing: Spacing.betweenSections) {
+                if isInProgress {
+                    ProgressView()
+                        .tint(ColorToken.buttonDisabledText.color)
+                        .accessibilityHidden(true)
+                }
+                Text(title)
+            }
+        }
+        .buttonStyle(ActionButtonStyle(role: .primary))
+        .disabled(!isEnabled || isInProgress)
     }
 }

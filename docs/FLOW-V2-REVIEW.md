@@ -4,7 +4,7 @@
 > What the sections call "today" is version 1, the app as it was at the review.
 > The review was made on commit `b788b3e`, the 0.0.3 release candidate, and nothing in it blocks that release.
 The contract of the answers and the plan for all platforms were added on the same day, after the release.
-The exact contracts now live in the `routeready-spec` repository; where this document differs from it, the specification is right.
+The exact contracts now live in the `server-driven-app-contracts` repository; where this document differs from it, the specification is right.
 
 The question behind the review: would a technical lead take this code as the start of a real product?
 
@@ -99,7 +99,7 @@ The three in the middle are the only screens that ask something, and they do not
 }
 ```
 
-The example is shortened; `docs/FLOW.md` in `routeready-spec` has every field and rule.
+The example is shortened; `docs/FLOW.md` in `server-driven-app-contracts` has every field and rule.
 
 | Topic | Rule |
 |---|---|
@@ -348,10 +348,10 @@ macOS comes before the backend: like iOS, it starts with the adapter that works 
 | # | Step | Done when |
 |---|---|---|
 | **0** | **Decide** who owns the contract, what an unknown required step does, and when the answers are sent: [decided](#8-open-questions) | The answers are recorded as decisions in [PLAN.md](PLAN.md), together with step 2 |
-| **1** | **Specification,** written as a draft in `routeready-spec`: general kinds of steps, texts from the server, the answers, the rules in words, and examples | Every valid example passes, and every broken one fails for its own reason |
+| **1** | **Specification,** written as a draft in `server-driven-app-contracts`: general kinds of steps, texts from the server, the answers, the rules in words, and examples | Every valid example passes, and every broken one fails for its own reason |
 | **2** | **iOS, routing:** the flow remembers the path instead of a position; done | A step skipped by a condition works with Back; the app looks the same as before |
 | **3** | **iOS, flow version 2,** in two pull requests: first the reader with general steps and answers by step ID, then the screens made of them, with the update screen; done | Every flow in the specification gives the expected result; the built-in flow looks as before, except for the texts named [above](#what-it-costs) |
-| **4** | **iOS, answers:** Send plan, the port, the adapter on the device, and the failure states | Every plan in the specification gives exactly its JSON |
+| **4** | **iOS, answers:** Send plan, the port, the adapter on the device, and the failure states; done | Every plan in the specification gives exactly its JSON; [D26](PLAN.md#d26--sending-a-plan) records the rest |
 | **5** | **iOS, release:** the whole suite, and a check by hand on iPhone, iPhone Duo, and iPad (TD7) | The release is published, the specification gets its first tag, and the local rule against agent commits is back (TD9) |
 | **6** | **macOS** on the shared C++ core: flow version 2, the answers, and Send plan with the adapter on the device | The core passes the same examples |
 | **7** | **Backend:** gives the flow, takes the answers, checks them against the same examples | A plan sent from iOS and from macOS is stored once, even after a retry |
@@ -382,7 +382,7 @@ Step 7 also changes the product constraint in `AGENTS.md` that there is no live 
 
 **Decided on 2026-12-25:**
 
-- The contract belongs to a repository of its own, `routeready-spec`, because iOS, Android, web, the desktop, and the backend all read it.
+- The contract belongs to a repository of its own, `server-driven-app-contracts`, because iOS, Android, web, the desktop, and the backend all read it.
 - An unknown required step stops the flow with a request to update; the web is offered once the web app supports the step.
 - The answers are sent once, at the end, as [section 3](#when-to-send-them) explains.
 - The server gives the questions and the texts, and the app knows only general kinds of steps: three screens that ask, besides the first and the last.

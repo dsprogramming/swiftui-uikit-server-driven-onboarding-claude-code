@@ -34,6 +34,11 @@ class ScreenPage {
         app.buttons[AccessibilityID.secondaryAction]
     }
 
+    /// What went wrong with the plan, when something did.
+    var message: XCUIElement {
+        app.staticTexts[AccessibilityID.message]
+    }
+
     /// The whole number of stops at the start of the estimate, which the summary and the completion screen both show.
     ///
     /// The number is the product's result rather than copy, so it is what a scenario asserts; the noun after it is not.
@@ -141,6 +146,21 @@ class ScreenPage {
             line: line
         )
         return self
+    }
+
+    /// Waits until the action stops changing its look, because a button fades after a tap even with animations off.
+    ///
+    /// Whatever judges a picture of the screen would otherwise judge the middle of the fade.
+    func awaitStillAction(file: StaticString = #filePath, line: UInt = #line) {
+        let deadline = Date(timeIntervalSinceNow: .screen)
+        var earlier = primaryAction.screenshot().pngRepresentation
+        while Date() < deadline {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+            let current = primaryAction.screenshot().pngRepresentation
+            if current == earlier { return }
+            earlier = current
+        }
+        XCTFail("The action on the \(screen.identifier) screen never stopped changing", file: file, line: line)
     }
 
     func option(_ index: Int) -> XCUIElement {

@@ -83,7 +83,10 @@ The screenshots come from an iPhone 17 Pro, whose screen is 402 × 874 points.
 
 - Content, 12 apart: `HighlightCard` with the `parcel` illustration, `InfoCard` with four `SummaryRow`s, and `NoteText`.
 - A row shows the icon of the chosen option, or the icon of its step when several options or a number were given.
-- Buttons: `PrimaryButton` "Finish setup" and `SecondaryButton` "Start over".
+- Buttons: `PrimaryButton` "Send plan" and `SecondaryButton` "Start over".
+- While the plan is sent the first button is disabled, shows a spinner, and says "Sending…"; after a failure it says "Try again".
+- An `ErrorText` stands above the card when the plan was not sent or the questions have changed.
+  The same text stands above the content of a step whose answer was rejected.
 
 ### Ready
 

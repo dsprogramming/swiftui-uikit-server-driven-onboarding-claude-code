@@ -5,6 +5,8 @@
 #   Scripts/test.sh AppToolkit   one package
 #   Scripts/test.sh --app        every package, then an iOS build of the app
 #   Scripts/test.sh --uikit      every package, then the UIKit adapter tests on a simulator
+#
+# `--device <name or UDID>` chooses that simulator, like UITEST_DEVICE.
 
 set -uo pipefail
 
@@ -15,16 +17,21 @@ PACKAGE=""
 RUN_APP=0
 RUN_UIKIT=0
 
-for arg in "$@"; do
-	case "$arg" in
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--device)
+		UITEST_DEVICE="${2:?--device needs a name or a UDID}"
+		shift
+		;;
 	--app) RUN_APP=1 ;;
 	--uikit) RUN_UIKIT=1 ;;
 	-*)
-		echo "Unknown option: $arg" >&2
+		echo "Unknown option: $1" >&2
 		exit 1
 		;;
-	*) PACKAGE="$arg" ;;
+	*) PACKAGE="$1" ;;
 	esac
+	shift
 done
 
 run_package() {

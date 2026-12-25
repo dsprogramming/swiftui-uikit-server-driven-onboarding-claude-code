@@ -10,6 +10,7 @@
 # newest installed iOS and then finds no device when the named iPhone exists only on an older one.
 #
 # UITEST_DEVICE overrides the choice and takes either a name or a UDID.
+# The scripts also accept it as `--device`, which lets two runs work side by side on two simulators.
 
 available_devices() {
 	xcrun simctl list devices available 2>/dev/null

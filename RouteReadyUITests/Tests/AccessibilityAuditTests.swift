@@ -7,6 +7,7 @@ import XCTest
 /// audit for the accessibility problems that layout alone does not show.
 final class AccessibilityAuditTests: OnboardingUITestCase {
     func testEveryScreenPassesTheAccessibilityAudit() throws {
+        answerThePlans(with: .failed)
         launchTheApp()
         try audit(.welcome)
 
@@ -25,7 +26,11 @@ final class AccessibilityAuditTests: OnboardingUITestCase {
         enterHours("20")
         try audit(.plan)
 
-        finishSetup()
+        sendThePlan()
+        expectAMessage(on: .plan)
+        try audit(.plan)
+
+        sendThePlan()
         try audit(.completion)
     }
 
@@ -42,6 +47,7 @@ private extension AccessibilityAuditTests {
     /// Such text is not excused: it is scrolled into view whole and audited again, once for each text.
     func audit(_ screen: AccessibilityID.Screen, file: StaticString = #filePath, line: UInt = #line) throws {
         let page = ScreenPage(app: app, screen: screen).awaitAppearance(file: file, line: line)
+        page.awaitStillAction(file: file, line: line)
         var auditedWhole: Set<String> = []
         var waiting = try auditVisiblePart(of: page, screen)
         while let label = waiting.first {

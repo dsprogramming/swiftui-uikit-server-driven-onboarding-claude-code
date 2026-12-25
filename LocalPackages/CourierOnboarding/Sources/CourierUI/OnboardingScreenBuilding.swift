@@ -19,7 +19,9 @@ public protocol OnboardingScreenBuilding {
     func makeLoadingScreen() -> NavigationScreen
 
     /// The screen of the current step.
-    func makeStepScreen(_ progress: FlowProgress, actions: StepActions) -> NavigationScreen
+    ///
+    /// - Parameter status: Changes while the screen is there, so the screen has to observe it.
+    func makeStepScreen(_ progress: FlowProgress, status: StepStatus, actions: StepActions) -> NavigationScreen
 
     func makeCompletionScreen(_ progress: FlowProgress, onPlanAgain: @escaping () -> Void) -> NavigationScreen
 

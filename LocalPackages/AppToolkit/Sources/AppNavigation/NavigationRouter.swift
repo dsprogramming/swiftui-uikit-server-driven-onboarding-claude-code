@@ -9,7 +9,8 @@ public typealias NavigationScreen = AnyObject
 
 @MainActor
 public protocol NavigationRouter: AnyObject {
-    func setRoot(_ screen: NavigationScreen)
+    /// Replaces every screen at once, with the last one on top.
+    func setStack(_ screens: [NavigationScreen])
 
     func push(_ screen: NavigationScreen)
 
@@ -17,4 +18,10 @@ public protocol NavigationRouter: AnyObject {
     func pop(to index: Int)
 
     var onTopScreenChanged: ((Int) -> Void)? { get set }
+}
+
+public extension NavigationRouter {
+    func setRoot(_ screen: NavigationScreen) {
+        setStack([screen])
+    }
 }

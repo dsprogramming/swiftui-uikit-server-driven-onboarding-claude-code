@@ -12,6 +12,7 @@ struct ChoiceView: View {
 
     let step: FlowStep
     let viewModel: ChoiceViewModel
+    let status: StepStatus
     let isFirst: Bool
     var change: ChangeAction?
 
@@ -23,7 +24,8 @@ struct ChoiceView: View {
             picture: ScreenPicture(step.picture, selected: selectedIcons),
             isFirstInStack: isFirst
         ) {
-            VStack(spacing: Spacing.betweenCards) {
+            VStack(alignment: .leading, spacing: Spacing.betweenCards) {
+                StatusMessage(status: status)
                 ForEach(Array(viewModel.options.enumerated()), id: \.element.id) { index, option in
                     SelectionCard(
                         title: option.title,
@@ -31,6 +33,7 @@ struct ChoiceView: View {
                         isSelected: viewModel.isSelected(option)
                     ) {
                         viewModel.tap(option)
+                        status.answerChanged()
                     }
                     .accessibilityIdentifier(AccessibilityID.option(index))
                 }

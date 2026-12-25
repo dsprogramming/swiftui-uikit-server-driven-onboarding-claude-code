@@ -16,8 +16,8 @@ public final class UIKitNavigationRouter: NavigationRouter {
         navigationController.delegate = observer
     }
 
-    public func setRoot(_ screen: NavigationScreen) {
-        navigationController.setViewControllers([screen], animated: false)
+    public func setStack(_ screens: [NavigationScreen]) {
+        navigationController.setViewControllers(screens, animated: false)
     }
 
     public func push(_ screen: NavigationScreen) {

@@ -8,13 +8,17 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Added
 
-- The flow is server-driven: one JSON document has the questions, the texts, the order, the conditions, and the estimate, so a new question needs no new version of the app; every example of `routeready-spec` is a test.
+- The flow is server-driven: one JSON document has the questions, the texts, the order, the conditions, and the estimate, so a new question needs no new version of the app; every example of `server-driven-app-contracts` is a test.
 - A flow with a required step the app does not know shows a request to update the app.
+- Send plan on the summary builds the document of `server-driven-app-contracts` and shows what became of it: a failure can be tried again, a rejected answer opens its step, and an outdated flow is loaded again with the answers that still fit; decision D26 records it.
+- `ROUTEREADY_PLAN_RESULTS` lets a debug build answer a plan like a server.
+- `--device` chooses the simulator of `Scripts/uitest.sh`, `Scripts/test.sh`, and `Scripts/verify.sh`, so two parts of the end-to-end suite can run side by side.
 
 ### Changed
 
 - A step skipped by a condition works with Back; decisions D24 and D25 record how the flow and its path work.
 - The equipment confirmed for a transport is kept after changing to another transport and back, instead of being cleared.
+- The button of the summary is Send plan instead of Finish setup, and the completion screen says that the plan was sent nowhere, because there is no server yet.
 - The summary counts the equipment as "4 of 4", the messages about a wrong number no longer name the hours, and the completion screen repeats the caption of the estimate.
 - `flow.json` is the only configuration file; `config.json` and version 1 of the contract are gone, and so is `ROUTEREADY_RESOURCE_CONFIG`.
 

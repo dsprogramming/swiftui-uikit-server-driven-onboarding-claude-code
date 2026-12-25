@@ -29,12 +29,12 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
         expectEstimatedStops(48, on: .plan)
     }
 
-    func testFinishingSetupShowsTheCompletedPlan() {
+    func testSendingThePlanShowsTheCompletedPlan() {
         launchTheApp()
         startPlanning()
         answerEverything()
 
-        finishSetup()
+        sendThePlan()
 
         expectStep(.completion)
         expectEstimatedStops(48, on: .completion)
@@ -45,7 +45,7 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
         launchTheApp()
         startPlanning()
         answerEverything(transport: .car, area: .residential)
-        finishSetup()
+        sendThePlan()
 
         planAnotherWeek()
         startPlanning()
@@ -256,6 +256,79 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
         expectEstimatedStops(20, on: .plan)
     }
 
+    // MARK: - An answer to the plan
+
+    func testAPlanThatWasNotSentCanBeSentAgain() {
+        answerThePlans(with: .failed)
+        launchTheApp()
+        startPlanning()
+        answerEverything()
+
+        sendThePlan()
+
+        expectAMessage(on: .plan)
+        expectEstimatedStops(48, on: .plan)
+
+        sendThePlan()
+
+        expectEstimatedStops(48, on: .completion)
+    }
+
+    func testARejectedAnswerOpensItsStep() {
+        answerThePlans(with: .rejected(step: "area"))
+        launchTheApp()
+        startPlanning()
+        answerEverything()
+
+        sendThePlan()
+
+        expectAMessage(on: .area)
+        area.select(Area.residential.rawValue)
+        expectNoMessage(on: .area)
+        area.tapContinue()
+
+        expectEnteredHours("20")
+        hours.tapContinue()
+
+        // 20 hours × 2.4 stops per hour × 0.85 for a bicycle × 0.9 in a residential area = 36.72, rounded down once.
+        expectEstimatedStops(36, on: .plan)
+        sendThePlan()
+        expectStep(.completion)
+    }
+
+    func testAnOutdatedFlowIsLoadedAgainWithTheAnswersThatFit() {
+        answerThePlans(with: .flowOutOfDate)
+        launchTheApp()
+        startPlanning()
+        answerEverything()
+
+        sendThePlan()
+
+        // The app loads the same flow again, so every answer fits and only the check is left.
+        expectAMessage(on: .plan)
+        expectEstimatedStops(48, on: .plan)
+        goBack()
+        expectEnteredHours("20")
+    }
+
+    func testGoingBackWhileThePlanIsSentReturnsToTheAnswers() {
+        answerThePlans(with: .waiting)
+        launchTheApp()
+        startPlanning()
+        answerEverything()
+
+        sendThePlan()
+
+        expectContinueUnavailable(on: .plan, because: "the plan is already on its way")
+        goBack()
+        replaceHours(with: "30")
+
+        // 30 hours × 2.4 stops per hour × 0.85 for a bicycle × 1.2 in the city center = 73.44, rounded down once.
+        expectEstimatedStops(73, on: .plan)
+        sendThePlan()
+        expectEstimatedStops(73, on: .completion)
+    }
+
     // MARK: - Accessibility
 
     func testALongListFromTheFlowScrollsUnderAPinnedContinue() {
@@ -297,7 +370,7 @@ final class OnboardingFlowUITests: OnboardingUITestCase {
         enterHours("20")
 
         expectStepSurvivesLargeText(.plan)
-        finishSetup()
+        sendThePlan()
 
         expectStepSurvivesLargeText(.completion)
         expectADeliveryEstimateOnCompletion()

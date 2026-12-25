@@ -41,7 +41,7 @@ Package boundaries, the runtime flow through the coordinator, and the engineerin
 
 ### [CONFIGURATION.md](CONFIGURATION.md)
 
-Where the flow comes from, what a change of it can do without a new app, and what a courier sees when the app cannot use it; the contract itself is in `routeready-spec`.
+Where the flow comes from, what a change of it can do without a new app, and what a courier sees when the app cannot use it; the contract itself is in `server-driven-app-contracts`.
 
 ### [TYPE-GRAPH.md](TYPE-GRAPH.md)
 

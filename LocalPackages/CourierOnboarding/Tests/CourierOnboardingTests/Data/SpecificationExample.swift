@@ -19,9 +19,12 @@ struct SpecificationExample: Sendable, CustomTestStringConvertible {
 
     /// The flow inside the example, exactly as a server would send it.
     func readFlow() throws -> FlowDefinition {
+        try FlowReader().read(JSONSerialization.data(withJSONObject: expectedDocument()))
+    }
+
+    func expectedDocument() throws -> NSDictionary {
         let example = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let document = try #require(example["document"])
-        return try FlowReader().read(JSONSerialization.data(withJSONObject: document))
+        return try #require(example["document"] as? NSDictionary)
     }
 
     func decode<Value: Decodable>(_ type: Value.Type) throws -> Value {

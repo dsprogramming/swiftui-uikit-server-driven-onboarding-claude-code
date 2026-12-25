@@ -73,10 +73,7 @@ public struct FormField: View {
             .outlinedCard(isHighlighted: isFocused.wrappedValue)
             .onTapGesture { isFocused.wrappedValue = true }
             if let errorText {
-                Text(errorText)
-                    .textStyle(.cardCaption)
-                    .foregroundStyle(ColorToken.error)
-                    .padding(.horizontal, Spacing.noteInset)
+                ErrorText(errorText)
             }
         }
     }

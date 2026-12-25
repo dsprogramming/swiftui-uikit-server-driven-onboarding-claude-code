@@ -1,4 +1,5 @@
 #!/bin/bash
+# The gate before any work is called done. `--device <name or UDID>` chooses the simulator, like UITEST_DEVICE.
 
 set -uo pipefail
 
@@ -23,7 +24,7 @@ run "Checking architecture and product invariants" "$ROOT/Scripts/check-invarian
 run "Running SwiftLint" "$ROOT/Scripts/lint.sh"
 
 echo "Testing packages, the UIKit adapter, and building the app"
-if ! "$ROOT/Scripts/test.sh" --uikit --app 2>&1 | tee "$TEST_OUTPUT"; then
+if ! "$ROOT/Scripts/test.sh" --uikit --app "$@" 2>&1 | tee "$TEST_OUTPUT"; then
 	OVERALL=1
 fi
 

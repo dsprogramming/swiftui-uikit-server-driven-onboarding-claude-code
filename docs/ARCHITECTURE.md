@@ -57,10 +57,10 @@ The domain does not depend on SwiftUI, UIKit, JSON, or application lifecycle cod
 4. `FlowRepository` answers with one of two results: a flow, or the request to update the app when a required step cannot be shown.
    Any other failure gives the built-in flow, and every skipped step and failure is written to the log.
 
-The built-in flow is the JSON file that ships in the app, a copy of `bundle/flow.json` in `routeready-spec`.
+The built-in flow is the JSON file that ships in the app, a copy of `bundle/flow.json` in `server-driven-app-contracts`.
 There is no second copy of it in Swift, so the texts cannot drift apart; a package test reads it, because a broken one would stop the app.
 
-The tests read a copy of the examples of `routeready-spec`, made by `Scripts/update-specification.sh`, which also records the commit it came from.
+The tests read a copy of the examples of `server-driven-app-contracts`, made by `Scripts/update-specification.sh`, which also records the commit it came from.
 
 ## From a step to a screen
 
@@ -86,9 +86,19 @@ A stack index is a position on the path and not an index in the list of steps, b
 
 Screens never push or pop themselves. A screen that offers backward movement calls back with an `OnboardingNavigationRequest`, and the coordinator turns it into `pop(to:)` on the router: to the first step, or to the choice a question depends on, however many screens are above it. Such a move lands on the same stack-index report as a system Back, so a requested move and a gesture rewind the progress the same way. A request from a screen the user has already left is rejected exactly like a stale completion.
 
-## Completion
+## Sending the plan and completion
 
-When the summary finishes, the coordinator installs a completion screen as the new root rather than pushing it, and only then reports the finished progress to its owner through `onFinish`.
+Send plan makes a `PlanSubmission`, the answers on the path with an ID, and gives it to `PlanSending`.
+The summary stays until there is an answer, and the coordinator turns the answer into navigation, as [D26](PLAN.md#d26--sending-a-plan) records.
+The task that sends belongs to the summary: Back, Start over, and `stop()` cancel it, and a cancelled task never touches the screen.
+
+A `StepStatus` belongs to every step screen, and only the coordinator sets it: sending, not sent, rejected, or a changed flow.
+It is the one thing a screen learns after it was built, so it is observable while everything else is a value.
+
+After an answer that the flow is out of date, `FlowProgress(_:continuing:)` keeps the answers the new flow still accepts and finds the first question without one.
+The router then gets every screen up to it at once through `setStack`, so Back works as if the courier had walked there.
+
+When the plan is accepted, the coordinator installs a completion screen as the new root rather than pushing it, and only then reports the finished progress to its owner through `onFinish`.
 The step stack is emptied at the same time, so the root index the router reports for the new screen cannot rewind the flow, and the replaced summary is as inert as any other screen the user has left.
 Its button calls `FlowProgress.restart()`, which returns to the first step and discards every answer, and installs that step as the root.
 The completion screen is not a step: a flow gives its texts, and can neither move nor remove it.

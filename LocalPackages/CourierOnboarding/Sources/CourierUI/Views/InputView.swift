@@ -6,6 +6,7 @@ import SwiftUI
 struct InputView: View {
     let step: FlowStep
     let viewModel: InputViewModel
+    let status: StepStatus
     let isFirst: Bool
 
     @FocusState private var isFieldFocused: Bool
@@ -19,18 +20,26 @@ struct InputView: View {
             isFirstInStack: isFirst,
             keepsContentEndVisible: isFieldFocused
         ) {
-            FormField(
-                title: viewModel.content.field,
-                icon: Icon(viewModel.content.icon),
-                placeholder: viewModel.content.placeholder ?? "",
-                text: Binding(
-                    get: { viewModel.text },
-                    set: { viewModel.textChanged($0) }
-                ),
-                keyboard: .decimal,
-                errorText: viewModel.error?.message,
-                isFocused: $isFieldFocused
-            )
+            VStack(alignment: .leading, spacing: Spacing.betweenSections) {
+                StatusMessage(status: status)
+                FormField(
+                    title: viewModel.content.field,
+                    icon: Icon(viewModel.content.icon),
+                    placeholder: viewModel.content.placeholder ?? "",
+                    text: Binding(
+                        get: { viewModel.text },
+                        set: { text in
+                            // A field also reports the text it already has, when it gets the focus.
+                            guard text != viewModel.text else { return }
+                            viewModel.textChanged(text)
+                            status.answerChanged()
+                        }
+                    ),
+                    keyboard: .decimal,
+                    errorText: viewModel.error?.message,
+                    isFocused: $isFieldFocused
+                )
+            }
         } footer: {
             PrimaryButton(title: "Continue", action: viewModel.continueTapped)
                 .accessibilityIdentifier(AccessibilityID.primaryAction)
