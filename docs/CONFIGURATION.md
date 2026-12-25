@@ -1,7 +1,7 @@
 # The flow
 
 The app is driven by one JSON document, the flow: the questions, the texts, the options, the order, the conditions, and the estimate.
-Its contract is version 2 and belongs to the `server-driven-app-contracts` repository, because every platform and the backend read it; `docs/FLOW.md` there has every field and rule.
+Its contract is version 2, fixed at tag `v1.0.0` of the `server-driven-app-contracts` repository, because every platform and the backend read it; `docs/FLOW.md` there has every field and rule.
 This page says what is particular to this app.
 
 ## Where a flow comes from

@@ -20,7 +20,7 @@
 [![Decisions](https://img.shields.io/badge/recorded%20decisions-26-7B5EA7)](docs/PLAN.md#1-decisions)
 [![Flow contract](https://img.shields.io/badge/flow%20contract-v2-blue)](docs/CONFIGURATION.md)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](#-application-and-stack)
-[![Version](https://img.shields.io/badge/version-0.0.3-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![Web port](https://img.shields.io/badge/web%20port-Playwright-2EAD33?logo=playwright&logoColor=white)](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright)
 
@@ -65,8 +65,8 @@ It is a sample, a reference, a piece of example code.
 It is not a product, not a library, and not something to ship.
 It exists to show four things in one place: how to build development infrastructure for working with an AI agent, how to structure documentation, how to decide where tests belong, and what a `LocalPackages` architecture with a server-driven flow looks like.
 
-The app is versioned: the latest release [`v0.0.3`](CHANGELOG.md) is a git tag, and the same version lives in `MARKETING_VERSION` in the Xcode project.
-The flow has a contract of its own, version 2, which lives in the [`server-driven-app-contracts`](https://github.com/dsprogramming/server-driven-app-contracts) repository; [CONFIGURATION.md](docs/CONFIGURATION.md) says how this app uses it.
+The app is versioned: the latest release [`v0.1.0`](CHANGELOG.md) is a git tag, and the same version lives in `MARKETING_VERSION` in the Xcode project.
+The flow has a contract of its own, version 2 at tag `v1.0.0`, which lives in the [`server-driven-app-contracts`](https://github.com/dsprogramming/server-driven-app-contracts) repository; [CONFIGURATION.md](docs/CONFIGURATION.md) says how this app uses it.
 
 **What is deliberately absent:** authentication, live networking, persistence, mapping, background location, analytics, and production forecasting.
 None of it is missing by accident.
@@ -415,9 +415,9 @@ Every claim above is proved by one of these.
 | Tests | 120 tests in 21 suites, plus 25 end-to-end scenarios; all passing |
 | Hooks | 3, each proved by `Scripts/test-hooks.sh` |
 | Invariants | 12, each proved detectable by `--self-test` |
-| [Deferred work](docs/PLAN.md#5-deferred-work) | 8 items open, each with a recorded revisit trigger |
+| [Deferred work](docs/PLAN.md#5-deferred-work) | 7 items open, each with a recorded revisit trigger |
 | [Product assumptions](docs/PLAN.md#6-product-assumptions) | 5 recorded |
-| Release | [v0.0.3](CHANGELOG.md); v0.0.2 stays the specification for [the web port](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) and [the Android port](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) |
+| Release | [v0.1.0](CHANGELOG.md); v0.0.2 stays the specification for [the web port](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) and [the Android port](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) |
 | Known gaps | Listed in [What is missing](#what-is-missing), not hidden |
 
 ### Deliberately out of scope

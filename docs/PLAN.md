@@ -303,11 +303,12 @@ The status command verifies implementation from the filesystem and checks rather
 | TD3 | String Catalog localization | The first government or Ukrainian customer exists (D21) |
 | TD4 | Analytics | Events, consent, and data-retention requirements are defined |
 | TD6 | Production forecasting | Historical operational data and an accuracy target exist |
-| TD7 | Check of the refactored layout on iPhone Duo by hand, closed, open, and partly folded, with new pictures for the design section | The Android port of design 5.0 is done, or before the next iOS release, whichever comes first |
-| TD8 | Design-system polish: one list for selection cards, one button with a role, identifiers of the buttons set in the scaffold, one rule that hides icon circles in large text, named widths in `ScreenLayout`, `SceneView` split into its two compositions, and the bubbles of four items kept clear of the status bar on an upright iPad | The same as TD7 |
+| TD8 | Design-system polish: one list for selection cards, one button with a role, identifiers of the buttons set in the scaffold, one rule that hides icon circles in large text, named widths in `ScreenLayout`, `SceneView` split into its two compositions, and the bubbles of four items kept clear of the status bar on an upright iPad | The next change of the design |
 | TD9 | Restore the rule against agent commits on a working copy where a person lifted it for active development; the rule in the repository itself never changes | The iOS release that ends the work on flow version 2, step 5 in [FLOW-V2-REVIEW.md](FLOW-V2-REVIEW.md#7-plan) |
 
-TD5 covered end-to-end UI automation and is no longer deferred; it was implemented as decision D15. Identifiers are not renumbered, because they are referenced from commits and reviews.
+TD5 covered end-to-end UI automation and is no longer deferred; it was implemented as decision D15.
+TD7 was the check on iPhone Duo by hand, closed, open, and partly folded, done on 2026-12-25 for release 0.1.0.
+Identifiers are not renumbered, because they are referenced from commits and reviews.
 
 ## 6. Product assumptions
 

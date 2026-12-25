@@ -17,6 +17,16 @@ class ScreenPage {
     /// The gap between two buttons on one line, which a short screen uses.
     static let betweenButtons: CGFloat = 12
 
+    /// The strip at the side of a closed folding phone, where the system puts the camera, the clock, and Back.
+    ///
+    /// The app leaves it free through the safe area, which a reading of the screen does not contain.
+    private static let systemStripWidth: CGFloat = 60
+
+    /// Only the outer screen of a folding phone is this narrow and this close to a square.
+    static func systemStrip(in window: CGRect) -> CGFloat {
+        window.width < window.height && window.width < 600 && window.height < window.width * 1.5 ? systemStripWidth : 0
+    }
+
     let app: XCUIApplication
 
     private let screen: AccessibilityID.Screen
@@ -47,9 +57,18 @@ class ScreenPage {
         return label.split(separator: " ").first.flatMap { Int($0) }
     }
 
-    /// Whether the navigation bar offers a way back, which no screen after a committed plan should.
+    /// The system Back control, which is the only navigation the application does not draw itself.
+    ///
+    /// It is found by the identifier UIKit gives it, because a folding phone takes it out of the navigation bar and puts it at the side.
+    /// The bar is the way to it on a system that gives it no identifier.
+    var backControl: XCUIElement {
+        let identified = app.buttons["BackButton"].firstMatch
+        return identified.exists ? identified : app.navigationBars.buttons.firstMatch
+    }
+
+    /// Whether the system offers a way back, which no screen after a committed plan should.
     var offersBack: Bool {
-        app.navigationBars.buttons.firstMatch.exists
+        backControl.exists
     }
 
     /// How many options the flow gave this step.
@@ -118,7 +137,7 @@ class ScreenPage {
             let longest = area.height * 0.6
             let missing = isBelow ? frame.maxY - area.maxY : area.minY - frame.minY
             // A drag moves the content a little less than the finger, which first has to pass the recognition distance.
-            let distance = min(missing + Self.recognitionDistance, longest)
+            let distance = min(max(missing + Self.recognitionDistance, Self.shortestDrag), longest)
             drag(by: isBelow ? -distance : distance, in: area)
         }
         let screen = read()
@@ -127,6 +146,9 @@ class ScreenPage {
 
     private static let mostDrags = 12
     private static let recognitionDistance: CGFloat = 12
+
+    /// A tablet does not take a drag of 15 points for a scroll, so a row cut by a few points would never move.
+    private static let shortestDrag: CGFloat = 44
 
     private func drag(by distance: CGFloat, in area: CGRect) {
         let window = app.coordinate(withNormalizedOffset: .zero)
