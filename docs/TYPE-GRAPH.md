@@ -43,8 +43,8 @@ A file owns one primary type unless supporting declarations are private, nested,
 | Equipment | `EquipmentConfiguration` validates complete requirement maps; `EquipmentReadiness` proves all required items were confirmed for one transport |
 | Availability | `WeeklyHoursBounds`, `WeeklyHours`, `WeeklyHoursParser`, and `WeeklyHoursError` validate user input |
 | Capacity | `CapacityConfiguration`, `CapacityInput`, `DeliveryCapacity`, and `CalculateDeliveryCapacityUseCase` calculate a whole-stop estimate |
-| Flow contract | `OnboardingStepID`, `OnboardingStep`, `SessionKey`, `StepOutput`, `FlowWarning`, `FlowValidationError`, `ValidatedFlow`, and `OnboardingFlowValidator` define and validate the graph |
-| Runtime state | `OnboardingSession` and `OnboardingFlow` own answers and cursor progression; `rewind(to:)` keeps answers, `restart()` discards them |
+| Flow contract | `OnboardingStepID`, `OnboardingStep`, `StepCondition`, `SessionKey`, `StepOutput`, `FlowWarning`, `FlowValidationError`, `ValidatedFlow`, and `OnboardingFlowValidator` define and validate the graph |
+| Runtime state | `OnboardingSession` and `OnboardingFlow` own the answers and the path of the steps the courier reached; `rewind(to:)` keeps answers, `restart()` discards them |
 | Loading port | `OnboardingDefinition`, `OnboardingDefinitionProviding`, and `LoadOnboardingUseCase` expose a complete definition without transport details |
 
 ## `CourierData`

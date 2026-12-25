@@ -1,5 +1,5 @@
 import AppNavigation
-import CourierDomain
+@testable import CourierDomain
 import CourierUI
 import Testing
 
@@ -15,8 +15,8 @@ final class Context {
     let definition: OnboardingDefinition
     let config: OnboardingConfig
 
-    init() throws {
-        let definition = try makeDefinition()
+    init(definition: OnboardingDefinition? = nil) throws {
+        let definition = try definition ?? makeDefinition()
         self.definition = definition
         config = definition.config
         coordinator = OnboardingCoordinator(
@@ -234,6 +234,22 @@ func makeDefinition(prefix: String = "") throws -> OnboardingDefinition {
         OnboardingStep(id: OnboardingStepID(prefix + "summary"), kind: .capacitySummary)
     ]
     return OnboardingDefinition(flow: try OnboardingFlowValidator().validate(steps), config: try makeConfig())
+}
+
+/// Built without the validator, because no valid flow of the current contract can hold a conditional step.
+func makeDefinitionAskingOnlyCarsForAnArea() throws -> OnboardingDefinition {
+    let steps = [
+        OnboardingStep(id: OnboardingStepID("welcome"), kind: .welcome),
+        OnboardingStep(id: OnboardingStepID("transport"), kind: .transportMode(options: TransportMode.allCases)),
+        OnboardingStep(
+            id: OnboardingStepID("area"),
+            kind: .serviceArea(options: ServiceArea.allCases),
+            condition: StepCondition(transportModes: [.car])
+        ),
+        OnboardingStep(id: OnboardingStepID("hours"), kind: .weeklyHours),
+        OnboardingStep(id: OnboardingStepID("summary"), kind: .capacitySummary)
+    ]
+    return OnboardingDefinition(flow: ValidatedFlow(steps: steps), config: try makeConfig())
 }
 
 func makeConfig() throws -> OnboardingConfig {

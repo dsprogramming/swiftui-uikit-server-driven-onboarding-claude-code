@@ -82,8 +82,8 @@ struct OnboardingCoordinatorTests {
         #expect(context.screens.built.count == 3)
     }
 
-    @Test("A reported top-screen index rewinds the domain cursor to the visible screen")
-    func rewindsTheCursorToTheVisibleScreen() async throws {
+    @Test("A reported top-screen index rewinds the flow to the visible screen")
+    func rewindsTheFlowToTheVisibleScreen() async throws {
         // Given
         let context = try Context()
         try await context.startAtEquipment()
@@ -100,7 +100,31 @@ struct OnboardingCoordinatorTests {
         #expect(context.router.events == [.setRoot, .setRoot, .push, .push, .pop, .push])
     }
 
-    @Test("A screen asking for the previous step pops and rewinds the cursor with it")
+    @Test("Back after a skipped step returns to the screen before it, and Continue goes on from there")
+    func goesBackAndOnPastASkippedStep() async throws {
+        // Given
+        let context = try Context(definition: makeDefinitionAskingOnlyCarsForAnArea())
+        context.coordinator.start()
+        try await context.completeLoading()
+        context.screens.built[0].finish(.acknowledged)
+        try #require(context.screens.built.count == 2)
+        context.screens.built[1].finish(.transportMode(.bicycle))
+        let hours = try #require(context.screens.built.last)
+        try #require(hours.step.id == OnboardingStepID("hours"))
+        hours.finish(.acknowledged)
+        try #require(context.screens.built.last?.step.id == OnboardingStepID("summary"))
+
+        // When
+        context.router.simulateSystemBack()
+        hours.finish(.acknowledged)
+
+        // Then
+        #expect(context.screens.built.last?.step.id == OnboardingStepID("summary"))
+        #expect(context.router.events == [.setRoot, .setRoot, .push, .push, .push, .pop, .push])
+        #expect(context.router.stack.count == 4)
+    }
+
+    @Test("A screen asking for the previous step pops and rewinds the flow with it")
     func popsToThePreviousStepOnRequest() async throws {
         // Given
         let context = try Context()

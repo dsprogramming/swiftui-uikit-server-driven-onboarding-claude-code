@@ -130,7 +130,74 @@ struct OnboardingFlowTests {
 
         #expect(flow.session.transportMode == .car)
         #expect(flow.session.equipmentReadiness == nil)
-        #expect(flow.cursor == 2)
+        #expect(flow.depth == 2)
+    }
+
+    @Test("A step whose condition is not met is skipped")
+    func skipsAStepWhoseConditionIsNotMet() {
+        var flow = makeFlowAskingOnlyCarsForAnArea()
+
+        let visited = finish(&flow, transportMode: .bicycle)
+
+        #expect(visited == ["welcome", "transport", "hours", "summary"])
+        #expect(flow.depth == 3)
+    }
+
+    @Test("A step whose condition is met is shown")
+    func showsAStepWhoseConditionIsMet() {
+        var flow = makeFlowAskingOnlyCarsForAnArea()
+
+        let visited = finish(&flow, transportMode: .car)
+
+        #expect(visited == ["welcome", "transport", "area", "hours", "summary"])
+    }
+
+    @Test("Rewinding past a skipped step returns to the step the courier saw")
+    func rewindsToTheVisibleStepPastASkippedOne() {
+        // Given
+        var flow = makeFlowAskingOnlyCarsForAnArea()
+        _ = finish(&flow, transportMode: .bicycle)
+
+        // When
+        flow.rewind(to: 2)
+
+        // Then
+        #expect(flow.currentStep.id == OnboardingStepID("hours"))
+        #expect(flow.advance(with: .acknowledged)?.id == OnboardingStepID("summary"))
+    }
+
+    @Test("Another answer to an earlier step works out the path again")
+    func worksOutThePathAgainAfterAChangedAnswer() {
+        // Given
+        var flow = makeFlowAskingOnlyCarsForAnArea()
+        _ = finish(&flow, transportMode: .bicycle)
+
+        // When
+        flow.rewind(to: 1)
+
+        // Then
+        #expect(flow.advance(with: .transportMode(.car))?.id == OnboardingStepID("area"))
+    }
+
+    @Test("A step cannot need the answer of a conditional one")
+    func rejectsARequirementOnAConditionalStep() {
+        let steps = makeSteps(middle: [
+            OnboardingStep(id: OnboardingStepID("transport"), kind: .transportMode(options: TransportMode.allCases)),
+            OnboardingStep(id: OnboardingStepID("equipment"), kind: .equipmentReadiness),
+            OnboardingStep(
+                id: OnboardingStepID("area"),
+                kind: .serviceArea(options: ServiceArea.allCases),
+                condition: StepCondition(transportModes: [.car])
+            ),
+            OnboardingStep(id: OnboardingStepID("hours"), kind: .weeklyHours)
+        ])
+
+        #expect(throws: FlowValidationError.unsatisfiedRequirement(
+            stepID: OnboardingStepID("summary"),
+            missing: [.serviceArea]
+        )) {
+            try OnboardingFlowValidator().validate(steps)
+        }
     }
 
     @Test("Restarting returns to the first step and discards every answer")
@@ -141,7 +208,7 @@ struct OnboardingFlowTests {
 
         flow.restart()
 
-        #expect(flow.cursor == 0)
+        #expect(flow.depth == 0)
         #expect(flow.session == OnboardingSession())
     }
 
@@ -153,8 +220,32 @@ struct OnboardingFlowTests {
 
         flow.rewind(to: 0)
 
-        #expect(flow.cursor == 0)
+        #expect(flow.depth == 0)
         #expect(flow.session.transportMode == .scooter)
+    }
+
+    /// Built without the validator, because no valid flow of the current contract can hold a conditional step.
+    private func makeFlowAskingOnlyCarsForAnArea() -> OnboardingFlow {
+        OnboardingFlow(ValidatedFlow(steps: makeSteps(middle: [
+            OnboardingStep(id: OnboardingStepID("transport"), kind: .transportMode(options: TransportMode.allCases)),
+            OnboardingStep(
+                id: OnboardingStepID("area"),
+                kind: .serviceArea(options: ServiceArea.allCases),
+                condition: StepCondition(transportModes: [.car])
+            ),
+            OnboardingStep(id: OnboardingStepID("hours"), kind: .weeklyHours)
+        ])))
+    }
+
+    /// Goes through the whole flow with the given transport and returns the IDs of the steps in the order they were shown.
+    private func finish(_ flow: inout OnboardingFlow, transportMode: TransportMode) -> [String] {
+        var visited = [flow.currentStep.id.rawValue]
+        while let step = flow.advance(
+            with: flow.currentStep.id == OnboardingStepID("transport") ? .transportMode(transportMode) : .acknowledged
+        ) {
+            visited.append(step.id.rawValue)
+        }
+        return visited
     }
 
     private func makeSteps(

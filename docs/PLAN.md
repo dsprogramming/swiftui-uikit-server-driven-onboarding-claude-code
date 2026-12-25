@@ -188,6 +188,33 @@ The fold is read through an API of iOS 27.1 behind a compiler check, so the proj
 
 Rejected alternatives: separate iPad screens would duplicate every step; stretching the phone column would leave a tablet mostly empty.
 
+### D24 — The flow remembers its path
+
+`OnboardingFlow` keeps the steps the courier reached, in order, and works out the next one from the answers in one place, `nextIndex()`.
+A position in the navigation stack is a position on that path, not an index in the list of steps.
+Before this, a step skipped by a condition would have shifted the two against each other, and Continue after Back would have opened the same screen again.
+
+A step may carry a `StepCondition`, and the validator does not let a later step count on the answer of a conditional one.
+The current configuration cannot state a condition, so nothing changes for a courier until version 2 of the flow arrives; the type is replaced then by the general condition of D25.
+
+Rejected alternative: keeping a single position and storing the skipped steps next to it, because two values would have to agree after every Back.
+
+### D25 — The server describes the flow, and the answers go back once
+
+Version 2 of the flow belongs to a repository of its own, `routeready-spec`, because every platform and the backend read it.
+It is one JSON document for the whole flow: the questions, the texts, the order, the conditions, and the estimate.
+The app knows five kinds of steps: information, one choice, several choices, an input, and the summary.
+A condition is a flat list in which every line has to be true, and a line names one or several options of an earlier choice.
+
+A required step the app does not know stops the flow with a request to update; an optional one is skipped and reported.
+The answers are sent once, after the courier presses Send plan on the summary.
+Everything is in English for now, and progress is not saved.
+
+This is decided and not implemented yet: until then D5 to D9 describe the app as it is.
+The order of work is in [FLOW-V2-REVIEW.md](FLOW-V2-REVIEW.md#7-plan).
+
+Rejected alternatives: a request for every step would make each screen wait for the network, and is worth it only when the server has to decide the next step from data the app does not have; nested conditions would need an editor and a debugger of their own.
+
 ## 2. Configuration contract
 
 The current local source uses `flow.json` and `config.json`. A production source should expose both sections under one revision so the repository cannot pair unrelated versions. Details live in `docs/CONFIGURATION.md`.
@@ -198,6 +225,7 @@ The current local source uses `flow.json` and `config.json`. A production source
 |---|---|
 | Invalid step ordering or missing prerequisites | `OnboardingFlowValidator` scenarios |
 | Stale equipment after transport changes | `OnboardingFlow` session test |
+| A skipped step that shifts the flow against the navigation stack | `OnboardingFlow` path tests and an `OnboardingCoordinator` test that goes back past it |
 | Partial or locale-specific numeric input | `WeeklyHoursParser` parameterized tests |
 | Incomplete multipliers or requirements | Domain construction and mapper tests |
 | Corrupt or mismatched resources | Atomic fallback test |
@@ -238,6 +266,7 @@ The status command verifies implementation from the filesystem and checks rather
 | TD6 | Production forecasting | Historical operational data and an accuracy target exist |
 | TD7 | Check of the refactored layout on iPhone Duo by hand, closed, open, and partly folded, with new pictures for the design section | The Android port of design 5.0 is done, or before the next iOS release, whichever comes first |
 | TD8 | Design-system polish: one list for selection cards, one button with a role, identifiers of the buttons set in the scaffold, one rule that hides icon circles in large text, named widths in `ScreenLayout`, `SceneView` split into its two compositions, and the bubbles of four items kept clear of the status bar on an upright iPad | The same as TD7 |
+| TD9 | Restore the rule against agent commits on a working copy where a person lifted it for active development; the rule in the repository itself never changes | The iOS release that ends the work on flow version 2, step 5 in [FLOW-V2-REVIEW.md](FLOW-V2-REVIEW.md#7-plan) |
 
 TD5 covered end-to-end UI automation and is no longer deferred; it was implemented as decision D15. Identifiers are not renumbered, because they are referenced from commits and reviews.
 
