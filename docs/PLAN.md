@@ -16,35 +16,48 @@ Use four local packages: `AppToolkit`, `DesignSystem`, `CourierOnboarding`, and 
 
 Use UIKit navigation with SwiftUI screen content. `AppNavigation` owns the router seam; feature screens never push or pop themselves.
 
-The seam carries the full stack vocabulary the flow uses: `setRoot`, `push`, `pop`, and `popToRoot`. A screen expresses backward movement as an `OnboardingNavigationRequest` and the coordinator performs it, so `Coordinator` and `NavigationRouter` declare only members with a real caller.
+The seam carries the full stack vocabulary the flow uses: `setRoot`, `push`, and `pop(to:)`, which returns to any earlier screen by its index. A screen expresses backward movement as an `OnboardingNavigationRequest` and the coordinator performs it, so `Coordinator` and `NavigationRouter` declare only members with a real caller.
 `Coordinator` declares `stop()` next to `start()` because both coordinators own cancellable work, and an owner replacing one has to be able to release it.
 
 ### D4 — Domain-centered dependency direction
 
 Keep `CourierDomain` independent. `CourierData` maps external representation into domain values, while `CourierUI` consumes only domain values and UI infrastructure.
 
-### D5 — Configuration-driven flow
+### D5 — Server-driven flow
 
-Allow configuration to order supported middle steps, but validate unique IDs, one instance of every supported kind, lifecycle positions, and `requires`/`produces` contracts before execution.
+The flow decides what is asked, in which words, in which order, and under which condition, and the app knows five types of steps.
+It checks what it needs to work: unique IDs, one summary at the end, and references only to earlier steps.
+Until version 2 the app allowed only an order of six known steps.
 
-### D6 — Atomic definition loading
+### D6 — One flow or the built-in one
 
-Load flow and product resources concurrently, map both, and publish one `OnboardingDefinition`. On any failure, replace both sections with one compiled-in fallback.
+A flow is used as a whole or not at all.
+A flow the app cannot read is replaced by the built-in one, so a courier can always go on.
+A required step the app does not know is different: going on without it would lose a question, so the app asks for an update.
 
-### D7 — Typed option identity
+The built-in flow is the JSON file in the app, a copy from the specification, and not a second description of it in Swift.
+A missing or broken file would stop the app at launch, and a package test that reads it stops such a build first.
 
-Treat wire strings as external IDs only. Map them to closed domain enums in `CourierData`; unknown IDs are ignored or cause validation failure when completeness is lost.
+Rejected alternative: a fallback written in Swift survives a missing resource, but it is another copy of every question and text, and nothing would force the two to agree.
 
-Equipment items are the exception and are mapped strictly: an unrecognized equipment identifier fails mapping and therefore falls back to the built-in definition.
-Ignoring one would remove a requirement the courier is supposed to confirm without any signal, and a configuration that legitimately adds an equipment item has to raise `version`, which already forces the same fallback.
+### D7 — Option identity
 
-### D8 — Transport-specific equipment
+The ID of a step or an option is text from the flow, wrapped in a type of its own, and the app only compares it.
+Until version 2 the options were Swift enums, so the compiler checked them, and every new option needed a new app.
+The rules of `FlowDefinition` and the examples of the specification do that check now, and INV-10 keeps IDs of a particular flow out of the code.
 
-Equipment readiness requires transport selection. Every configured transport has a non-empty, unique requirement list. Changing transport clears prior readiness.
+Icons and pictures stay enums, because their artwork is in the app.
 
-### D9 — Capacity estimate
+### D8 — Equipment depends on transport through conditions
 
-Calculate `weekly hours × base stops per hour × transport multiplier × area multiplier` with `Decimal`, round down once, and present the result as a non-guaranteed estimate.
+The flow has one equipment step for each transport, each with its own `when`, so the app has no rule about equipment.
+Nothing is cleared when the transport changes: the path changes, and the equipment confirmed for the first transport is there again when the courier returns to it.
+Change transport leads to the choice named in the condition, however many screens are between.
+
+### D9 — Estimate
+
+The flow gives a base and factors, and the app multiplies them with `Decimal`, rounds down once, and shows the result in the unit of the flow.
+The built-in flow multiplies weekly hours, 2.4 stops per hour, and the multipliers of the transport and the area, and says that the estimate is not a guarantee.
 
 ### D10 — Async ownership
 
@@ -74,7 +87,7 @@ Drive the six-step flow through XCUITest in a `RouteReadyUITests` target, replac
 
 The suite addresses the elements by structural accessibility identity rather than by screen copy, so wording changes and TD3 localization cannot break it. Those identities live in `AccessibilityID` inside `CourierUI`, which the test target links so one declaration serves both sides.
 
-It stays out of `Scripts/verify.sh` and runs through `Scripts/uitest.sh`, because booting a simulator and driving the flow costs minutes (about three for the current eighteen scenarios) against milliseconds for the package tests. Swift Testing does not cover UI automation, so this is the one place where XCTest remains the right tool.
+It stays out of `Scripts/verify.sh` and runs through `Scripts/uitest.sh`, because booting a simulator and driving the flow costs minutes (about four for the current scenarios) against milliseconds for the package tests. Swift Testing does not cover UI automation, so this is the one place where XCTest remains the right tool.
 
 The script addresses the simulator by UDID rather than by name. A bare name leaves the runtime to `xcodebuild`, which resolves it as the newest installed iOS and then fails to find the device when the named iPhone exists only on an older one. `UITEST_DEVICE` still accepts either a name or a UDID, and a name is resolved against the available list before the destination is built.
 
@@ -90,22 +103,22 @@ Finishing the summary replaces the whole navigation stack with a completion scre
 
 Before this decision, Finish setup reached `RootCoordinator`, which only wrote a log line, and the coordinator had already deactivated the summary, so both of its buttons stopped responding and the courier was left on a dead screen.
 
-The completion screen follows the flow rather than belonging to it. It is not an `OnboardingStep`, so configuration can neither move nor drop it, and it needs no change to the flow contract or to `docs/CONFIGURATION.md`.
-`OnboardingCoordinator` installs it through a third screen builder, because it already owns every navigation move of the feature; the application layer still hears about completion through `onFinish`, after the screen is up.
+The completion screen follows the flow rather than belonging to it. It is not a step, so a flow can neither move nor drop it; the summary gives its texts, and it repeats the answers and the estimate.
+`OnboardingCoordinator` installs it, because it already owns every navigation move of the feature; the application layer still hears about completion through `onFinish`, after the screen is up.
 
 Replacing the stack rather than pushing is deliberate: Back cannot reopen a step whose answers are committed, and the empty step stack makes the root index the router reports for the new screen a no-op.
-Plan another week restarts the loaded flow with `OnboardingFlow.restart()`, which discards the session, rather than reloading configuration, so the new plan cannot meet a different definition halfway through a session.
+Plan another week restarts the loaded flow with `FlowProgress.restart()`, which discards the answers, rather than loading again, so the new plan starts at once.
 Start over on the summary keeps its meaning as a review from the top with every answer kept; the two actions are now distinct and both are pinned by tests.
 
 Nothing is persisted, and the screen says so.
 
 ### D17 — Configuration override for automation
 
-End-to-end tests need configurations other than the bundled one to prove reordering, fallback, and configured bounds through the real screens.
+End-to-end tests need flows other than the bundled one to prove new questions, another order, the fallback, and the limits of a number through the real screens.
 
-A debug build reads each configuration section from the launch environment when one is present there, through `EnvironmentOverrideResourceLoader` in `CourierData`, and from the bundle otherwise. `AppComposition` installs it under `#if DEBUG`, so a release build has no such path at all. The variable names are owned by `CourierData`, and the UI test target links that product to use them, the same way it links `CourierUI` for `AccessibilityID`.
+A debug build reads the flow from the launch environment when one is present there, through `EnvironmentFlowLoader` in `CourierData`, and from the bundle otherwise. `AppComposition` installs it under `#if DEBUG`, so a release build has no such path at all. The variable name is owned by `CourierData`, and the UI test target links that product to use it, the same way it links `CourierUI` for `AccessibilityID`.
 
-The override replaces bytes only. Decoding, mapping, validation, and atomic fallback all still run, so a fixture can exercise a rule but cannot bypass one.
+The override replaces bytes only. The reader, the rules, and the fallback all still run, so a fixture can exercise a rule but cannot bypass one.
 
 Rejected alternatives: a launch argument that selects a named bundled fixture would put test data into the shipping bundle; a file path into the host file system works on a simulator only by accident of its sandbox; a test-only scheme with different resources would test a different build from the one that ships.
 
@@ -156,8 +169,8 @@ Rejected alternatives: Xcode Cloud ties the pipeline to an Apple account a revie
 
 ### D21 — Ukrainian localization stays deferred
 
-Ukrainian localization stays deferred as TD3. Its trigger is now the first government or Ukrainian customer: that is the point at which a second supported locale and an owner for the translated copy exist, and neither does today, so the app and its configuration copy remain English-only.
-When the trigger fires, the work is a String Catalog with `en` and `uk` and configuration copy keyed by language; the structural accessibility identifiers already keep the UI suite independent of copy.
+Ukrainian localization stays deferred as TD3. Its trigger is now the first government or Ukrainian customer: that is the point at which a second supported locale and an owner for the translated copy exist, and neither does today, so the app and its flow remain English-only.
+When the trigger fires, the work is a String Catalog with `en` and `uk` for the texts of the app, and a flow in the language the app asks the server for, because one document never carries several languages; the structural accessibility identifiers already keep the UI suite independent of copy.
 
 Rejected alternative: starting localization now, without a second locale or a translation owner to validate the copy.
 
@@ -190,12 +203,11 @@ Rejected alternatives: separate iPad screens would duplicate every step; stretch
 
 ### D24 — The flow remembers its path
 
-`OnboardingFlow` keeps the steps the courier reached, in order, and works out the next one from the answers in one place, `nextIndex()`.
+The path is worked out from the answers in one place, `FlowDefinition.path(for:)`, and `FlowProgress` keeps the position on it.
 A position in the navigation stack is a position on that path, not an index in the list of steps.
 Before this, a step skipped by a condition would have shifted the two against each other, and Continue after Back would have opened the same screen again.
 
-A step may carry a `StepCondition`, and the validator does not let a later step count on the answer of a conditional one.
-The current configuration cannot state a condition, so nothing changes for a courier until version 2 of the flow arrives; the type is replaced then by the general condition of D25.
+The first version of this decision stored the path; since version 2 of the flow a condition looks only at earlier steps, so an answer cannot change the path behind the courier, and a number is enough.
 
 Rejected alternative: keeping a single position and storing the skipped steps next to it, because two values would have to agree after every Back.
 
@@ -210,30 +222,30 @@ A required step the app does not know stops the flow with a request to update; a
 The answers are sent once, after the courier presses Send plan on the summary.
 Everything is in English for now, and progress is not saved.
 
-The app can read such a flow, and the screens do not use it yet: until then D5 to D9 describe the app as it is.
+The app reads and shows such a flow; sending the answers is the next step.
+D5 to D9 say how the app does its part.
 The order of work is in [FLOW-V2-REVIEW.md](FLOW-V2-REVIEW.md#7-plan).
 
 Rejected alternatives: a request for every step would make each screen wait for the network, and is worth it only when the server has to decide the next step from data the app does not have; nested conditions would need an editor and a debugger of their own.
 
 ## 2. Configuration contract
 
-The current local source uses `flow.json` and `config.json`. A production source should expose both sections under one revision so the repository cannot pair unrelated versions. Details live in `docs/CONFIGURATION.md`.
+One document, `flow.json`, under one `revision`. Its contract is version 2 of `routeready-spec`, and what is particular to this app is in [CONFIGURATION.md](CONFIGURATION.md).
 
 ## 3. Test strategy
 
 | Risk | Primary verification |
 |---|---|
-| Invalid step ordering or missing prerequisites | `OnboardingFlowValidator` scenarios |
-| Stale equipment after transport changes | `OnboardingFlow` session test |
-| A skipped step that shifts the flow against the navigation stack | `OnboardingFlow` path tests and an `OnboardingCoordinator` test that goes back past it |
-| Partial or locale-specific numeric input | `WeeklyHoursParser` parameterized tests |
-| Incomplete multipliers or requirements | Domain construction and mapper tests |
-| Corrupt or mismatched resources | Atomic fallback test |
+| The app and the specification drifting apart | Every example of `routeready-spec` is a test |
+| An answer to a step that left the path being shown or counted | Plans of the specification and `FlowReview` tests |
+| A skipped step that shifts the flow against the navigation stack | `FlowProgress` path tests and an `OnboardingCoordinator` test that goes back past it |
+| Partial, locale-specific, or too precise numeric input | `DecimalInputParser` parameterized tests |
+| A broken flow, or a step from the future | `FlowRepository` tests and two fixture scenarios |
 | Stale loads and callbacks from screens the user left | `OnboardingCoordinator` tests driven through a fake router |
 | UIKit navigation integration | Router seam tests on the host, `UIKitNavigationRouterTests` on a simulator, plus the app build |
 | Incorrect concrete assembly | `AppCompositionTests` |
 | A finished plan that leaves the courier on a dead screen, or a new plan that inherits old answers | `OnboardingCompletionTests`, plus the completion scenarios |
-| A configuration rule enforced in unit tests but not on screen | Fixture scenarios in `RouteReadyUITests` through the debug-only override |
+| A rule of the flow enforced in unit tests but not on screen | Fixture scenarios in `RouteReadyUITests` through the debug-only override |
 | A flow that passes unit tests but breaks for a courier | `RouteReadyUITests` through `Scripts/uitest.sh` |
 | An agent guardrail that stopped guarding | `Scripts/test-hooks.sh` in `Scripts/verify.sh` |
 
@@ -251,7 +263,7 @@ The full map from each product behavior to the tests that prove it lives in [TES
 | 4 | Coordinator, view models, and SwiftUI screens | Implemented |
 | 5 | Transport-dependent equipment readiness | Implemented |
 | 6 | Composition, documentation, and AI workflow | Implemented |
-| 7 | Completion screen, configuration fixtures for end-to-end tests, agent guardrails, and the testing document | Implemented |
+| 7 | Completion screen, flow fixtures for end-to-end tests, agent guardrails, and the testing document | Implemented |
 
 The status command verifies implementation from the filesystem and checks rather than trusting this table.
 
@@ -276,6 +288,6 @@ TD5 covered end-to-end UI automation and is no longer deferred; it was implement
 |---|---|
 | P1 | Weekly availability means actively accepting and completing deliveries, not total logged-in time |
 | P2 | A stop is one completed pickup or drop-off location used only for planning |
-| P3 | Every configured equipment item must be confirmed before continuing |
+| P3 | The built-in flow asks to confirm every equipment item before continuing |
 | P4 | The service-area choice represents the expected majority of weekly work |
 | P5 | The capacity estimate is informative and does not promise available orders or earnings |

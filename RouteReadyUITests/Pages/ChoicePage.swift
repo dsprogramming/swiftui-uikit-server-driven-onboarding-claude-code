@@ -1,12 +1,22 @@
 import CourierUI
 import XCTest
 
-/// Serves both selection steps, mirroring the single `ChoiceView` the application uses for each of them.
-///
-/// The step it represents arrives at creation, exactly as the concrete screen views supply it in the app.
+/// Serves every step that offers options, mirroring the single `ChoiceView` the application uses for them.
 final class ChoicePage: ScreenPage {
     func select(_ index: Int) {
         revealOption(index)
         option(index).tap()
+    }
+
+    /// Driven by the flow, so a test asks rather than assumes how many options there are.
+    func selectEveryOption() {
+        for index in 0..<optionCount {
+            select(index)
+        }
+    }
+
+    /// The second button, which leads back to the choice this step depends on.
+    func changeTheChoice() {
+        secondaryAction.tap()
     }
 }

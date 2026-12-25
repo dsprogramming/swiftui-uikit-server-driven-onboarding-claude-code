@@ -1,7 +1,50 @@
 {
-  "version": 2,
+  "version": 3,
+  "revision": "version-3",
+  "language": "en",
   "steps": [
-    { "id": "welcome", "type": "welcome" },
-    { "id": "plan", "type": "capacity_summary" }
+    {
+      "id": "welcome",
+      "type": "info",
+      "required": true,
+      "title": "Plan your delivery week",
+      "text": "Choose how and where you want to work. You can adjust the plan before finishing.",
+      "picture": "welcome",
+      "params": {
+        "points": [
+          { "title": "A setup driven by a versioned configuration", "icon": "sliders" },
+          { "title": "No account or personal details required", "icon": "privacy" },
+          { "title": "A practical weekly capacity estimate", "icon": "map" }
+        ],
+        "button": "Build my plan"
+      }
+    },
+    {
+      "id": "plan",
+      "type": "summary",
+      "required": true,
+      "title": "Your delivery plan",
+      "text": "A simple operating estimate based on the choices in this setup.",
+      "picture": "parcel",
+      "params": {
+        "estimate": {
+          "caption": "Estimated weekly capacity",
+          "unit": { "one": "stop", "other": "stops" },
+          "base": "2.4",
+          "factors": [
+            { "step": "availability" },
+            {"step": "transport", "by": { "bicycle": "0.85", "scooter": "1.05", "car": "1.15" }},
+            {"step": "area", "by": { "city_center": "1.2", "residential": "0.9", "mixed": "1.0" }}
+          ]
+        },
+        "note": "This planning estimate is not a guarantee. Actual capacity varies with demand, distance, traffic, and pickup times.",
+        "completion": {
+          "title": "You're ready to deliver",
+          "text": "Your setup is complete. Use this plan as a starting point for the week ahead.",
+          "picture": "ready",
+          "button": "Plan another week"
+        }
+      }
+    }
   ]
 }

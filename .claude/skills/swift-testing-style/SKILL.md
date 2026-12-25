@@ -14,18 +14,17 @@ XCTest is allowed in exactly one place: `RouteReadyUITests`, because Swift Testi
 ```swift
 @Suite("Courier onboarding domain")
 struct DomainTests {
-    @Test("Changing transport clears incompatible equipment readiness")
-    func clearsReadinessWhenTransportChanges() throws {
+    @Test("Going back keeps every answer")
+    func rewindKeepsAnswers() throws {
         // Given
-        var flow = try makeFlowWithBicycleReadiness()
+        var progress = FlowProgress(try makeFlow([makeChoice("transport", of: ["car"]), makeSummary()]))
+        _ = progress.advance(with: .option(OptionID("car")))
 
         // When
-        flow.rewind(to: 1)
-        _ = flow.advance(with: .transportMode(.car))
+        progress.rewind(to: 0)
 
         // Then
-        #expect(flow.session.transportMode == .car)
-        #expect(flow.session.equipmentReadiness == nil)
+        #expect(progress.currentAnswer == .option(OptionID("car")))
     }
 }
 ```
@@ -46,11 +45,11 @@ Rules:
 
 ## Priority order
 
-1. Flow completeness, ordering, and `requires`/`produces` dependencies.
-2. Equipment completeness and transport-change invalidation.
-3. Weekly-hours parsing and bounds.
-4. Configuration version, unknown IDs, incomplete maps, and atomic fallback.
-5. Capacity calculation and single round-down behavior.
+1. The rules of a flow, through the examples of `routeready-spec`; a new rule starts as a new example there.
+2. The path through the conditions, and answers of steps that left it.
+3. Parsing of typed numbers, their limits, and their precision.
+4. The version of a flow, unknown steps, the request to update, and the built-in fallback.
+5. The estimate and its single round-down.
 6. Coordinator cancellation, stale callbacks, and the completion screen that replaces the stack.
 7. Navigation-router behavior.
 8. View-model completion paths.

@@ -24,12 +24,10 @@ public final class UIKitNavigationRouter: NavigationRouter {
         navigationController.pushViewController(screen, animated: true)
     }
 
-    public func pop() {
-        navigationController.popViewController(animated: true)
-    }
-
-    public func popToRoot() {
-        navigationController.popToRootViewController(animated: true)
+    public func pop(to index: Int) {
+        let screens = navigationController.viewControllers
+        guard screens.dropLast().indices.contains(index) else { return }
+        navigationController.popToViewController(screens[index], animated: true)
     }
 }
 #endif

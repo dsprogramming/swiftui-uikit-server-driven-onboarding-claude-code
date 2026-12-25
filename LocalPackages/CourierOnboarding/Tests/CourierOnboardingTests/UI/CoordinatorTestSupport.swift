@@ -1,5 +1,5 @@
 import AppNavigation
-@testable import CourierDomain
+import CourierDomain
 import CourierUI
 import Testing
 
@@ -8,73 +8,57 @@ import Testing
 @MainActor
 final class Context {
     let router = FakeRouter()
-    let provider = GatedDefinitionProvider()
-    let screens = ScreenFactory()
+    let provider = GatedFlowProvider()
+    let screens = ScreenRecorder()
     let finished = FinishRecorder()
     let coordinator: OnboardingCoordinator
-    let definition: OnboardingDefinition
-    let config: OnboardingConfig
+    let flow: FlowDefinition
 
-    init(definition: OnboardingDefinition? = nil) throws {
-        let definition = try definition ?? makeDefinition()
-        self.definition = definition
-        config = definition.config
+    init() throws {
+        flow = try makeCourierFlow()
         coordinator = OnboardingCoordinator(
             router: router,
             loadOnboarding: LoadOnboardingUseCase(provider: provider),
-            makeLoadingScreen: { [screens] in screens.makeLoadingScreen() },
-            makeScreen: { [screens] step, session, config, onFinish, onNavigate in
-                screens.makeScreen(
-                    step: step,
-                    session: session,
-                    config: config,
-                    onFinish: onFinish,
-                    onNavigate: onNavigate
-                )
-            },
-            makeCompletionScreen: { [screens] session, config, onPlanAgain in
-                screens.makeCompletionScreen(session: session, config: config, onPlanAgain: onPlanAgain)
-            },
-            onFinish: { [finished] session in finished.sessions.append(session) }
+            screens: screens,
+            onFinish: { [finished] progress in finished.plans.append(progress) }
         )
     }
 
-    /// Hands the pending load its definition and waits for the resulting root install.
+    /// Hands the pending load its flow and waits for the resulting root install.
     func completeLoading() async throws {
         await provider.waitForRequests(1)
-        await provider.respondToOldestRequest(with: definition)
+        await provider.respondToOldestRequest(with: .ready(flow))
         await router.waitForEvents(2)
     }
 
-    /// Drives the flow to the equipment step so that two screens sit above the root.
+    /// Goes to the equipment of a bicycle, with three screens below it.
     func startAtEquipment() async throws {
         coordinator.start()
         try await completeLoading()
-        try #require(screens.built.count == 1)
-        screens.built[0].finish(.acknowledged)
-        try #require(screens.built.count == 2)
-        screens.built[1].finish(.transportMode(.bicycle))
-        try #require(screens.built.count == 3)
+        try finish("welcome")
+        try finish("transport", with: .option(OptionID("bicycle")))
+        try finish("area", with: .option(OptionID("city")))
+        try #require(screens.built.last?.step == "equipment-bicycle")
     }
 
-    /// Answers every step up to and including the summary, which is then the screen on top.
+    /// Answers every step before the summary, which is then the screen on top.
     func startAtSummary() async throws {
         try await startAtEquipment()
-        screens.built[2].finish(.equipmentReadiness(try readiness(for: .bicycle)))
-        try #require(screens.built.count == 4)
-        screens.built[3].finish(.serviceArea(.mixed))
-        try #require(screens.built.count == 5)
-        let hours = try #require(WeeklyHours(value: 20, bounds: config.weeklyHoursBounds))
-        screens.built[4].finish(.weeklyHours(hours))
-        try #require(screens.built.last?.step.id == OnboardingStepID("summary"))
+        try finish("equipment-bicycle", with: .options([OptionID("helmet")]))
+        try finish("hours", with: .decimal(20))
+        try #require(screens.built.last?.step == "plan")
     }
 
-    func readiness(for transportMode: TransportMode) throws -> EquipmentReadiness {
-        try #require(EquipmentReadiness(
-            transportMode: transportMode,
-            confirmedItems: Set(config.equipment.items(for: transportMode)),
-            configuration: config.equipment
-        ))
+    /// Finishes the newest screen, which has to be the one of this step.
+    func finish(_ step: String, with answer: StepAnswer? = nil) throws {
+        let screen = try #require(screens.built.last)
+        try #require(screen.step == step)
+        screen.actions.finish(answer)
+    }
+
+    /// The newest screen of a step, which can already be under another one or gone.
+    func screen(of step: String) throws -> ScreenRecorder.Built {
+        try #require(screens.built.last { $0.step == step })
     }
 }
 
@@ -85,8 +69,8 @@ final class FakeRouter: NavigationRouter {
     enum Event: Equatable {
         case setRoot
         case push
-        case pop
-        case popToRoot
+        case pop(to: Int)
+        case systemBack
     }
 
     var onTopScreenChanged: ((Int) -> Void)?
@@ -106,22 +90,16 @@ final class FakeRouter: NavigationRouter {
     }
 
     /// Reports the new top index the way `UINavigationController` does, for a requested pop as much as for a system Back.
-    func pop() {
-        guard stack.count > 1 else { return }
-        stack.removeLast()
-        record(.pop)
-        onTopScreenChanged?(stack.count - 1)
-    }
-
-    func popToRoot() {
-        guard stack.count > 1 else { return }
-        stack.removeSubrange(1...)
-        record(.popToRoot)
-        onTopScreenChanged?(0)
+    func pop(to index: Int) {
+        guard stack.dropLast().indices.contains(index) else { return }
+        record(.pop(to: index))
+        show(index)
     }
 
     func simulateSystemBack() {
-        pop()
+        guard stack.count > 1 else { return }
+        record(.systemBack)
+        show(stack.count - 2)
     }
 
     /// Reports a top index without changing the stack, the way the UIKit adapter does after installing a new root.
@@ -135,6 +113,11 @@ final class FakeRouter: NavigationRouter {
         await withCheckedContinuation { waiters.append((count, $0)) }
     }
 
+    private func show(_ index: Int) {
+        stack.removeSubrange((index + 1)...)
+        onTopScreenChanged?(index)
+    }
+
     private func record(_ event: Event) {
         events.append(event)
         let ready = waiters.filter { $0.threshold <= events.count }
@@ -144,12 +127,12 @@ final class FakeRouter: NavigationRouter {
 }
 
 /// A provider that only answers when the test says so, which is what makes load ordering observable.
-actor GatedDefinitionProvider: OnboardingDefinitionProviding {
-    private var pending: [CheckedContinuation<OnboardingDefinition, Never>] = []
+actor GatedFlowProvider: FlowProviding {
+    private var pending: [CheckedContinuation<LoadedFlow, Never>] = []
     private var receivedRequests = 0
     private var arrivalWaiters: [CheckedContinuation<Void, Never>] = []
 
-    func definition() async -> OnboardingDefinition {
+    func flow() async -> LoadedFlow {
         await withCheckedContinuation { continuation in
             pending.append(continuation)
             receivedRequests += 1
@@ -164,106 +147,87 @@ actor GatedDefinitionProvider: OnboardingDefinitionProviding {
         }
     }
 
-    func respondToOldestRequest(with definition: OnboardingDefinition) {
+    func respondToOldestRequest(with flow: LoadedFlow) {
         guard !pending.isEmpty else { return }
-        pending.removeFirst().resume(returning: definition)
+        pending.removeFirst().resume(returning: flow)
     }
 }
 
 @MainActor
-final class ScreenFactory {
+final class ScreenRecorder: OnboardingScreenBuilding {
     struct Built {
-        let step: OnboardingStep
-        let session: OnboardingSession
+        let progress: FlowProgress
         let screen: NavigationScreen
-        let finish: (StepOutput) -> Void
-        let navigate: (OnboardingNavigationRequest) -> Void
+        let actions: StepActions
+
+        var step: String { progress.currentStep.id.rawValue }
     }
 
     struct Completion {
-        let session: OnboardingSession
+        let progress: FlowProgress
         let screen: NavigationScreen
         let planAgain: () -> Void
     }
 
     private(set) var built: [Built] = []
     private(set) var completions: [Completion] = []
+    private(set) var updates: [() -> Void] = []
 
     func makeLoadingScreen() -> NavigationScreen {
         makeHostScreen()
     }
 
-    func makeScreen(
-        step: OnboardingStep,
-        session: OnboardingSession,
-        config: OnboardingConfig,
-        onFinish: @escaping (StepOutput) -> Void,
-        onNavigate: @escaping (OnboardingNavigationRequest) -> Void
-    ) -> NavigationScreen {
+    func makeStepScreen(_ progress: FlowProgress, actions: StepActions) -> NavigationScreen {
         let screen = makeHostScreen()
-        built.append(Built(step: step, session: session, screen: screen, finish: onFinish, navigate: onNavigate))
+        built.append(Built(progress: progress, screen: screen, actions: actions))
         return screen
     }
 
-    func makeCompletionScreen(
-        session: OnboardingSession,
-        config: OnboardingConfig,
-        onPlanAgain: @escaping () -> Void
-    ) -> NavigationScreen {
+    func makeCompletionScreen(_ progress: FlowProgress, onPlanAgain: @escaping () -> Void) -> NavigationScreen {
         let screen = makeHostScreen()
-        completions.append(Completion(session: session, screen: screen, planAgain: onPlanAgain))
+        completions.append(Completion(progress: progress, screen: screen, planAgain: onPlanAgain))
         return screen
+    }
+
+    func makeUpdateScreen(onTryAgain: @escaping () -> Void) -> NavigationScreen {
+        updates.append(onTryAgain)
+        return makeHostScreen()
     }
 }
 
-/// Records every session the coordinator hands to its owner when onboarding completes.
+/// Records every plan the coordinator hands to its owner when onboarding completes.
 @MainActor
 final class FinishRecorder {
-    var sessions: [OnboardingSession] = []
+    var plans: [FlowProgress] = []
 }
 
 // MARK: - Fixtures
 
-func makeDefinition(prefix: String = "") throws -> OnboardingDefinition {
-    let steps = [
-        OnboardingStep(id: OnboardingStepID(prefix + "welcome"), kind: .welcome),
-        OnboardingStep(id: OnboardingStepID(prefix + "transport"), kind: .transportMode(options: TransportMode.allCases)),
-        OnboardingStep(id: OnboardingStepID(prefix + "equipment"), kind: .equipmentReadiness),
-        OnboardingStep(id: OnboardingStepID(prefix + "area"), kind: .serviceArea(options: ServiceArea.allCases)),
-        OnboardingStep(id: OnboardingStepID(prefix + "hours"), kind: .weeklyHours),
-        OnboardingStep(id: OnboardingStepID(prefix + "summary"), kind: .capacitySummary)
-    ]
-    return OnboardingDefinition(flow: try OnboardingFlowValidator().validate(steps), config: try makeConfig())
+/// A bicycle and a car have their own equipment, and a scooter is not asked about any.
+///
+/// The area stands between the transport and the equipment, so changing the transport is a move of two screens.
+func makeCourierFlow(revision: String = "test") throws -> FlowDefinition {
+    try makeFlow([
+        makeInfo("welcome"),
+        makeChoice("transport", of: ["bicycle", "scooter", "car"]),
+        makeChoice("area", of: ["city", "suburb"]),
+        makeEquipment("equipment-bicycle", item: "helmet", for: "bicycle"),
+        makeEquipment("equipment-car", item: "documents", for: "car"),
+        FlowStep(id: OnboardingStepID("hours"), title: "Hours", content: .input(makeInput())),
+        makeSummary()
+    ], revision: revision)
 }
 
-/// Built without the validator, because no valid flow of the current contract can hold a conditional step.
-func makeDefinitionAskingOnlyCarsForAnArea() throws -> OnboardingDefinition {
-    let steps = [
-        OnboardingStep(id: OnboardingStepID("welcome"), kind: .welcome),
-        OnboardingStep(id: OnboardingStepID("transport"), kind: .transportMode(options: TransportMode.allCases)),
-        OnboardingStep(
-            id: OnboardingStepID("area"),
-            kind: .serviceArea(options: ServiceArea.allCases),
-            condition: StepCondition(transportModes: [.car])
-        ),
-        OnboardingStep(id: OnboardingStepID("hours"), kind: .weeklyHours),
-        OnboardingStep(id: OnboardingStepID("summary"), kind: .capacitySummary)
-    ]
-    return OnboardingDefinition(flow: ValidatedFlow(steps: steps), config: try makeConfig())
-}
-
-func makeConfig() throws -> OnboardingConfig {
-    OnboardingConfig(
-        weeklyHoursBounds: .standard,
-        equipment: try #require(EquipmentConfiguration(requirements: [
-            .bicycle: [.insulatedDeliveryBag, .phoneMount],
-            .scooter: [.insulatedDeliveryBag, .protectiveHelmet],
-            .car: [.insulatedDeliveryBag, .vehicleDocuments]
-        ])),
-        capacity: try #require(CapacityConfiguration(
-            baseStopsPerHour: 2,
-            transportMultipliers: [.bicycle: 1, .scooter: 1, .car: 1],
-            areaMultipliers: [.cityCenter: 1, .residential: 1, .mixed: 1]
+private func makeEquipment(_ id: String, item: String, for transport: String) -> FlowStep {
+    FlowStep(
+        id: OnboardingStepID(id),
+        title: id,
+        conditions: [only(transport, of: "transport")],
+        content: .multiChoice(MultiChoiceContent(
+            label: "Equipment",
+            options: [ChoiceOption(id: OptionID(item), title: item)],
+            minimumSelected: 1,
+            changeButton: "Change transport"
         ))
     )
 }

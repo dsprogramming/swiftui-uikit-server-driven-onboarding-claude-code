@@ -1,22 +1,6 @@
 import AppNavigation
 import CourierDomain
 
-public typealias OnboardingScreenBuilder = @MainActor (
-    _ step: OnboardingStep,
-    _ session: OnboardingSession,
-    _ config: OnboardingConfig,
-    _ onFinish: @escaping (StepOutput) -> Void,
-    _ onNavigate: @escaping (OnboardingNavigationRequest) -> Void
-) -> NavigationScreen
-
-public typealias OnboardingLoadingScreenBuilder = @MainActor () -> NavigationScreen
-
-public typealias OnboardingCompletionScreenBuilder = @MainActor (
-    _ session: OnboardingSession,
-    _ config: OnboardingConfig,
-    _ onPlanAgain: @escaping () -> Void
-) -> NavigationScreen
-
 @MainActor
 public final class OnboardingCoordinator: Coordinator {
     private struct ScreenID: Equatable { let value: Int }
@@ -24,13 +8,10 @@ public final class OnboardingCoordinator: Coordinator {
 
     private let router: any NavigationRouter
     private let loadOnboarding: LoadOnboardingUseCase
-    private let makeLoadingScreen: OnboardingLoadingScreenBuilder
-    private let makeScreen: OnboardingScreenBuilder
-    private let makeCompletionScreen: OnboardingCompletionScreenBuilder
-    private let onFinish: (OnboardingSession) -> Void
+    private let screens: any OnboardingScreenBuilding
+    private let onFinish: (FlowProgress) -> Void
 
-    private var flow: OnboardingFlow?
-    private var config: OnboardingConfig?
+    private var progress: FlowProgress?
     private var screenStack: [ScreenID] = []
     private var activeScreenID: ScreenID?
     private var activeLoadID: LoadID?
@@ -41,16 +22,12 @@ public final class OnboardingCoordinator: Coordinator {
     public init(
         router: any NavigationRouter,
         loadOnboarding: LoadOnboardingUseCase,
-        makeLoadingScreen: @escaping OnboardingLoadingScreenBuilder,
-        makeScreen: @escaping OnboardingScreenBuilder,
-        makeCompletionScreen: @escaping OnboardingCompletionScreenBuilder,
-        onFinish: @escaping (OnboardingSession) -> Void
+        screens: any OnboardingScreenBuilding,
+        onFinish: @escaping (FlowProgress) -> Void
     ) {
         self.router = router
         self.loadOnboarding = loadOnboarding
-        self.makeLoadingScreen = makeLoadingScreen
-        self.makeScreen = makeScreen
-        self.makeCompletionScreen = makeCompletionScreen
+        self.screens = screens
         self.onFinish = onFinish
     }
 
@@ -73,91 +50,96 @@ public final class OnboardingCoordinator: Coordinator {
         let loadID = LoadID(value: loadsStarted)
         activeLoadID = loadID
         activeScreenID = nil
-        flow = nil
-        config = nil
+        progress = nil
         screenStack = []
-        router.setRoot(makeLoadingScreen())
+        router.setRoot(screens.makeLoadingScreen())
         loadTask = Task { [weak self] in await self?.loadAndPresent(loadID: loadID) }
     }
 
     private func loadAndPresent(loadID: LoadID) async {
-        let definition = await loadOnboarding()
+        let loaded = await loadOnboarding()
         guard !Task.isCancelled, activeLoadID == loadID else { return }
-        flow = OnboardingFlow(definition.flow)
-        config = definition.config
         activeLoadID = nil
-        guard let presentation = currentScreen() else { return }
-        screenStack = [presentation.id]
-        activeScreenID = presentation.id
-        router.setRoot(presentation.screen)
+        switch loaded {
+        case let .ready(flow): presentFirstStep(of: FlowProgress(flow))
+        case .updateRequired: presentUpdate()
+        }
     }
 
-    private func stepFinished(_ output: StepOutput, from screenID: ScreenID) {
-        guard activeScreenID == screenID, var flow else { return }
-        activeScreenID = nil
-        let next = flow.advance(with: output)
-        self.flow = flow
+    private func presentFirstStep(of progress: FlowProgress) {
+        self.progress = progress
+        let screenID = makeScreenID()
+        screenStack = [screenID]
+        activeScreenID = screenID
+        router.setRoot(makeStepScreen(progress, id: screenID))
+    }
+
+    private func presentUpdate() {
+        let screenID = makeScreenID()
+        activeScreenID = screenID
+        router.setRoot(screens.makeUpdateScreen { [weak self] in
+            guard let self, activeScreenID == screenID else { return }
+            beginLoading()
+        })
+    }
+
+    private func stepFinished(_ answer: StepAnswer?, from screenID: ScreenID) {
+        guard activeScreenID == screenID, var progress else { return }
+        let next = progress.advance(with: answer)
+        self.progress = progress
         guard next != nil else {
             // The screen goes up before the owner hears about it, so an owner that stops this coordinator
             // in response leaves a completion screen whose action is already inert, rather than one installed afterwards.
-            presentCompletion()
-            onFinish(flow.session)
+            presentCompletion(of: progress)
+            onFinish(progress)
             return
         }
-        guard let presentation = currentScreen() else { return }
-        screenStack.append(presentation.id)
-        activeScreenID = presentation.id
-        router.push(presentation.screen)
+        let nextID = makeScreenID()
+        screenStack.append(nextID)
+        activeScreenID = nextID
+        router.push(makeStepScreen(progress, id: nextID))
     }
 
     /// Replaces the whole stack with the completion screen, so Back cannot reopen a step whose answers are committed.
     /// The emptied `screenStack` also makes any index the router reports for the new root a no-op.
-    private func presentCompletion() {
-        guard let flow, let config else { return }
+    private func presentCompletion(of progress: FlowProgress) {
         let screenID = makeScreenID()
         screenStack = []
         activeScreenID = screenID
-        router.setRoot(makeCompletionScreen(flow.session, config) { [weak self] in
+        router.setRoot(screens.makeCompletionScreen(progress) { [weak self] in
             self?.planAgain(from: screenID)
         })
     }
 
-    /// Starts a new plan from the definition already loaded, with every answer discarded.
+    /// Starts a new plan from the flow already loaded, with every answer discarded.
     private func planAgain(from screenID: ScreenID) {
-        guard activeScreenID == screenID, flow != nil else { return }
-        flow?.restart()
-        guard let presentation = currentScreen() else { return }
-        screenStack = [presentation.id]
-        activeScreenID = presentation.id
-        router.setRoot(presentation.screen)
+        guard activeScreenID == screenID, var progress else { return }
+        progress.restart()
+        presentFirstStep(of: progress)
     }
 
     /// Performs a backward move a screen asked for.
-    /// The visible index reported afterwards rewinds the path of the flow, so a requested pop and a system Back converge on one path.
+    /// The visible index reported afterwards rewinds the flow, so a requested move and a system Back converge on one path.
     private func navigationRequested(_ request: OnboardingNavigationRequest, from screenID: ScreenID) {
-        guard activeScreenID == screenID, screenStack.count > 1 else { return }
+        guard activeScreenID == screenID, let progress, progress.depth > 0 else { return }
         switch request {
-        case .previousStep: router.pop()
-        case .firstStep: router.popToRoot()
+        case let .step(id): progress.depth(of: id).map(router.pop(to:))
+        case .firstStep: router.pop(to: 0)
         }
     }
 
     private func topScreenChanged(to index: Int) {
-        guard let flow, index < flow.depth, screenStack.indices.contains(index) else { return }
-        self.flow?.rewind(to: index)
+        guard let progress, index < progress.depth, screenStack.indices.contains(index) else { return }
+        self.progress?.rewind(to: index)
         screenStack.removeSubrange((index + 1)...)
         activeScreenID = screenStack[index]
     }
 
-    private func currentScreen() -> (screen: NavigationScreen, id: ScreenID)? {
-        guard let flow, let config else { return nil }
-        let screenID = makeScreenID()
-        let screen = makeScreen(flow.currentStep, flow.session, config) { [weak self] output in
-            self?.stepFinished(output, from: screenID)
-        } _: { [weak self] request in
-            self?.navigationRequested(request, from: screenID)
-        }
-        return (screen, screenID)
+    private func makeStepScreen(_ progress: FlowProgress, id screenID: ScreenID) -> NavigationScreen {
+        screens.makeStepScreen(progress, actions: StepActions(
+            finish: { [weak self] answer in self?.stepFinished(answer, from: screenID) },
+            navigate: { [weak self] request in self?.navigationRequested(request, from: screenID) }
+        ))
     }
 
     private func makeScreenID() -> ScreenID {

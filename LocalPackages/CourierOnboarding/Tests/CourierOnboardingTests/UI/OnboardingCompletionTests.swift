@@ -7,7 +7,7 @@ import Testing
 @MainActor
 @Suite("Onboarding completion")
 struct OnboardingCompletionTests {
-    @Test("Finishing the summary replaces the whole stack with the completion screen and reports the session once")
+    @Test("Finishing the summary replaces the whole stack with the completion screen and reports the plan once")
     func presentsCompletionAfterTheSummary() async throws {
         // Given
         let context = try Context()
@@ -15,15 +15,15 @@ struct OnboardingCompletionTests {
         let summary = try #require(context.screens.built.last)
 
         // When
-        summary.finish(.acknowledged)
+        summary.actions.finish(nil)
 
         // Then
         let completion = try #require(context.screens.completions.first)
         #expect(context.router.events.suffix(1) == [.setRoot])
         #expect(context.router.stack.count == 1)
         #expect(context.router.stack.last === completion.screen)
-        #expect(completion.session == summary.session)
-        #expect(context.finished.sessions == [summary.session])
+        #expect(completion.progress == summary.progress)
+        #expect(context.finished.plans == [summary.progress])
     }
 
     @Test("Once the completion screen shows, the summary it replaced can neither finish nor navigate")
@@ -32,18 +32,18 @@ struct OnboardingCompletionTests {
         let context = try Context()
         try await context.startAtSummary()
         let summary = try #require(context.screens.built.last)
-        summary.finish(.acknowledged)
+        summary.actions.finish(nil)
         let eventsAtCompletion = context.router.events
 
         // When
-        summary.finish(.acknowledged)
-        summary.navigate(.firstStep)
-        summary.navigate(.previousStep)
+        summary.actions.finish(nil)
+        summary.actions.navigate(.firstStep)
+        summary.actions.navigate(.step(OnboardingStepID("transport")))
 
         // Then
         #expect(context.router.events == eventsAtCompletion)
         #expect(context.screens.completions.count == 1)
-        #expect(context.finished.sessions.count == 1)
+        #expect(context.finished.plans.count == 1)
     }
 
     @Test("Planning again starts from the first step with every answer discarded")
@@ -51,7 +51,7 @@ struct OnboardingCompletionTests {
         // Given
         let context = try Context()
         try await context.startAtSummary()
-        try #require(context.screens.built.last).finish(.acknowledged)
+        try context.finish("plan")
         let completion = try #require(context.screens.completions.first)
         let screensBeforeRestart = context.screens.built.count
 
@@ -61,18 +61,18 @@ struct OnboardingCompletionTests {
         // Then
         let welcome = try #require(context.screens.built.last)
         #expect(context.screens.built.count == screensBeforeRestart + 1)
-        #expect(welcome.step.id == OnboardingStepID("welcome"))
-        #expect(welcome.session == OnboardingSession())
+        #expect(welcome.step == "welcome")
+        #expect(welcome.progress.answers.isEmpty)
         #expect(context.router.events.suffix(2) == [.setRoot, .setRoot])
         #expect(context.router.stack.count == 1)
 
         // When
-        welcome.finish(.acknowledged)
+        welcome.actions.finish(nil)
 
         // Then
         let transport = try #require(context.screens.built.last)
-        #expect(transport.step.id == OnboardingStepID("transport"))
-        #expect(transport.session.transportMode == nil)
+        #expect(transport.step == "transport")
+        #expect(transport.progress.currentAnswer == nil)
     }
 
     @Test("A repeated Plan again starts only one new plan")
@@ -80,7 +80,7 @@ struct OnboardingCompletionTests {
         // Given
         let context = try Context()
         try await context.startAtSummary()
-        try #require(context.screens.built.last).finish(.acknowledged)
+        try context.finish("plan")
         let completion = try #require(context.screens.completions.first)
         let screensBeforeRestart = context.screens.built.count
         let eventsBeforeRestart = context.router.events.count
@@ -99,7 +99,7 @@ struct OnboardingCompletionTests {
         // Given
         let context = try Context()
         try await context.startAtSummary()
-        try #require(context.screens.built.last).finish(.acknowledged)
+        try context.finish("plan")
         let completion = try #require(context.screens.completions.first)
 
         // When
@@ -107,8 +107,8 @@ struct OnboardingCompletionTests {
         completion.planAgain()
 
         // Then
-        #expect(context.screens.built.last?.step.id == OnboardingStepID("welcome"))
-        #expect(context.screens.built.last?.session == OnboardingSession())
+        #expect(context.screens.built.last?.step == "welcome")
+        #expect(context.screens.built.last?.progress.answers.isEmpty == true)
     }
 
     @Test("A stopped coordinator ignores Plan again from the completion screen it left behind")
@@ -116,7 +116,7 @@ struct OnboardingCompletionTests {
         // Given
         let context = try Context()
         try await context.startAtSummary()
-        try #require(context.screens.built.last).finish(.acknowledged)
+        try context.finish("plan")
         let completion = try #require(context.screens.completions.first)
         let eventsAtStop = context.router.events
 

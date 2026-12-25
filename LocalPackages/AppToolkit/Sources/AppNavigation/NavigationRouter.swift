@@ -13,11 +13,8 @@ public protocol NavigationRouter: AnyObject {
 
     func push(_ screen: NavigationScreen)
 
-    /// Returns to the previous screen.
-    func pop()
-
-    /// Returns to the first screen, discarding everything pushed on top of it.
-    func popToRoot()
+    /// Returns to a screen below the top one by its index in the stack, discarding everything pushed on top of it.
+    func pop(to index: Int)
 
     var onTopScreenChanged: ((Int) -> Void)? { get set }
 }

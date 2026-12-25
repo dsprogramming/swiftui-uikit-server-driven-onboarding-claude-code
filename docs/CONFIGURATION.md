@@ -1,80 +1,61 @@
-# Configuration
+# The flow
 
-This page describes version 1, which the app runs on today.
-Version 2 is described in the `routeready-spec` repository, and the app can already read it: `FlowReader` is proved by every example of that specification, but the screens do not use it yet (decision [D25](PLAN.md#d25--the-server-describes-the-flow-and-the-answers-go-back-once)).
+The app is driven by one JSON document, the flow: the questions, the texts, the options, the order, the conditions, and the estimate.
+Its contract is version 2 and belongs to the `routeready-spec` repository, because every platform and the backend read it; `docs/FLOW.md` there has every field and rule.
+This page says what is particular to this app.
 
-The app currently loads two bundled JSON resources for local development. A production source should deliver both sections in one revisioned response so flow and configuration are updated atomically.
+## Where a flow comes from
 
-## Flow resource
+| Source | When |
+|---|---|
+| [`flow.json`](../LocalPackages/CourierOnboarding/Sources/CourierData/Resources/flow.json) in the app | Always for now; there is no server yet |
+| The launch environment, under `ROUTEREADY_RESOURCE_FLOW` | Only in a debug build, for end-to-end tests |
 
-`flow.json` declares a contract version and ordered steps:
+The file is a copy of `bundle/flow.json` in the specification.
+Do not edit it here: change the specification and run `Scripts/update-specification.sh`.
 
-```json
-{
-  "version": 1,
-  "steps": [
-    { "id": "welcome", "type": "welcome" },
-    {
-      "id": "transport",
-      "type": "transport_mode",
-      "options": ["bicycle", "scooter", "car"]
-    },
-    { "id": "equipment", "type": "equipment_readiness" },
-    {
-      "id": "area",
-      "type": "service_area",
-      "options": ["city_center", "residential", "mixed"]
-    },
-    { "id": "availability", "type": "weekly_hours" },
-    { "id": "plan", "type": "capacity_summary" }
-  ]
-}
-```
+## What a change of the flow can do without a new app
 
-Unknown option identifiers are ignored. A selection step with no recognized options is dropped and reported as a warning. The resulting flow must still contain one of every supported step kind, use unique IDs, start with Welcome, end with the plan, place equipment readiness after transport selection, and satisfy the summary prerequisites.
+- Add, remove, or reorder questions, and change every text.
+- Ask a question only after certain answers.
+- Change the options, how many of them have to be selected, and the limits of a number.
+- Change or remove the estimate.
 
-## Product configuration
+A new type of step, a new `format` of an input, or a new picture needs a new version of the app.
 
-`config.json` provides input limits and capacity coefficients:
+## What the app does with a flow it cannot use
 
-```json
-{
-  "version": 1,
-  "weeklyHours": { "minimum": 5, "maximum": 60 },
-  "equipmentRequirements": {
-    "bicycle": ["insulated_delivery_bag", "phone_mount", "protective_helmet", "reflective_gear"],
-    "scooter": ["insulated_delivery_bag", "phone_mount", "protective_helmet"],
-    "car": ["insulated_delivery_bag", "phone_mount", "vehicle_documents"]
-  },
-  "capacity": {
-    "baseStopsPerHour": 2.4,
-    "transportMultipliers": {
-      "bicycle": 0.85,
-      "scooter": 1.05,
-      "car": 1.15
-    },
-    "areaMultipliers": {
-      "city_center": 1.2,
-      "residential": 0.9,
-      "mixed": 1.0
-    }
-  }
-}
-```
+| The flow has | What the courier sees |
+|---|---|
+| A required step the app cannot show | A request to update the app, with Try again |
+| An optional step the app cannot show | The flow without it; the log names the step |
+| Another version, broken JSON, two steps with one ID, or no summary at the end | The built-in flow |
+| A picture or an icon the app does not have | The step without the picture, or with a general icon; the log names it |
 
-All bounds and coefficients must be positive. Equipment requirements and multiplier maps must cover every transport mode. Each transport must have at least one unique equipment item.
+A flow is used as a whole or not at all, so questions of one flow never meet the estimate of another.
 
-Unknown transport and service-area identifiers are ignored, so completeness stays a decision of the domain values that consume the map.
-An unknown equipment identifier is instead a mapping failure, because ignoring it would drop a requirement the courier is supposed to confirm.
-Two identifiers that translate to the same domain value are a mapping failure and therefore produce the built-in fallback rather than a silently overwritten entry.
+## How a picture is shown
 
-## Overrides for automation
+`picture` names a theme, and the app picks the version for the window:
 
-A debug build accepts either section from the launch environment, under `ROUTEREADY_RESOURCE_FLOW` and `ROUTEREADY_RESOURCE_CONFIG`.
-The text replaces the bundled file's bytes and nothing else: it is decoded, mapped, and validated like the file, and any failure produces the same atomic fallback.
-End-to-end tests use this to prove configuration rules on screen; the fixtures live in `RouteReadyUITests/Fixtures` and are listed in [TESTING.md](TESTING.md#configuration-fixtures).
+| Name | One column | Wide window |
+|---|---|---|
+| `welcome` | Illustration under the status bar | The parcel on its way |
+| `parcel` | Scene behind the title | The parcel with the icons of the selected options, or the car when only a car is selected |
+| `town` | Illustration above the buttons | The town |
+| `clock` | Illustration in the free space | The clock |
+| `ready` | Illustration above the title | The finished delivery |
+| None | Nothing | The parcel alone |
+
+The summary shows no picture in one column, because its card has one.
+
+## A flow for end-to-end tests
+
+The text from the launch environment replaces the bytes of the file and nothing else, so it goes through the same reader and the same rules.
+The fixtures live in `RouteReadyUITests/Fixtures` and are listed in [TESTING.md](TESTING.md#flow-fixtures).
 Release builds do not compile the override, so a launch setting can never change what a courier sees.
 
-## Remote source extension
+## A flow from a server
 
-To load live configuration, expose one revisioned server document containing `flow` and `config`, map both sections into one `OnboardingDefinition`, and inject the provider at the composition root. HTTP details, caching, authentication, and retries remain outside the domain and UI targets.
+A server needs one adapter: a `FlowLoading` that makes the request, injected in `AppComposition`.
+The built-in flow stays as the fallback, and nothing else in the app changes.

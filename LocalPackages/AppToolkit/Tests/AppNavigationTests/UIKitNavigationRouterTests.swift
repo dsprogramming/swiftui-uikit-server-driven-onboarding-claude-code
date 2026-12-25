@@ -26,8 +26,8 @@ struct UIKitNavigationRouterTests {
         #expect(navigation.viewControllers == [second])
     }
 
-    @Test("Pushing and popping move the real navigation stack")
-    func pushAndPopMoveTheStack() {
+    @Test("Pushing adds a screen to the real navigation stack")
+    func pushGrowsTheStack() {
         // Given
         let navigation = UINavigationController()
         let router = UIKitNavigationRouter(navigationController: navigation)
@@ -40,30 +40,40 @@ struct UIKitNavigationRouterTests {
 
         // Then
         #expect(navigation.viewControllers == [root, pushed])
-
-        // When
-        router.pop()
-
-        // Then
-        #expect(navigation.viewControllers == [root])
     }
 
     /// This one asserts the call rather than the resulting stack.
-    /// `popToRootViewController(animated: true)` returns nil and leaves the stack untouched while the controller is
-    /// outside a running application, whether or not it is hosted in a key window, so there is no state to observe
-    /// here. That the stack really collapses is covered by the end-to-end "start over" scenario.
-    @Test("Returning to the root asks the navigation controller to pop to it, animated")
-    func popToRootAsksTheNavigationController() {
+    /// An animated pop leaves the stack untouched while the controller is outside a running application, so there is no state to observe here.
+    /// That the stack really collapses is covered by the end-to-end scenarios that start over and change the transport.
+    @Test("Returning to an earlier screen asks the navigation controller to pop to it, animated")
+    func popAsksTheNavigationController() {
         // Given
         let navigation = RecordingNavigationController()
         let router = UIKitNavigationRouter(navigationController: navigation)
-        navigation.setViewControllers([UIViewController(), UIViewController()], animated: false)
+        let screens = [UIViewController(), UIViewController(), UIViewController()]
+        navigation.setViewControllers(screens, animated: false)
 
         // When
-        router.popToRoot()
+        router.pop(to: 1)
+        router.pop(to: 0)
 
         // Then
-        #expect(navigation.popToRootRequests == [true])
+        #expect(navigation.popRequests.map(\.screen) == [screens[1], screens[0]])
+        #expect(navigation.popRequests.map(\.animated) == [true, true])
+    }
+
+    @Test("The screen on top, or one outside the stack, is nothing to return to", arguments: [-1, 2, 3])
+    func ignoresAnIndexThatIsNotBelowTheTop(index: Int) {
+        // Given
+        let navigation = RecordingNavigationController()
+        let router = UIKitNavigationRouter(navigationController: navigation)
+        navigation.setViewControllers([UIViewController(), UIViewController(), UIViewController()], animated: false)
+
+        // When
+        router.pop(to: index)
+
+        // Then
+        #expect(navigation.popRequests.isEmpty)
     }
 
     /// `UINavigationController.delegate` is weak, so an observer the router does not own would be gone already.
@@ -124,11 +134,11 @@ struct UIKitNavigationRouterTests {
 
 /// Records what the adapter asks of UIKit where UIKit itself declines to act outside a running application.
 private final class RecordingNavigationController: UINavigationController {
-    private(set) var popToRootRequests: [Bool] = []
+    private(set) var popRequests: [(screen: UIViewController, animated: Bool)] = []
 
-    override func popToRootViewController(animated: Bool) -> [UIViewController]? {
-        popToRootRequests.append(animated)
-        return super.popToRootViewController(animated: animated)
+    override func popToViewController(_ viewController: UIViewController, animated: Bool) -> [UIViewController]? {
+        popRequests.append((viewController, animated))
+        return nil
     }
 }
 #endif

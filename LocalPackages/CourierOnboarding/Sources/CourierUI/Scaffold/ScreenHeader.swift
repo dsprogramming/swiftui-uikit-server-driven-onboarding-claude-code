@@ -5,7 +5,7 @@ import SwiftUI
 struct ScreenHeader: View {
     let screen: AccessibilityID.Screen
     let title: String
-    let subtitle: String
+    let subtitle: String?
     let plan: ScreenPlan
 
     var body: some View {
@@ -19,9 +19,11 @@ struct ScreenHeader: View {
                 .anchorPreference(key: TitleBounds.self, value: .bounds) { $0 }
                 // The road under the title takes its height from the space above, so the scene never moves the content.
                 .offset(y: plan.picture == .behindTitle ? -SceneMetrics.belowTitle : .zero)
-            Text(subtitle)
-                .textStyle(plan.layout.descriptionStyle)
-                .foregroundStyle(ColorToken.textSecondary)
+            if let subtitle {
+                Text(subtitle)
+                    .textStyle(plan.layout.descriptionStyle)
+                    .foregroundStyle(ColorToken.textSecondary)
+            }
         }
     }
 }

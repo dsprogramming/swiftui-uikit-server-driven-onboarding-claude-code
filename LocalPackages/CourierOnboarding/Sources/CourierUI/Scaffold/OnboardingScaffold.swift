@@ -9,7 +9,7 @@ import SwiftUI
 struct OnboardingScaffold<Content: View, Footer: View>: View {
     private let screen: AccessibilityID.Screen
     private let title: String
-    private let subtitle: String
+    private let subtitle: String?
     private let picture: ScreenPicture
     private let density: ScreenDensity
     private let isFirstInStack: Bool
@@ -28,7 +28,7 @@ struct OnboardingScaffold<Content: View, Footer: View>: View {
     init(
         screen: AccessibilityID.Screen,
         title: String,
-        subtitle: String,
+        subtitle: String?,
         picture: ScreenPicture,
         density: ScreenDensity = .regular,
         isFirstInStack: Bool = false,

@@ -1,30 +1,36 @@
+import CourierDomain
 import DesignSystem
 import SwiftUI
 
-struct ChoiceView<Option: Hashable & Sendable>: View {
-    let screen: AccessibilityID.Screen
-    let title: String
-    let subtitle: String
-    let picture: ScreenPicture
-    let viewModel: ChoiceViewModel<Option>
-    let label: (Option) -> String
-    let icon: (Option) -> Icon
+/// A question with a list of options, of which one or several can be selected.
+struct ChoiceView: View {
+    /// A second button, which leads back to the choice this question depends on.
+    struct ChangeAction {
+        let title: String
+        let perform: () -> Void
+    }
+
+    let step: FlowStep
+    let viewModel: ChoiceViewModel
+    let isFirst: Bool
+    var change: ChangeAction?
 
     var body: some View {
         OnboardingScaffold(
-            screen: screen,
-            title: title,
-            subtitle: subtitle,
-            picture: picture
+            screen: .step(step.id.rawValue),
+            title: step.title,
+            subtitle: step.text,
+            picture: ScreenPicture(step.picture, selected: selectedIcons),
+            isFirstInStack: isFirst
         ) {
             VStack(spacing: Spacing.betweenCards) {
-                ForEach(Array(viewModel.options.enumerated()), id: \.element) { index, option in
+                ForEach(Array(viewModel.options.enumerated()), id: \.element.id) { index, option in
                     SelectionCard(
-                        title: label(option),
-                        icon: icon(option),
-                        isSelected: viewModel.selected == option
+                        title: option.title,
+                        icon: Icon(option.icon),
+                        isSelected: viewModel.isSelected(option)
                     ) {
-                        viewModel.select(option)
+                        viewModel.tap(option)
                     }
                     .accessibilityIdentifier(AccessibilityID.option(index))
                 }
@@ -32,10 +38,18 @@ struct ChoiceView<Option: Hashable & Sendable>: View {
         } footer: {
             PrimaryButton(
                 title: "Continue",
-                isEnabled: viewModel.selected != nil,
+                isEnabled: viewModel.canContinue,
                 action: viewModel.continueTapped
             )
             .accessibilityIdentifier(AccessibilityID.primaryAction)
+            if let change {
+                SecondaryButton(title: change.title, action: change.perform)
+                    .accessibilityIdentifier(AccessibilityID.secondaryAction)
+            }
         }
+    }
+
+    private var selectedIcons: [Icon] {
+        viewModel.options.filter(viewModel.isSelected).map { Icon($0.icon) }
     }
 }

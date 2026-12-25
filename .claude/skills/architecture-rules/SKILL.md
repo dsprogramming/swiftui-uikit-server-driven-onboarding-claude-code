@@ -23,17 +23,17 @@ If a type needs a forbidden import, move the responsibility instead of adding th
 
 ## Code rules
 
-1. Domain values validate themselves at construction and use typed enums instead of raw server strings.
-2. Fractional hours, rates, and multipliers use `Decimal`; the capacity result becomes `Int` only after one round-down operation.
+1. A `FlowDefinition` exists only when the flow follows every rule of the contract, and nothing else can create one.
+2. Typed numbers, bases, and multipliers use `Decimal`; the estimate becomes a whole number after one round-down operation.
 3. Public domain values explicitly conform to `Sendable` where possible.
-4. `OnboardingFlow` is a synchronous value type with no UI or data-loading dependency.
-5. `OnboardingCoordinator` alone owns the mutable flow and navigation progress.
-6. View models receive input values and completion closures. They never receive the router, coordinator, flow, session, or repository.
-7. User-facing text belongs in views or UI mappings; domain errors remain typed.
-8. DTOs, versions, JSON keys, and wire-ID mapping remain private to `CourierData`.
-9. Resource loading returns one complete definition or one complete fallback—never a mixed pair.
-10. Equipment requirements cover every transport and contain non-empty unique items.
-11. Changing transport invalidates equipment readiness, and the summary requires every session key.
+4. `FlowProgress` is a synchronous value type with no UI or data-loading dependency.
+5. `OnboardingCoordinator` alone owns the mutable progress and navigation.
+6. View models receive input values and completion closures. They never receive the router, coordinator, a flow, its progress, or a repository.
+7. The texts of a question come from the flow; text of the app itself belongs in views or UI mappings, and domain errors remain typed.
+8. DTOs, versions, JSON keys, and wire names remain private to `CourierData`.
+9. Loading returns one whole flow, the whole built-in flow, or the request to update the app; never a mix.
+10. No source names a step ID or an option ID of a particular flow; a screen is chosen by the type of a step.
+11. An answer is stored by its step ID and never cleared; the path decides which answers are shown and used.
 12. Do not add third-party package dependencies without updating the recorded decision and architecture in the same change.
 
 ## Deliberately absent abstractions

@@ -8,11 +8,15 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ### Added
 
-- The app can read version 2 of the flow, in which the server gives the questions, the texts, and the conditions; every example of `routeready-spec` is a test, and the screens follow in the next change.
+- The flow is server-driven: one JSON document has the questions, the texts, the order, the conditions, and the estimate, so a new question needs no new version of the app; every example of `routeready-spec` is a test.
+- A flow with a required step the app does not know shows a request to update the app.
 
 ### Changed
 
-- The flow remembers the steps the courier reached instead of one position, so a step skipped by a condition works with Back; the bundled flow has no such step yet, and decisions D24 and D25 record why.
+- A step skipped by a condition works with Back; decisions D24 and D25 record how the flow and its path work.
+- The equipment confirmed for a transport is kept after changing to another transport and back, instead of being cleared.
+- The summary counts the equipment as "4 of 4", the messages about a wrong number no longer name the hours, and the completion screen repeats the caption of the estimate.
+- `flow.json` is the only configuration file; `config.json` and version 1 of the contract are gone, and so is `ROUTEREADY_RESOURCE_CONFIG`.
 
 ### Fixed
 
