@@ -75,6 +75,7 @@ Each omission is recorded with the condition that would bring it back, in [Defer
 **The original client.** This iOS app came first, and its release `v0.0.2` is the specification for its ports.
 [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) ports it to the browser in TypeScript: the same documented behaviors, copy, configuration files, and test identifiers, with every behavior traced to the Playwright tests that prove it in Chromium, Firefox, WebKit, and a phone viewport.
 [RouteReady for Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) ports it to Kotlin and Jetpack Compose, with JVM, Compose, and Maestro tests.
+One [Appium suite in six languages](https://github.com/dsprogramming/appium-multiplatform-e2e) runs the same 16 user journeys on this app and on Android; for now it tests release `v0.0.3` of both.
 Each place where a platform genuinely differs is recorded there as a decision, so the three clients stay one product.
 Since then this app has moved to version 2 of the flow, and the ports follow it later.
 
