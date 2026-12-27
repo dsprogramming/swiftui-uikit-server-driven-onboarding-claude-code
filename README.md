@@ -24,9 +24,13 @@
 [![License](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![Web port](https://img.shields.io/badge/web%20port-Playwright-2EAD33?logo=playwright&logoColor=white)](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright)
 
-🌐 **Ports of the same specification:** [web, with Playwright](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) · [Android, with Jetpack Compose and Maestro](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro)
-
 </div>
+
+<!-- product-map:start, written by product/map.mjs of server-driven-app-contracts -->
+> 🌍 **One product on every platform:** **iOS (this repository)** · [Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) · [Web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) · [macOS](https://github.com/dsprogramming/macos-cpp-appkit-server-driven-onboarding) 🚧 · Windows, Linux and a server 📋<br/>
+> **What they share:** [one contract](https://github.com/dsprogramming/server-driven-app-contracts) · [one Appium suite](https://github.com/dsprogramming/appium-multiplatform-e2e) in Java, Kotlin, Python, TypeScript, Ruby and C# · [the Mobile Team Handbook](https://github.com/dsprogramming/mobile-team-handbook)<br/>
+> **[See the whole product →](https://github.com/dsprogramming/server-driven-app-contracts#-the-whole-product)**
+<!-- product-map:end -->
 
 | iPhone 17 Pro | iPhone Duo, open |
 |:---:|:---:|
@@ -66,7 +70,7 @@ It is not a product, not a library, and not something to ship.
 It exists to show four things in one place: how to build development infrastructure for working with an AI agent, how to structure documentation, how to decide where tests belong, and what a `LocalPackages` architecture with a server-driven flow looks like.
 
 The app is versioned: the latest release [`v0.1.0`](CHANGELOG.md) is a git tag, and the same version lives in `MARKETING_VERSION` in the Xcode project.
-The flow has a contract of its own, version 2 at tag `v1.0.0`, which lives in the [`server-driven-app-contracts`](https://github.com/dsprogramming/server-driven-app-contracts) repository; [CONFIGURATION.md](docs/CONFIGURATION.md) says how this app uses it.
+The flow has a contract of its own, version 2 at tag `v0.1.0`, which lives in the [`server-driven-app-contracts`](https://github.com/dsprogramming/server-driven-app-contracts) repository; [CONFIGURATION.md](docs/CONFIGURATION.md) says how this app uses it.
 
 **What is deliberately absent:** authentication, live networking, persistence, mapping, background location, analytics, and production forecasting.
 None of it is missing by accident.
@@ -75,7 +79,7 @@ Each omission is recorded with the condition that would bring it back, in [Defer
 **The original client.** This iOS app came first, and its release `v0.0.2` is the specification for its ports.
 [RouteReady for the web](https://github.com/dsprogramming/typescript-server-driven-onboarding-playwright) ports it to the browser in TypeScript: the same documented behaviors, copy, configuration files, and test identifiers, with every behavior traced to the Playwright tests that prove it in Chromium, Firefox, WebKit, and a phone viewport.
 [RouteReady for Android](https://github.com/dsprogramming/kotlin-compose-server-driven-onboarding-maestro) ports it to Kotlin and Jetpack Compose, with JVM, Compose, and Maestro tests.
-One [Appium suite in six languages](https://github.com/dsprogramming/appium-multiplatform-e2e) runs the same 16 user journeys on this app and on Android; for now it tests release `v0.0.3` of both.
+One [Appium suite](https://github.com/dsprogramming/appium-multiplatform-e2e), written in Java, Kotlin, Python, TypeScript, Ruby and C#, runs the same 16 user journeys on this app, on Android and on the web; for now it tests release `v0.0.3` of this app.
 Each place where a platform genuinely differs is recorded there as a decision, so the three clients stay one product.
 Since then this app has moved to version 2 of the flow, and the ports follow it later.
 

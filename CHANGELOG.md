@@ -6,6 +6,10 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 ## [Unreleased]
 
+### Changed
+
+- The contract of the flow and of the answers is `v0.1.0` of `server-driven-app-contracts`: the same files as the former `v1.0.0`, numbered as an early release.
+
 ## [0.1.0] — 2026-12-25
 
 ### Added
