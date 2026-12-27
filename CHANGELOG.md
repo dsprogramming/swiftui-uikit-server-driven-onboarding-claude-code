@@ -10,6 +10,10 @@ The version lives in `MARKETING_VERSION` in the Xcode project, and the app's `In
 
 - The contract of the flow and of the answers is `v0.1.0` of `server-driven-app-contracts`: the same files as the former `v1.0.0`, numbered as an early release.
 
+### Fixed
+
+- Going back to the hours no longer opens the keyboard over Continue: the keyboard closes when the next step opens.
+
 ## [0.1.0] — 2026-12-25
 
 ### Added

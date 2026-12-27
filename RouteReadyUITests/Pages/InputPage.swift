@@ -26,8 +26,9 @@ final class InputPage: ScreenPage {
     /// Clears the field first, so the value under test is the only one in it.
     ///
     /// An empty field reports its placeholder as its value; deleting that many characters from nothing is harmless.
+    /// The tap is at the end of the field, because one in the middle can leave the cursor in front of the text, where there is nothing to delete.
     func replace(with value: String) {
-        field.tap()
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         let current = field.value as? String ?? ""
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: current.count))
         field.typeText(value)

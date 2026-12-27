@@ -31,6 +31,9 @@ DEVICE_UDID="$(resolve_simulator)" || exit 1
 
 echo "Running the end-to-end onboarding suite on $(describe_device "$DEVICE_UDID") [$DEVICE_UDID]"
 
+# Before the build rather than after it, so the simulator also has the time of the build to settle.
+start_simulator "$DEVICE_UDID" || exit 1
+
 xcodebuild test \
 	-project "$ROOT/RouteReady.xcodeproj" \
 	-scheme RouteReady \
