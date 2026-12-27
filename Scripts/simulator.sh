@@ -71,6 +71,15 @@ describe_device() {
 	'
 }
 
+# Starts the simulator if it is off, and returns only when iOS on it has finished starting.
+# `xcodebuild` can launch the test runner earlier than that, and on a slow machine the runner then gives up on the accessibility service before the first test.
+start_simulator() {
+	if ! xcrun simctl bootstatus "$1" -b; then
+		echo "The simulator $1 did not start." >&2
+		return 1
+	fi
+}
+
 # Prints the UDID to drive, or explains on stderr and fails.
 resolve_simulator() {
 	local udid

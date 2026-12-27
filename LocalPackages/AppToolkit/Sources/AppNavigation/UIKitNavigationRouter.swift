@@ -20,7 +20,10 @@ public final class UIKitNavigationRouter: NavigationRouter {
         navigationController.setViewControllers(screens, animated: false)
     }
 
+    /// Closes the keyboard before the screen under it is left.
+    /// Otherwise UIKit gives the field its focus back on return, but the screen is laid out as if there were no keyboard, which then covers its action.
     public func push(_ screen: NavigationScreen) {
+        navigationController.view.endEditing(true)
         navigationController.pushViewController(screen, animated: true)
     }
 

@@ -32,7 +32,7 @@ In order, the `gate` job:
 3. prints the toolchain in **Show the toolchain**: `xcodebuild -version`, `swift --version`, and the first available iPhone simulators;
 4. installs SwiftLint 0.59.1 if the runner has another version, from the release's portable zip;
 5. runs `Scripts/verify.sh`;
-6. runs `Scripts/uitest.sh -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" -retry-tests-on-failure -test-iterations 2 -test-repetition-relaunch-enabled YES` and a limit of ten minutes for each scenario, with `UITEST_DEVICE` set from the optional `device` input, or to iPhone 17 Pro on the macOS 15 images;
+6. runs `Scripts/uitest.sh -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" -retry-tests-on-failure -test-iterations 2 -test-repetition-relaunch-enabled YES` and a limit of ten minutes for each scenario, with `UITEST_DEVICE` set from the optional `device` input, or to iPhone 17 Pro on the macOS 15 images; the script waits until the simulator has started before it builds and tests;
 7. uploads the result bundle as the `ui-test-results` artifact;
 8. runs `Scripts/simulator-app.sh` and uploads the packed debug app as the `simulator-app` artifact.
 
@@ -194,6 +194,7 @@ gh release view v0.1.0 -R dsprogramming/swiftui-uikit-server-driven-onboarding-c
 | `gate` is queued for a long time, or is cancelled before it starts | Hosted macOS capacity is short; cancel the queued run and dispatch by hand on another image |
 | `Scripts/verify.sh` fails | Run it locally; the step log names the failing step, and the README count check prints both totals when they differ |
 | `Scripts/uitest.sh` fails only in CI | Download the bundle; the failed test, its screenshots, and the retry are in it. Try the `device` input with an installed simulator's name |
+| `The test runner failed to initialize for UI testing` with `Timed out while loading Accessibility` | No scenario has run, so the retry of a failed scenario does not cover it; the simulator was too slow after its start. Rerun the failed job |
 | `ui-test-results` is missing | `Scripts/uitest.sh` produced no bundle, or the run was cancelled; the upload is skipped in both cases |
 | The `release` job is skipped | The ref must be a `v*` tag and the gate must pass |
 | `CHANGELOG.md has no section for x.y.z.` | Add a `## [x.y.z]` section with notes before pushing the tag |
